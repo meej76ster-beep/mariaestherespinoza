@@ -24,7 +24,9 @@ import {
   addDoc,
   getDocs,
   serverTimestamp,
-  writeBatch
+  writeBatch,
+  arrayUnion,
+  increment
 } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -133,6 +135,12 @@ async function loadUserRecord(uid, authUser) {
         cursosHabilitados: [],
         reservasPulso: [],
         votosSecundaria: [],
+        totalSesiones: 0,
+        vistasVisitadas: [],
+        herramientasCajaAccedidas: [],
+        recursosCajaAccedidos: [],
+        piezasAbiertas: [],
+        ultimoRecursoAccedido: '',
         fechaRegistro: serverTimestamp(),
         ultimaActividad: serverTimestamp()
       };
@@ -177,6 +185,12 @@ async function loadUserRecord(uid, authUser) {
       cursosHabilitados: Array.isArray(data.cursosHabilitados) ? data.cursosHabilitados : [],
       reservasPulso: Array.isArray(data.reservasPulso) ? data.reservasPulso : [],
       votosSecundaria: Array.isArray(data.votosSecundaria) ? data.votosSecundaria : [],
+      totalSesiones: Number(data.totalSesiones) || 0,
+      vistasVisitadas: Array.isArray(data.vistasVisitadas) ? data.vistasVisitadas : [],
+      herramientasCajaAccedidas: Array.isArray(data.herramientasCajaAccedidas) ? data.herramientasCajaAccedidas : [],
+      recursosCajaAccedidos: Array.isArray(data.recursosCajaAccedidos) ? data.recursosCajaAccedidos : [],
+      piezasAbiertas: Array.isArray(data.piezasAbiertas) ? data.piezasAbiertas : [],
+      ultimoRecursoAccedido: data.ultimoRecursoAccedido || '',
       laboratorios
     };
   } catch (err) {
@@ -211,6 +225,12 @@ async function registerWithEmail({ email, password, nombre, perfil }) {
       cursosHabilitados: [],
       reservasPulso: [],
       votosSecundaria: [],
+      totalSesiones: 0,
+      vistasVisitadas: [],
+      herramientasCajaAccedidas: [],
+      recursosCajaAccedidos: [],
+      piezasAbiertas: [],
+      ultimoRecursoAccedido: '',
       fechaRegistro: serverTimestamp(),
       ultimaActividad: serverTimestamp()
     };
@@ -421,13 +441,166 @@ async function registerPayment({
   }
 }
 
+async function startSession(uid, userMeta, { origen, dispositivo } = {}) {
+  try {
+    const cleanEmail = String((userMeta && userMeta.email) || (auth.currentUser && auth.currentUser.email) || '').trim().toLowerCase();
+    const cleanName = String((userMeta && userMeta.name) || (auth.currentUser && auth.currentUser.displayName) || 'Participante').trim();
+    const nowMs = Date.now();
+
+    const sessRef = await addDoc(collection(db, 'usuarios', uid, 'sesiones'), {
+      uid,
+      correo: cleanEmail,
+      nombre: cleanName,
+      origen: origen || 'login',
+      dispositivo: String(dispositivo || '').slice(0, 180),
+      fechaISO: todayISO(),
+      inicioMs: nowMs,
+      inicioEn: serverTimestamp(),
+      ultimaActividadEn: serverTimestamp(),
+      vistasVisitadas: ['inicio'],
+      recursosAccedidos: [],
+      totalEventos: 1
+    });
+
+    await setDoc(
+      doc(db, 'usuarios', uid),
+      {
+        uid,
+        correo: cleanEmail,
+        nombre: cleanName,
+        totalSesiones: increment(1),
+        ultimoInicioSesion: serverTimestamp(),
+        ultimaSesionId: sessRef.id,
+        vistasVisitadas: arrayUnion('inicio'),
+        ultimaActividad: serverTimestamp()
+      },
+      { merge: true }
+    );
+
+    await addDoc(collection(db, 'usuarios', uid, 'recorrido'), {
+      uid,
+      correo: cleanEmail,
+      sessionId: sessRef.id,
+      categoria: 'sesion',
+      accion: 'inicio_sesion',
+      recursoId: origen || 'login',
+      recursoTitulo: 'Inicio de sesión en EpartnerLAB',
+      origen: origen || 'login',
+      fechaISO: todayISO(),
+      timestampMs: nowMs,
+      creadoEn: serverTimestamp()
+    });
+
+    return { sessionId: sessRef.id };
+  } catch (err) {
+    throw new Error(mapFirebaseError(err));
+  }
+}
+
+async function endSession(uid, sessionId) {
+  if (!uid || !sessionId) return;
+  try {
+    const cleanEmail = String((auth.currentUser && auth.currentUser.email) || '').trim().toLowerCase();
+    await setDoc(
+      doc(db, 'usuarios', uid, 'sesiones', sessionId),
+      {
+        finEn: serverTimestamp(),
+        ultimaActividadEn: serverTimestamp()
+      },
+      { merge: true }
+    );
+    await addDoc(collection(db, 'usuarios', uid, 'recorrido'), {
+      uid,
+      correo: cleanEmail,
+      sessionId,
+      categoria: 'sesion',
+      accion: 'cierre_sesion',
+      recursoId: 'logout',
+      recursoTitulo: 'Cierre de sesión en EpartnerLAB',
+      origen: 'logout',
+      fechaISO: todayISO(),
+      timestampMs: Date.now(),
+      creadoEn: serverTimestamp()
+    });
+  } catch (err) {
+    // Error no bloqueante para permitir cerrar sesión siempre
+  }
+}
+
+async function trackActivity(uid, userMeta, { sessionId, categoria, accion, recursoId, recursoTitulo, origen } = {}) {
+  if (!uid) return { ok: false };
+  try {
+    const cleanEmail = String((userMeta && userMeta.email) || (auth.currentUser && auth.currentUser.email) || '').trim().toLowerCase();
+    const cleanCat = categoria || 'vista';
+    const cleanId = String(recursoId || '');
+    const cleanTitle = String(recursoTitulo || cleanId || '');
+
+    await addDoc(collection(db, 'usuarios', uid, 'recorrido'), {
+      uid,
+      correo: cleanEmail,
+      sessionId: sessionId || null,
+      categoria: cleanCat,
+      accion: accion || 'navegacion',
+      recursoId: cleanId,
+      recursoTitulo: cleanTitle,
+      origen: origen || 'app',
+      fechaISO: todayISO(),
+      timestampMs: Date.now(),
+      creadoEn: serverTimestamp()
+    });
+
+    const userPatch = {
+      ultimaActividad: serverTimestamp()
+    };
+    if (cleanCat === 'vista' && cleanId) {
+      userPatch.vistasVisitadas = arrayUnion(cleanId);
+    } else if (cleanCat === 'caja_herramientas' && cleanTitle) {
+      userPatch.herramientasCajaAccedidas = arrayUnion(cleanTitle);
+      userPatch.ultimoRecursoAccedido = cleanTitle;
+    } else if (cleanCat === 'caja_recursos' && cleanTitle) {
+      userPatch.recursosCajaAccedidos = arrayUnion(cleanTitle);
+      userPatch.ultimoRecursoAccedido = cleanTitle;
+    } else if (cleanCat === 'pieza' && cleanTitle) {
+      userPatch.piezasAbiertas = arrayUnion(cleanTitle);
+      userPatch.ultimoRecursoAccedido = cleanTitle;
+    }
+
+    await setDoc(doc(db, 'usuarios', uid), userPatch, { merge: true });
+
+    if (sessionId) {
+      const sessPatch = {
+        ultimaActividadEn: serverTimestamp(),
+        totalEventos: increment(1)
+      };
+      if (cleanCat === 'vista' && cleanId) {
+        sessPatch.vistasVisitadas = arrayUnion(cleanId);
+      } else if (cleanTitle) {
+        sessPatch.recursosAccedidos = arrayUnion(cleanTitle);
+      }
+      await setDoc(doc(db, 'usuarios', uid, 'sesiones', sessionId), sessPatch, { merge: true });
+    }
+
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: mapFirebaseError(err) };
+  }
+}
+
 async function deleteAccountAndData(uid) {
   try {
-    const labsSnap = await getDocs(collection(db, 'usuarios', uid, 'laboratorios'));
-    const batch = writeBatch(db);
-    labsSnap.forEach((docItem) => batch.delete(docItem.ref));
-    batch.delete(doc(db, 'usuarios', uid));
-    await batch.commit();
+    const refsToDelete = [];
+    for (const sub of ['laboratorios', 'sesiones', 'recorrido']) {
+      const snap = await getDocs(collection(db, 'usuarios', uid, sub));
+      snap.forEach((docItem) => refsToDelete.push(docItem.ref));
+    }
+    refsToDelete.push(doc(db, 'usuarios', uid));
+
+    const chunkSize = 400;
+    for (let i = 0; i < refsToDelete.length; i += chunkSize) {
+      const batch = writeBatch(db);
+      refsToDelete.slice(i, i + chunkSize).forEach((ref) => batch.delete(ref));
+      await batch.commit();
+    }
 
     if (auth.currentUser && auth.currentUser.uid === uid) {
       await deleteUser(auth.currentUser);
@@ -458,6 +631,9 @@ window.EpartnerFirebase = {
   deleteLabDraft,
   saveInteraction,
   registerPayment,
+  startSession,
+  endSession,
+  trackActivity,
   deleteAccountAndData
 };
 

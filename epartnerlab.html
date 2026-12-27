@@ -149,6 +149,107 @@
 <body class="min-h-screen flex flex-col text-navy-deep antialiased selection:bg-gold-pale selection:text-navy-deep">
 
   <!-- =====================================================================
+       PORTAL DE ACCESO OBLIGATORIO (FIREBASE AUTH · SIN MODO INVITADO)
+       ===================================================================== -->
+  <div id="authGateOverlay" class="fixed inset-0 z-[55] flex items-center justify-center bg-[#F7F4EC]/95 backdrop-blur-md p-3 sm:p-5 overflow-y-auto">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-gold-seal/45 shadow-2xl overflow-hidden my-auto">
+      <div class="px-6 py-5 bg-navy-deep text-white flex items-center gap-3.5">
+        <div id="gateLogoSlot" class="w-12 h-12 shrink-0"></div>
+        <div class="min-w-0">
+          <p class="font-display text-2xl font-bold leading-none text-white">EpartnerLAB</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-gold-seal mt-1">Acceso de Participantes (+18)</p>
+        </div>
+      </div>
+
+      <!-- Estado inicial de verificación -->
+      <div id="authGateLoading" class="p-8 text-center space-y-3">
+        <div class="w-9 h-9 mx-auto rounded-full border-4 border-gold-seal/30 border-t-navy-deep animate-spin"></div>
+        <p class="text-sm font-bold text-navy-deep">Verificando tu sesión en EpartnerLAB...</p>
+        <p class="text-xs text-slate-500">Conectando con Firebase Authentication y Cloud Firestore.</p>
+      </div>
+
+      <!-- Formulario obligatorio de Inicio de Sesión / Registro -->
+      <div id="authGateFormWrap" class="hidden p-6 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Para ingresar a <strong>EpartnerLAB</strong> necesitas iniciar sesión o crear tu cuenta gratuita. Así registramos tus sesiones, tu recorrido, el acceso a las <strong>Cajas del Lab</strong>, tus laboratorios y tu Constancia A4.
+        </p>
+
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-ivory border border-[#E7E3D9]">
+          <button type="button" id="gateTabLogin" onclick="setGateAuthMode('login')" class="py-2 px-3 rounded-xl text-xs font-bold bg-navy-deep text-white transition">
+            Iniciar sesión
+          </button>
+          <button type="button" id="gateTabRegister" onclick="setGateAuthMode('register')" class="py-2 px-3 rounded-xl text-xs font-semibold text-navy-exec hover:text-navy-deep transition">
+            Crear cuenta
+          </button>
+        </div>
+
+        <form onsubmit="handleGateAuthSubmit(event)" class="space-y-3">
+          <div>
+            <label for="gateEmailInput" class="block text-xs font-bold text-navy-exec mb-1">Correo electrónico</label>
+            <input type="email" id="gateEmailInput" required placeholder="tu@correo.com" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E3D9] text-sm focus:outline-none focus:border-gold-seal" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="gatePasswordInput" class="block text-xs font-bold text-navy-exec">Contraseña (mínimo 6 caracteres)</label>
+              <button type="button" id="gateForgotBtn" onclick="requestGatePasswordReset()" class="text-[11px] font-semibold text-gold-deep hover:underline">
+                ¿Olvidaste tu contraseña?
+              </button>
+            </div>
+            <input type="password" id="gatePasswordInput" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E3D9] text-sm focus:outline-none focus:border-gold-seal" />
+          </div>
+
+          <div id="gateRegisterFields" class="hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="gateNameInput" class="block text-xs font-bold text-navy-exec mb-1">Nombre completo</label>
+                <input type="text" id="gateNameInput" placeholder="Ej. Ana Martínez" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E3D9] text-sm focus:outline-none focus:border-gold-seal" />
+              </div>
+              <div>
+                <label for="gateRoleSelect" class="block text-xs font-bold text-navy-exec mb-1">Perfil principal</label>
+                <select id="gateRoleSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E3D9] text-sm bg-white focus:outline-none focus:border-gold-seal">
+                  <option value="Docente">Docente</option>
+                  <option value="Socio Digital · Administración">Socio Digital · Administración</option>
+                  <option value="Familias Homeschool">Familias Homeschool</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="gateConsentBlock" class="hidden p-3.5 rounded-2xl bg-gold-pale/60 border border-gold-seal/40 space-y-2 text-xs text-slate-700">
+            <p class="font-bold text-navy-deep">Consentimiento informado (+18)</p>
+            <p class="leading-relaxed">Solo para mayores de 18 años. Guardamos tu perfil, sesiones, recorrido y recursos accedidos en Cloud Firestore (<code>epartnerlab</code>).</p>
+            <div class="flex flex-wrap gap-3 pt-0.5">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-navy-deep">
+                <input type="radio" name="gatePrivacyChoice" value="approve" onchange="updateGateConsentUI()" class="accent-[#1F3D3A]" />
+                Sí, soy +18 y apruebo
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-600">
+                <input type="radio" name="gatePrivacyChoice" value="decline" onchange="updateGateConsentUI()" class="accent-[#1F3D3A]" />
+                No apruebo
+              </label>
+            </div>
+            <button type="button" onclick="openPrivacyModal()" class="underline font-bold text-gold-deep">Leer Política de Seguridad de Datos</button>
+          </div>
+
+          <div id="gateDeclineNotice" class="hidden p-3 rounded-xl bg-slate-100 text-xs text-slate-600">
+            El acceso a EpartnerLAB requiere aceptar la política de privacidad (+18). Puedes volver a la portada pública o explorar el portafolio.
+          </div>
+
+          <button type="submit" id="gateSubmitBtn" class="w-full py-3 px-4 rounded-full bg-navy-deep hover:bg-navy-exec text-white text-sm font-bold transition disabled:opacity-40 disabled:cursor-not-allowed">
+            Iniciar sesión en EpartnerLAB
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-[#E7E3D9] flex items-center justify-between gap-2 text-xs">
+          <a href="index.html" class="font-semibold text-slate-600 hover:text-navy-deep transition">← Volver a la Portada</a>
+          <a href="portafolio.html" class="font-bold text-gold-deep hover:text-navy-deep transition">Ver Portafolio (23) ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        FILETE EDITORIAL SUPERIOR
        ===================================================================== -->
   <div class="h-1 w-full bg-gradient-to-r from-navy-deep via-gold-seal to-lab-teal"></div>
@@ -194,8 +295,8 @@
         <div class="flex items-center gap-2.5 shrink-0 xl:justify-self-end">
           <div class="flex flex-col items-end">
             <button type="button" id="authHeaderBtn" onclick="openAuthModal()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-navy-deep hover:bg-navy-exec text-white text-xs sm:text-sm font-semibold transition shadow-sm whitespace-nowrap">
-              <span id="authAvatar" class="w-5 h-5 rounded-full bg-gold-seal text-navy-deep flex items-center justify-center text-[11px] font-extrabold">I</span>
-              <span id="authBtnLabel" class="hidden sm:inline">Modo Invitado</span>
+              <span id="authAvatar" class="w-5 h-5 rounded-full bg-gold-seal text-navy-deep flex items-center justify-center text-[11px] font-extrabold">A</span>
+              <span id="authBtnLabel" class="hidden sm:inline">Acceder</span>
             </button>
             <span class="eco-live-indicator inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-gold-deep leading-none mt-1 pr-1 whitespace-nowrap">
               <span class="w-1.5 h-1.5 rounded-full bg-gold-seal inline-block"></span>
@@ -241,7 +342,7 @@
       <div class="flex items-center gap-3 sm:gap-4 text-white/80">
         <button type="button" id="cloudSyncBadge" onclick="openAuthModal()" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold transition">
           <span class="w-1.5 h-1.5 rounded-full bg-gold-seal"></span>
-          <span>Modo Invitado · Local</span>
+          <span>Verificando sesión...</span>
         </button>
         <a href="index.html" class="hidden sm:inline hover:text-gold-seal transition">← Portada</a>
         <a href="portafolio.html" class="hidden sm:inline hover:text-gold-seal transition">Portafolio (23) ↗</a>
@@ -659,7 +760,7 @@
             </div>
             <div class="mt-5 pt-4 border-t border-[#F0ECE3] flex items-center justify-between gap-3">
               <span class="text-xs text-slate-500">Lista para PDF o LinkedIn</span>
-              <button type="button" onclick="switchView('inicio', 'constancia')" class="px-4 py-2 rounded-full bg-ivory hover:bg-gold-pale border border-[#E7E3D9] text-navy-deep text-xs font-bold shrink-0 whitespace-nowrap transition">
+              <button type="button" onclick="trackCajaAccess('caja_herramientas', 'constancia-a4', 'Emisor de Constancias A4', 'vista'); switchView('inicio', 'constancia')" class="px-4 py-2 rounded-full bg-ivory hover:bg-gold-pale border border-[#E7E3D9] text-navy-deep text-xs font-bold shrink-0 whitespace-nowrap transition">
                 Abrir emisor →
               </button>
             </div>
@@ -676,10 +777,10 @@
               <p class="text-sm text-slate-600">Guía descargable .doc/PDF, 4 prompts socráticos, constructor interactivo, autodiagnóstico TPACK + SAMR y Carta Ética de Aula.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <a href="muestras/dashboards/kit-webinar-innovacion-educativa.html" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-ivory hover:bg-gold-pale border border-[#E7E3D9] text-navy-deep text-xs font-bold whitespace-nowrap transition">
+              <a href="muestras/dashboards/kit-webinar-innovacion-educativa.html" target="_blank" rel="noopener noreferrer" onclick="trackCajaAccess('caja_herramientas', 'kit-webinar-innovacion', 'Kit de Recursos del Webinar · Innovación Educativa', 'nueva_pestana')" class="px-4 py-2 rounded-full bg-ivory hover:bg-gold-pale border border-[#E7E3D9] text-navy-deep text-xs font-bold whitespace-nowrap transition">
                 Nueva pestaña ↗
               </a>
-              <button type="button" onclick="openExternalRichModal('Kit de Recursos del Webinar · Innovación Educativa', 'muestras/dashboards/kit-webinar-innovacion-educativa.html')" class="px-4 py-2 rounded-full bg-navy-deep hover:bg-navy-exec text-white text-xs font-bold whitespace-nowrap transition">
+              <button type="button" onclick="openExternalRichModal('Kit de Recursos del Webinar · Innovación Educativa', 'muestras/dashboards/kit-webinar-innovacion-educativa.html', 'caja_herramientas', 'kit-webinar-innovacion')" class="px-4 py-2 rounded-full bg-navy-deep hover:bg-navy-exec text-white text-xs font-bold whitespace-nowrap transition">
                 Abrir Kit ahora →
               </button>
             </div>
@@ -1074,9 +1175,29 @@
       </div>
 
       <form onsubmit="saveProfileSession(event)" class="p-6 overflow-y-auto space-y-4">
-        <div class="p-4 rounded-2xl bg-ivory border border-[#E7E3D9]">
-          <p class="text-xs font-bold uppercase tracking-wider text-navy-exec mb-1">Estado actual de sesión</p>
-          <p id="authModalStatusText" class="text-sm text-slate-700">Estás explorando en <strong>Modo Invitado</strong>. Inicia sesión o crea tu cuenta para guardar tu avance en Cloud Firestore.</p>
+        <div class="p-4 rounded-2xl bg-ivory border border-[#E7E3D9] space-y-2.5">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-navy-exec mb-1">Estado actual de sesión</p>
+            <p id="authModalStatusText" class="text-sm text-slate-700">Inicia sesión o crea tu cuenta para acceder a EpartnerLAB y registrar tu recorrido en Cloud Firestore.</p>
+          </div>
+          <div id="authTrackingSummary" class="hidden pt-2.5 border-t border-[#E7E3D9] grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div class="rounded-xl bg-white border border-[#E7E3D9] p-2">
+              <p id="trkSessions" class="text-sm font-extrabold text-navy-deep">0</p>
+              <p class="text-[10px] text-slate-500 font-semibold">Sesiones</p>
+            </div>
+            <div class="rounded-xl bg-white border border-[#E7E3D9] p-2">
+              <p id="trkViews" class="text-sm font-extrabold text-navy-deep">0</p>
+              <p class="text-[10px] text-slate-500 font-semibold">Secciones</p>
+            </div>
+            <div class="rounded-xl bg-white border border-[#E7E3D9] p-2">
+              <p id="trkTools" class="text-sm font-extrabold text-lab-tealDark">0</p>
+              <p class="text-[10px] text-slate-500 font-semibold">Herramientas</p>
+            </div>
+            <div class="rounded-xl bg-white border border-[#E7E3D9] p-2">
+              <p id="trkResources" class="text-sm font-extrabold text-gold-deep">0</p>
+              <p class="text-[10px] text-slate-500 font-semibold">Recursos</p>
+            </div>
+          </div>
         </div>
 
         <!-- Selector Iniciar sesión / Crear cuenta (solo en Modo Invitado) -->
@@ -1141,7 +1262,7 @@
           </div>
 
           <div id="authDeclineNotice" class="hidden p-3 rounded-xl bg-slate-100 text-xs text-slate-600">
-            Respetamos tu decisión. No se creará cuenta ni se enviarán datos; puedes continuar explorando y probando todo EpartnerLAB en Modo Invitado.
+            Respetamos tu decisión. El acceso a EpartnerLAB requiere aprobar la política de privacidad (+18) para llevar control por participante.
           </div>
 
           <button type="submit" id="confirmProfileBtn" class="w-full py-3 px-4 rounded-full bg-navy-deep hover:bg-navy-exec text-white text-sm font-bold transition disabled:opacity-40 disabled:cursor-not-allowed">
@@ -1258,7 +1379,7 @@
         <div class="space-y-2.5">
           <h4 class="text-sm font-extrabold text-navy-deep">1. Política de Privacidad y Seguridad de Datos</h4>
           <p><strong>Responsable:</strong> María Esther Espinoza Juárez · EpartnerLAB (<em>mestherespinoza@gmail.com</em>).</p>
-          <p><strong>Minimización de datos:</strong> En modo invitado no recopilamos ningún dato personal. Al crear tu cuenta, iniciar sesión o enviar una solicitud, solo registramos tu nombre, correo electrónico, perfil y entregas del Lab con el único fin de guardar tu progreso en Firebase (Authentication y Cloud Firestore), emitir tu constancia y responder tus consultas.</p>
+          <p><strong>Minimización de datos:</strong> El acceso a EpartnerLAB requiere cuenta (+18). Registramos únicamente tu nombre, correo electrónico, perfil, sesiones, recorrido de vistas, recursos y herramientas de las Cajas del Lab accedidas y entregas validadas bajo <code>usuarios/{uid}</code> en Firebase (Authentication y Cloud Firestore · proyecto <code>epartnerlab</code>), con el único fin de llevar control pedagógico, emitir tu constancia y responder tus consultas.</p>
           <p><strong>Protección de menores (+18):</strong> El registro de cuentas y envío de formularios está reservado exclusivamente a personas <strong>mayores de 18 años</strong> (docentes, líderes, padres, madres o tutores legales). No solicitamos ni almacenamos datos personales de niñas, niños o adolescentes.</p>
           <p><strong>No cesión y Derechos ARCO:</strong> Tus datos nunca serán vendidos ni cedidos a terceros. Puedes exportar tus laboratorios o eliminar permanentemente tu cuenta y registros en cualquier momento desde <em>Cuenta y Sincronización</em> o escribiendo a <strong>mestherespinoza@gmail.com</strong>.</p>
         </div>
@@ -1539,6 +1660,11 @@
        --------------------------------------------------------------------- */
     let isAuthSubmitting = false;
     let firebaseBridgeInitialized = false;
+    let activeSessionId = null;
+    let activeSessionUid = '';
+    let lastTrackedViewKey = '';
+    let gateAuthMode = 'login';
+    let authGateFallbackTimer = null;
 
     function getFirebaseService() {
       return window.EpartnerFirebase || null;
@@ -1553,10 +1679,110 @@
         const label = detail || state.user.email || 'Conectado';
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>☁ Firestore · ${escapeHtml(label)}</span>`;
       } else if (status === 'error') {
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Sin conexión · Guardado local</span>`;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Sin conexión · Reintenta</span>`;
       } else {
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-gold-seal"></span><span>Modo Invitado · Local</span>`;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-gold-seal"></span><span>Acceso requerido</span>`;
       }
+    }
+
+    function showAuthGate(showForm = true) {
+      const overlay = document.getElementById('authGateOverlay');
+      const loading = document.getElementById('authGateLoading');
+      const wrap = document.getElementById('authGateFormWrap');
+      if (!overlay) return;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      if (loading) loading.classList.toggle('hidden', showForm);
+      if (wrap) wrap.classList.toggle('hidden', !showForm);
+      if (showForm) setGateAuthMode(gateAuthMode);
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideAuthGate() {
+      const overlay = document.getElementById('authGateOverlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+      document.body.style.overflow = '';
+    }
+
+    function requireAuth() {
+      if (state.user && state.user.uid) return true;
+      showAuthGate(true);
+      showToast('Inicia sesión o crea tu cuenta para acceder a EpartnerLAB.');
+      return false;
+    }
+
+    function updateTrackingSummaryUI() {
+      const box = document.getElementById('authTrackingSummary');
+      if (!box) return;
+      const signedIn = Boolean(state.user && state.user.uid);
+      box.classList.toggle('hidden', !signedIn);
+      if (!signedIn) return;
+      const setN = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+      setN('trkSessions', state.user.totalSesiones || 0);
+      setN('trkViews', Array.isArray(state.user.vistasVisitadas) ? state.user.vistasVisitadas.length : 0);
+      setN('trkTools', Array.isArray(state.user.herramientasCajaAccedidas) ? state.user.herramientasCajaAccedidas.length : 0);
+      setN('trkResources', Array.isArray(state.user.recursosCajaAccedidos) ? state.user.recursosCajaAccedidos.length : 0);
+    }
+
+    async function ensureSessionStarted(fb, uid, userMeta, origen) {
+      if (!fb || !uid) return;
+      if (activeSessionUid === uid && activeSessionId) return;
+      activeSessionUid = uid;
+      try {
+        const res = await fb.startSession(uid, userMeta, {
+          origen: origen || 'login',
+          dispositivo: navigator.userAgent || ''
+        });
+        if (res && res.sessionId) {
+          activeSessionId = res.sessionId;
+          state.user.totalSesiones = (Number(state.user.totalSesiones) || 0) + 1;
+          if (!Array.isArray(state.user.vistasVisitadas)) state.user.vistasVisitadas = [];
+          if (!state.user.vistasVisitadas.includes('inicio')) state.user.vistasVisitadas.push('inicio');
+          updateTrackingSummaryUI();
+        }
+      } catch (err) {
+        activeSessionUid = '';
+        console.warn('No se pudo registrar la sesión en Firestore:', err);
+      }
+    }
+
+    function trackActivitySafe(categoria, accion, recursoId, recursoTitulo, origen) {
+      const fb = getFirebaseService();
+      if (!state.user || !state.user.uid || !fb) return;
+
+      if (categoria === 'vista' && recursoId) {
+        if (!Array.isArray(state.user.vistasVisitadas)) state.user.vistasVisitadas = [];
+        if (!state.user.vistasVisitadas.includes(recursoId)) state.user.vistasVisitadas.push(recursoId);
+      } else if (categoria === 'caja_herramientas' && recursoTitulo) {
+        if (!Array.isArray(state.user.herramientasCajaAccedidas)) state.user.herramientasCajaAccedidas = [];
+        if (!state.user.herramientasCajaAccedidas.includes(recursoTitulo)) state.user.herramientasCajaAccedidas.push(recursoTitulo);
+        state.user.ultimoRecursoAccedido = recursoTitulo;
+      } else if (categoria === 'caja_recursos' && recursoTitulo) {
+        if (!Array.isArray(state.user.recursosCajaAccedidos)) state.user.recursosCajaAccedidos = [];
+        if (!state.user.recursosCajaAccedidos.includes(recursoTitulo)) state.user.recursosCajaAccedidos.push(recursoTitulo);
+        state.user.ultimoRecursoAccedido = recursoTitulo;
+      } else if (categoria === 'pieza' && recursoTitulo) {
+        if (!Array.isArray(state.user.piezasAbiertas)) state.user.piezasAbiertas = [];
+        if (!state.user.piezasAbiertas.includes(recursoTitulo)) state.user.piezasAbiertas.push(recursoTitulo);
+        state.user.ultimoRecursoAccedido = recursoTitulo;
+      }
+      updateTrackingSummaryUI();
+
+      fb.trackActivity(state.user.uid, state.user, {
+        sessionId: activeSessionId,
+        categoria,
+        accion,
+        recursoId,
+        recursoTitulo,
+        origen
+      }).catch(() => {});
+    }
+
+    function trackCajaAccess(categoria, recursoId, recursoTitulo, origen) {
+      trackActivitySafe(categoria, 'acceso_recurso', recursoId, recursoTitulo, origen || 'enlace');
     }
 
     /* ---------------------------------------------------------------------
@@ -1581,7 +1807,13 @@
         mode: 'invitado',
         privacyApproved: false,
         accesoBasicoCompleto: false,
-        cursosHabilitados: []
+        cursosHabilitados: [],
+        totalSesiones: 0,
+        vistasVisitadas: [],
+        herramientasCajaAccedidas: [],
+        recursosCajaAccedidos: [],
+        piezasAbiertas: [],
+        ultimoRecursoAccedido: ''
       },
       completedPieceIds: [],
       artifacts: [],
@@ -2149,7 +2381,7 @@
 
     function syncLogosAndFavicon() {
       const logoMarkup = buildOfficialLogoHTML(state.sealTheme);
-      ['headerLogoSlot', 'footerLogoSlot', 'certLogoSlot'].forEach(id => {
+      ['headerLogoSlot', 'footerLogoSlot', 'certLogoSlot', 'gateLogoSlot'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = logoMarkup;
       });
@@ -2192,6 +2424,12 @@
 
       if (viewName === 'inicio' && optionalSubView) {
         switchSubView(optionalSubView);
+      } else {
+        const vKey = viewName;
+        if (lastTrackedViewKey !== vKey) {
+          lastTrackedViewKey = vKey;
+          trackActivitySafe('vista', 'navegacion', vKey, 'Vista · ' + viewName, 'navegacion');
+        }
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2206,6 +2444,12 @@
       document.querySelectorAll('.subnav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-subview') === subName);
       });
+
+      const vKey = 'inicio:' + subName;
+      if (lastTrackedViewKey !== vKey) {
+        lastTrackedViewKey = vKey;
+        trackActivitySafe('vista', 'navegacion', vKey, 'Mi Inicio · ' + subName, 'navegacion');
+      }
 
       if (subName === 'constancia') updateCertificatePreview();
     }
@@ -2477,6 +2721,7 @@
        10. CÁPSULA DE PIEZA GRATUITA (REGLA 3/3 + MICROPREGUNTA + FIRESTORE)
        --------------------------------------------------------------------- */
     function openPieceModal(pieceId) {
+      if (!requireAuth()) return;
       const piece = FREE_PIECES.find(p => p.id === pieceId);
       if (!piece) return;
 
@@ -2487,6 +2732,8 @@
         openModal('basicLimitModal');
         return;
       }
+
+      trackActivitySafe('pieza', 'abrir_pieza', piece.code, `${piece.code} · ${piece.title}`, piece.interactiveUrl ? 'iframe_modal' : 'modal');
 
       if (piece.interactiveUrl) {
         const titleEl = document.getElementById('prmTitle');
@@ -2976,9 +3223,21 @@
         rBtn.className = 'px-4 py-2 rounded-full text-xs font-bold bg-navy-deep text-white whitespace-nowrap transition';
         tBtn.className = 'px-4 py-2 rounded-full text-xs font-semibold text-navy-exec hover:text-navy-deep whitespace-nowrap transition';
       }
+      const cKey = 'cajas:' + tab;
+      if (lastTrackedViewKey !== cKey) {
+        lastTrackedViewKey = cKey;
+        trackActivitySafe('vista', 'navegacion', cKey, tab === 'herramientas' ? 'Caja de Herramientas' : 'Caja de Recursos', 'navegacion');
+      }
     }
 
     function openToolModal(toolId) {
+      if (!requireAuth()) return;
+      const toolTitles = {
+        dsc: 'Consola DSC Interactiva',
+        prompt: 'Constructor de Prompts Maestros',
+        ethics: 'Candados Éticos e Higiene Digital'
+      };
+      trackActivitySafe('caja_herramientas', 'abrir_herramienta', toolId, toolTitles[toolId] || toolId, 'modal');
       const tag = document.getElementById('imTag');
       const title = document.getElementById('imTitle');
       const body = document.getElementById('imBody');
@@ -3218,7 +3477,7 @@
           <div class="mt-5 pt-4 border-t border-[#F0ECE3] flex items-center justify-between gap-3">
             <span class="text-xs text-slate-500">${res.age}</span>
             <div class="flex items-center gap-2 shrink-0">
-              ${res.fullPath ? `<a href="${res.fullPath}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-lab-tealDark hover:underline whitespace-nowrap">Versión completa ↗</a>` : ''}
+              ${res.fullPath ? `<a href="${res.fullPath}" target="_blank" rel="noopener noreferrer" onclick="trackCajaAccess('caja_recursos', '${res.id}', '${escapeHtml(res.title)}', 'nueva_pestana')" class="text-xs font-bold text-lab-tealDark hover:underline whitespace-nowrap">Versión completa ↗</a>` : ''}
               <button type="button" onclick="openResourceDemo('${res.id}')" class="px-4 py-2 rounded-full bg-navy-deep hover:bg-navy-exec text-white text-xs font-bold shrink-0 whitespace-nowrap transition">
                 Probar ahora →
               </button>
@@ -3228,12 +3487,19 @@
       `).join('');
     }
 
-    function openExternalRichModal(titleText, url) {
+    function openExternalRichModal(titleText, url, trackCat, trackId) {
+      if (!requireAuth()) return;
+      if (trackCat) {
+        trackActivitySafe(trackCat, 'abrir_recurso', trackId || url, titleText, 'iframe_modal');
+      }
       const titleEl = document.getElementById('prmTitle');
       const linkEl = document.getElementById('prmFullLink');
       const iframe = document.getElementById('pieceRichIframe');
       if (titleEl) titleEl.textContent = titleText;
-      if (linkEl) linkEl.href = url;
+      if (linkEl) {
+        linkEl.href = url;
+        linkEl.onclick = trackCat ? () => trackCajaAccess(trackCat, trackId || url, titleText, 'pantalla_completa') : null;
+      }
       if (iframe) {
         iframe.onload = null;
         iframe.src = url;
@@ -3242,12 +3508,16 @@
     }
 
     function openResourceDemo(resId) {
+      if (!requireAuth()) return;
       const tag = document.getElementById('imTag');
       const title = document.getElementById('imTitle');
       const body = document.getElementById('imBody');
       const resObj = LAB_RESOURCES.find(r => r.id === resId);
+      if (resObj) {
+        trackActivitySafe('caja_recursos', 'abrir_recurso', resObj.id, resObj.title, resId === 'res-panama-1903' ? 'iframe_modal' : 'modal');
+      }
       const fullLinkHtml = resObj && resObj.fullPath
-        ? `<div class="pt-2 flex justify-end"><a href="${resObj.fullPath}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-lab-tealDark hover:underline">Abrir experiencia completa en nueva pestaña ↗</a></div>`
+        ? `<div class="pt-2 flex justify-end"><a href="${resObj.fullPath}" target="_blank" rel="noopener noreferrer" onclick="trackCajaAccess('caja_recursos', '${resObj.id}', '${escapeHtml(resObj.title)}', 'nueva_pestana')" class="inline-flex items-center gap-1.5 text-xs font-bold text-lab-tealDark hover:underline">Abrir experiencia completa en nueva pestaña ↗</a></div>`
         : '';
 
       if (resId === 'res-panama-1903' && resObj && resObj.fullPath) {
@@ -3255,7 +3525,10 @@
         const linkEl = document.getElementById('prmFullLink');
         const iframe = document.getElementById('pieceRichIframe');
         if (titleEl) titleEl.textContent = resObj.title;
-        if (linkEl) linkEl.href = resObj.fullPath;
+        if (linkEl) {
+          linkEl.href = resObj.fullPath;
+          linkEl.onclick = () => trackCajaAccess('caja_recursos', resObj.id, resObj.title, 'pantalla_completa');
+        }
         if (iframe) {
           iframe.onload = null;
           iframe.src = resObj.fullPath;
@@ -3664,14 +3937,24 @@
         mode: 'invitado',
         privacyApproved: false,
         accesoBasicoCompleto: false,
-        cursosHabilitados: []
+        cursosHabilitados: [],
+        totalSesiones: 0,
+        vistasVisitadas: [],
+        herramientasCajaAccedidas: [],
+        recursosCajaAccedidos: [],
+        piezasAbiertas: [],
+        ultimoRecursoAccedido: ''
       };
-      document.getElementById('authAvatar').textContent = 'I';
-      document.getElementById('authBtnLabel').textContent = 'Modo Invitado';
+      activeSessionId = null;
+      activeSessionUid = '';
+      lastTrackedViewKey = '';
+      document.getElementById('authAvatar').textContent = 'A';
+      document.getElementById('authBtnLabel').textContent = 'Acceder';
       document.getElementById('welcomeUserGreeting').textContent = 'Tu avance en el Lab';
-      document.getElementById('authModalStatusText').innerHTML = 'Estás explorando en <strong>Modo Invitado</strong>. Inicia sesión o crea tu cuenta para guardar tu avance en Cloud Firestore.';
+      document.getElementById('authModalStatusText').innerHTML = 'Inicia sesión o crea tu cuenta para acceder a EpartnerLAB y registrar tu recorrido en Cloud Firestore.';
       document.getElementById('certNameInput').value = '';
       setSyncBadge('invitado');
+      updateTrackingSummaryUI();
       refreshAllProgressUI();
       renderSecondaryVote();
       renderPulsoEvents();
@@ -3687,7 +3970,13 @@
         mode: 'conectado',
         privacyApproved: true,
         accesoBasicoCompleto: Boolean(record.accesoBasicoCompleto),
-        cursosHabilitados: Array.isArray(record.cursosHabilitados) ? record.cursosHabilitados : []
+        cursosHabilitados: Array.isArray(record.cursosHabilitados) ? record.cursosHabilitados : [],
+        totalSesiones: Number(record.totalSesiones) || 0,
+        vistasVisitadas: Array.isArray(record.vistasVisitadas) ? record.vistasVisitadas : [],
+        herramientasCajaAccedidas: Array.isArray(record.herramientasCajaAccedidas) ? record.herramientasCajaAccedidas : [],
+        recursosCajaAccedidos: Array.isArray(record.recursosCajaAccedidos) ? record.recursosCajaAccedidos : [],
+        piezasAbiertas: Array.isArray(record.piezasAbiertas) ? record.piezasAbiertas : [],
+        ultimoRecursoAccedido: record.ultimoRecursoAccedido || ''
       };
 
       const completedCodes = Array.isArray(record.completedPieces) ? record.completedPieces : [];
@@ -3727,6 +4016,7 @@
       document.getElementById('certNameInput').value = state.user.name;
 
       setSyncBadge('connected', state.user.email);
+      updateTrackingSummaryUI();
       refreshAllProgressUI();
       renderSecondaryVote();
       renderPulsoEvents();
@@ -3765,6 +4055,7 @@
       if (!isRegister && declineNotice) {
         declineNotice.classList.add('hidden');
       }
+      updateTrackingSummaryUI();
 
       if (tabLogin && tabReg) {
         tabLogin.className = !isRegister
@@ -3914,6 +4205,8 @@
           const { user, record } = await fb.registerWithEmail({ email, password, nombre: name, perfil });
           const syncedRecord = await syncGuestProgressToFirebase(fb, user.uid, { email, name, perfil }, record);
           hydrateFromRecord(syncedRecord);
+          await ensureSessionStarted(fb, user.uid, { email, name, perfil }, 'register');
+          hideAuthGate();
           closeModal('authModal');
           showToast(`☁ Cuenta creada y documento guardado en usuarios/${user.uid}.`);
         } else {
@@ -3925,6 +4218,8 @@
             perfil: record.perfil
           }, record);
           hydrateFromRecord(syncedRecord);
+          await ensureSessionStarted(fb, user.uid, { email: record.correo, name: record.nombre, perfil: record.perfil }, 'login');
+          hideAuthGate();
           closeModal('authModal');
           showToast(`☁ Sesión iniciada como ${syncedRecord.nombre}.`);
         }
@@ -3941,6 +4236,9 @@
       const fb = getFirebaseService();
       if (state.user.uid && fb) {
         try {
+          if (activeSessionId) {
+            await fb.endSession(state.user.uid, activeSessionId);
+          }
           await fb.logout();
         } catch (err) {
           showToast(err.message);
@@ -3949,7 +4247,124 @@
       }
       applyGuestStateUI();
       closeModal('authModal');
+      showAuthGate(true);
       showToast('Sesión cerrada. Tus datos siguen guardados de forma segura en Cloud Firestore.');
+    }
+
+    function setGateAuthMode(mode) {
+      gateAuthMode = mode === 'register' ? 'register' : 'login';
+      const isReg = gateAuthMode === 'register';
+      const tabL = document.getElementById('gateTabLogin');
+      const tabR = document.getElementById('gateTabRegister');
+      const regF = document.getElementById('gateRegisterFields');
+      const nameIn = document.getElementById('gateNameInput');
+      const consent = document.getElementById('gateConsentBlock');
+      const decline = document.getElementById('gateDeclineNotice');
+      const forgot = document.getElementById('gateForgotBtn');
+      const submitBtn = document.getElementById('gateSubmitBtn');
+
+      if (tabL && tabR) {
+        tabL.className = !isReg
+          ? 'py-2 px-3 rounded-xl text-xs font-bold bg-navy-deep text-white transition'
+          : 'py-2 px-3 rounded-xl text-xs font-semibold text-navy-exec hover:text-navy-deep transition';
+        tabR.className = isReg
+          ? 'py-2 px-3 rounded-xl text-xs font-bold bg-navy-deep text-white transition'
+          : 'py-2 px-3 rounded-xl text-xs font-semibold text-navy-exec hover:text-navy-deep transition';
+      }
+      if (regF) regF.classList.toggle('hidden', !isReg);
+      if (nameIn) nameIn.required = isReg;
+      if (consent) consent.classList.toggle('hidden', !isReg);
+      if (forgot) forgot.classList.toggle('hidden', isReg);
+      if (!isReg && decline) decline.classList.add('hidden');
+      if (submitBtn) {
+        submitBtn.textContent = isReg ? 'Crear cuenta y entrar a EpartnerLAB' : 'Iniciar sesión en EpartnerLAB';
+        if (isReg) updateGateConsentUI();
+        else submitBtn.disabled = false;
+      }
+    }
+
+    function updateGateConsentUI() {
+      const choice = document.querySelector('input[name="gatePrivacyChoice"]:checked')?.value;
+      const isReg = gateAuthMode === 'register';
+      const submitBtn = document.getElementById('gateSubmitBtn');
+      const decline = document.getElementById('gateDeclineNotice');
+      if (submitBtn) submitBtn.disabled = isReg && choice !== 'approve';
+      if (decline) decline.classList.toggle('hidden', !(isReg && choice === 'decline'));
+    }
+
+    async function requestGatePasswordReset() {
+      const email = document.getElementById('gateEmailInput')?.value.trim().toLowerCase() || '';
+      if (!email || !email.includes('@')) {
+        showToast('Escribe tu correo arriba para enviarte el enlace de recuperación.');
+        return;
+      }
+      const fb = getFirebaseService();
+      if (!fb) {
+        showToast('Firebase aún se está inicializando.');
+        return;
+      }
+      try {
+        await fb.resetPassword(email);
+        showToast(`Enviamos un correo para restablecer tu contraseña a ${email}.`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function handleGateAuthSubmit(e) {
+      e.preventDefault();
+      const fb = getFirebaseService();
+      if (!fb) {
+        showToast('Los servicios de Firebase se están cargando, intenta en un momento.');
+        return;
+      }
+      const email = document.getElementById('gateEmailInput').value.trim().toLowerCase();
+      const password = document.getElementById('gatePasswordInput').value;
+      const name = (document.getElementById('gateNameInput')?.value || '').trim() || 'Participante';
+      const perfil = document.getElementById('gateRoleSelect')?.value || 'Docente';
+      const choice = document.querySelector('input[name="gatePrivacyChoice"]:checked')?.value;
+
+      if (!email || !email.includes('@')) {
+        showToast('Ingresa un correo electrónico válido.');
+        return;
+      }
+      if (!password || password.length < 6) {
+        showToast('La contraseña debe tener al menos 6 caracteres.');
+        return;
+      }
+
+      const btn = document.getElementById('gateSubmitBtn');
+      btn.disabled = true;
+      isAuthSubmitting = true;
+      setSyncBadge('syncing');
+
+      try {
+        if (gateAuthMode === 'register') {
+          if (choice !== 'approve') {
+            showToast('Debes aprobar la Política de Seguridad de Datos (+18).');
+            return;
+          }
+          btn.textContent = 'Creando tu cuenta...';
+          const { user, record } = await fb.registerWithEmail({ email, password, nombre: name, perfil });
+          hydrateFromRecord(record);
+          await ensureSessionStarted(fb, user.uid, { email, name, perfil }, 'register');
+          hideAuthGate();
+          showToast(`☁ Cuenta creada. ¡Bienvenido/a a EpartnerLAB, ${record.nombre}!`);
+        } else {
+          btn.textContent = 'Ingresando...';
+          const { user, record } = await fb.loginWithEmail({ email, password });
+          hydrateFromRecord(record);
+          await ensureSessionStarted(fb, user.uid, { email: record.correo, name: record.nombre, perfil: record.perfil }, 'login');
+          hideAuthGate();
+          showToast(`☁ Sesión iniciada como ${record.nombre}.`);
+        }
+      } catch (err) {
+        setSyncBadge('error');
+        showToast(err.message);
+      } finally {
+        isAuthSubmitting = false;
+        setGateAuthMode(gateAuthMode);
+      }
     }
 
     function toggleDeleteConfirm(show) {
@@ -3981,6 +4396,7 @@
 
       applyGuestStateUI();
       closeModal('authModal');
+      showAuthGate(true);
       if (btn) {
         btn.disabled = false;
         btn.textContent = 'Sí, eliminar todo';
@@ -3993,6 +4409,7 @@
       const fb = getFirebaseService();
       if (!fb) return;
       firebaseBridgeInitialized = true;
+      clearTimeout(authGateFallbackTimer);
 
       fb.onAuthChange(async (firebaseUser) => {
         if (isAuthSubmitting) return;
@@ -4001,12 +4418,20 @@
           try {
             const record = await fb.loadUserRecord(firebaseUser.uid, firebaseUser);
             hydrateFromRecord(record);
+            await ensureSessionStarted(fb, firebaseUser.uid, {
+              email: record.correo,
+              name: record.nombre,
+              perfil: record.perfil
+            }, 'auto_restore');
+            hideAuthGate();
           } catch (err) {
             setSyncBadge('error');
+            showAuthGate(true);
             showToast(`No se pudo cargar tu progreso desde Firestore: ${err.message}`);
           }
-        } else if (state.user.uid) {
+        } else {
           applyGuestStateUI();
+          showAuthGate(true);
         }
       });
     }
@@ -4402,10 +4827,14 @@
        --------------------------------------------------------------------- */
     window.onload = function () {
       syncLogosAndFavicon();
+      showAuthGate(false);
       refreshAllProgressUI();
       renderResourcesGrid();
       renderSecondaryVote();
       renderPulsoEvents('all');
+      authGateFallbackTimer = setTimeout(() => {
+        if (!state.user.uid) showAuthGate(true);
+      }, 4000);
       initFirebaseBridge();
     };
   </script>
