@@ -123,6 +123,23 @@
     e.preventDefault();
   });
 
+  // 5c. Permitir copias programáticas iniciadas por botones internos "Copiar" de cada cápsula
+  if (typeof document.execCommand === 'function') {
+    const nativeExecCommand = document.execCommand.bind(document);
+    document.execCommand = function (commandId, showUI, value) {
+      if (String(commandId || '').toLowerCase() === 'copy') {
+        const prev = window.__EP_ALLOW_COPY__;
+        window.__EP_ALLOW_COPY__ = true;
+        try {
+          return nativeExecCommand(commandId, showUI, value);
+        } finally {
+          window.__EP_ALLOW_COPY__ = prev;
+        }
+      }
+      return nativeExecCommand(commandId, showUI, value);
+    };
+  }
+
   // 6. Bloqueo de arrastre de imágenes y contenido protegido
   document.addEventListener('dragstart', function (e) {
     if (e.target && (e.target.tagName === 'IMG' || !isEditableTarget(e.target))) {
