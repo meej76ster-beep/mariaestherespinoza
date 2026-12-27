@@ -1,6 +1,6 @@
 # Portafolio Profesional · María Esther Espinoza Juárez
 
-Sitio web profesional e interactivo de **María Esther Espinoza Juárez** (`www.mariaestherespinoza.com` · **EpartnerLAB**), organizado en arquitectura multi-página y publicado en GitHub Pages (`https://meej76ster-beep.github.io/portafoliodeproductos/`).
+Sitio web profesional e interactivo de **María Esther Espinoza Juárez** (`www.mariaestherespinoza.com` · **EpartnerLAB**), organizado en arquitectura multi-página y publicado en GitHub Pages (`https://meej76ster-beep.github.io/mariaestherespinoza/`).
 
 ## Estructura del Repositorio
 
