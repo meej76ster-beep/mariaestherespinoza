@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Despacho Diplomático 1903 · La Encrucijada del Istmo</title>
+
+    <!-- Tailwind CSS para estructura responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tone.js para efectos sonoros sutiles de telégrafo y papel de época -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <!-- Tipografías de época (Editorial Serif + Máquina de escribir para telegramas) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Special+Elite&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           PALETA Y TEXTURAS DE ÉPOCA (1903 - DESPACHO DIPLOMÁTICO)
+           ========================================================= */
+        :root {
+            --mahogany-dark: #1d120c;
+            --mahogany-mid: #2f1d13;
+            --brass-gold: #c49a45;
+            --brass-light: #e4c578;
+            --parchment-bg: #f4ebd9;
+            --parchment-deep: #e6d6b8;
+            --ink-dark: #251a12;
+            --ink-muted: #5c4938;
+            --wax-crimson: #8b1e1e;
+            --wax-crimson-dark: #5e1111;
+            --sea-vintage: #cad6ce;
+        }
+
+        body {
+            font-family: 'EB Garamond', Georgia, serif;
+            background-color: var(--mahogany-dark);
+            background-image:
+                radial-gradient(circle at 20% 20%, rgba(196, 154, 69, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 80% 85%, rgba(139, 30, 30, 0.1) 0%, transparent 50%),
+                repeating-linear-gradient(
+                    45deg,
+                    rgba(255, 255, 255, 0.012) 0px,
+                    rgba(255, 255, 255, 0.012) 2px,
+                    transparent 2px,
+                    transparent 8px
+                );
+            color: var(--ink-dark);
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .font-typewriter {
+            font-family: 'Special Elite', 'Courier New', monospace;
+        }
+
+        /* Superficie de pergamino envejecido */
+        .parchment-panel {
+            background-color: var(--parchment-bg);
+            background-image:
+                radial-gradient(ellipse at top left, rgba(255, 252, 240, 0.7), transparent 60%),
+                radial-gradient(ellipse at bottom right, rgba(168, 134, 84, 0.25), transparent 65%),
+                linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(139,105,60,0.08) 100%);
+            border: 1px solid #b89863;
+            box-shadow:
+                inset 0 0 28px rgba(112, 80, 42, 0.16),
+                0 12px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Marco ornamental estilo latón 1903 */
+        .brass-frame {
+            border: 2px solid var(--brass-gold);
+            box-shadow:
+                inset 0 0 0 1px rgba(228, 197, 120, 0.35),
+                0 6px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Sello de lacre rojo */
+        .wax-seal {
+            background: radial-gradient(circle at 32% 30%, #b83232 0%, var(--wax-crimson) 55%, var(--wax-crimson-dark) 100%);
+            box-shadow:
+                inset 0 2px 4px rgba(255, 210, 210, 0.35),
+                inset 0 -3px 6px rgba(40, 5, 5, 0.65),
+                0 3px 8px rgba(0, 0, 0, 0.38);
+            border: 1px solid #6b1515;
+        }
+
+        /* Sello desbloqueado (dorado/carmesí brillante) */
+        .wax-seal-locked {
+            background: radial-gradient(circle at 35% 30%, #8a7b68 0%, #5c5042 70%, #3d342b 100%);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.35);
+            border: 1px dashed #9e8c75;
+        }
+
+        /* Botón principal estilo prensa/latón de época */
+        .btn-period {
+            background: linear-gradient(180deg, #7c1f1f 0%, #581212 100%);
+            color: #f7ebd4;
+            border: 1px solid var(--brass-gold);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 224, 160, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .btn-period:hover {
+            background: linear-gradient(180deg, #942626 0%, #6b1616 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        .btn-period:active {
+            transform: translateY(0);
+        }
+
+        /* Botón de opción socrática */
+        .choice-card {
+            background: linear-gradient(180deg, #fbf6ea 0%, #efe2c6 100%);
+            border: 1px solid #bfa16f;
+            color: var(--ink-dark);
+            transition: all 0.2s ease;
+        }
+
+        .choice-card:hover {
+            background: linear-gradient(180deg, #fffaf0 0%, #e7d4ad 100%);
+            border-color: #8b1e1e;
+            transform: translateX(3px);
+            box-shadow: 0 4px 10px rgba(80, 50, 20, 0.16);
+        }
+
+        /* Scrollbar envejecida */
+        .vintage-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .vintage-scroll::-webkit-scrollbar-track {
+            background: rgba(112, 80, 42, 0.12);
+            border-radius: 999px;
+        }
+        .vintage-scroll::-webkit-scrollbar-thumb {
+            background: #9f7e4d;
+            border-radius: 999px;
+            border: 1px solid #e6d6b8;
+        }
+
+        /* Animaciones suaves */
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-entry {
+            animation: fadeSlideIn 0.35s ease-out forwards;
+        }
+
+        @keyframes pulsePin {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.22); opacity: 1; }
+        }
+
+        .map-pin-pulse {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pulsePin 2.2s ease-in-out infinite;
+        }
+
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -24; }
+        }
+
+        .route-animated {
+            animation: dashFlow 2.6s linear infinite;
+        }
+
+        /* Burbuja de mensaje del diplomático (carta oficial) */
+        .diplomat-letter {
+            background: linear-gradient(180deg, #fbf6ec 0%, #f1e5ce 100%);
+            border-left: 4px solid var(--wax-crimson);
+            box-shadow: 0 3px 10px rgba(60, 38, 15, 0.1);
+        }
+
+        /* Burbuja del estudiante (despacho de respuesta) */
+        .student-letter {
+            background: linear-gradient(180deg, #e7dec8 0%, #dccfae 100%);
+            border-right: 4px solid #3c5448;
+            box-shadow: 0 3px 10px rgba(60, 38, 15, 0.1);
+        }
+
+        /* Línea divisoria ornamental */
+        .ornament-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #8c6a38;
+        }
+        .ornament-divider::before,
+        .ornament-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid rgba(140, 106, 56, 0.45);
+        }
+        .ornament-divider::before { margin-right: 0.75rem; }
+        .ornament-divider::after { margin-left: 0.75rem; }
+
+        /* Nodos de la línea de tiempo interactiva (1902–1903) */
+        .timeline-node-btn {
+            transition: all 0.2s ease;
+        }
+        .timeline-node-btn:hover .timeline-dot {
+            transform: scale(1.18);
+            border-color: #8b1e1e;
+        }
+        .timeline-dot-active {
+            background: radial-gradient(circle at 35% 30%, #c93a3a 0%, #8b1e1e 65%, #581010 100%) !important;
+            border-color: #f6e1b2 !important;
+            box-shadow: 0 0 0 3px rgba(139, 30, 30, 0.28), 0 3px 8px rgba(0, 0, 0, 0.35);
+            transform: scale(1.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- =========================================================
+         ENCABEZADO DIPLOMÁTICO DE ÉPOCA (1903)
+         ========================================================= -->
+    <header class="w-full bg-[#1a0f0a]/95 border-b-2 border-[#c49a45] sticky top-0 z-30 shadow-xl backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Escudo / Título -->
+            <div class="flex items-center gap-3">
+                <div class="wax-seal w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shrink-0">
+                    <span class="font-display font-bold text-[#f6e4c1] text-xs sm:text-sm tracking-tighter">1903</span>
+                </div>
+                <div>
+                    <h1 class="font-display text-base sm:text-xl font-bold text-[#f3e1bc] tracking-wide leading-tight">
+                        Despacho Diplomático · 1903
+                    </h1>
+                    <p class="font-typewriter text-[11px] sm:text-xs text-[#c49a45] tracking-wider uppercase">
+                        La Encrucijada del Istmo · Debate de 9° Grado
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controles de Rol, Fecha y Audio -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Indicador de Fecha Histórica -->
+                <span id="historicalDateBadge"
+                    class="hidden xl:inline-flex items-center px-2.5 py-1 rounded-md bg-[#2c1b12] border border-[#8e6d36]/80 font-typewriter text-[11px] text-[#e4c578]">
+                    13 de agosto de 1903 · Día después del rechazo
+                </span>
+                <!-- Selector de Diplomático (4 perspectivas históricas de 1903) -->
+                <div class="flex flex-wrap items-center bg-[#2c1b12] p-1 rounded-lg border border-[#8e6d36] gap-0.5" role="group" aria-label="Elegir personaje histórico">
+                    <button id="btnRolePanama" type="button" onclick="requestRoleSwitch('panama')"
+                        class="px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer">
+                        Panameño
+                    </button>
+                    <button id="btnRoleUsa" type="button" onclick="requestRoleSwitch('usa')"
+                        class="px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer">
+                        EE. UU.
+                    </button>
+                    <button id="btnRoleBogota" type="button" onclick="requestRoleSwitch('bogota')"
+                        class="px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer">
+                        Senador Bogotá
+                    </button>
+                    <button id="btnRoleBunau" type="button" onclick="requestRoleSwitch('bunau')"
+                        class="px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer">
+                        Bunau-Varilla
+                    </button>
+                </div>
+
+                <!-- Botón Bienvenida, Metáfora y Objetivos -->
+                <button type="button" onclick="openWelcomeModal()"
+                    class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#382316] hover:bg-[#4a2f1e] border border-[#c49a45]/70 text-[#f3e1bc] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer"
+                    title="Ver bienvenida, metáfora, objetivo general e indicadores de logro">
+                    <svg class="w-4 h-4 text-[#e4c578]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 16v-4"></path>
+                        <path d="M12 8h.01"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Objetivos</span>
+                </button>
+
+                <!-- Botón Guía Paso a Paso -->
+                <button type="button" onclick="openGuideModal()"
+                    class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#382316] hover:bg-[#4a2f1e] border border-[#c49a45]/70 text-[#f3e1bc] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer"
+                    title="Cómo usar el simulador paso a paso">
+                    <svg class="w-4 h-4 text-[#e4c578]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                        <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+                        <path d="M9 12h6"></path>
+                        <path d="M9 16h6"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Paso a Paso</span>
+                </button>
+
+                <!-- Botón Archivo Histórico -->
+                <button type="button" onclick="openArchiveModal()"
+                    class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#382316] hover:bg-[#4a2f1e] border border-[#c49a45]/70 text-[#f3e1bc] text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer"
+                    title="Consultar documentos históricos de 1903">
+                    <svg class="w-4 h-4 text-[#e4c578]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Archivo 1903</span>
+                </button>
+
+                <!-- Botón Sonido -->
+                <button id="btnAudioToggle" type="button" onclick="toggleAudio()"
+                    class="p-2 rounded-lg bg-[#2c1b12] hover:bg-[#3d261a] border border-[#8e6d36] text-[#e4c578] transition cursor-pointer"
+                    title="Activar o silenciar sonidos de telégrafo">
+                    <svg id="iconAudioOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <svg id="iconAudioOff" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navegación móvil entre Mesa de Diálogo y Mapa/Expediente -->
+        <div class="lg:hidden flex border-t border-[#5a4025] bg-[#24160e]">
+            <button id="mobileTabChat" type="button" onclick="setMobileTab('chat')"
+                class="flex-1 py-2.5 text-center text-sm font-semibold text-[#f3e1bc] border-b-2 border-[#c49a45] transition">
+                Mesa de Negociación
+            </button>
+            <button id="mobileTabDesk" type="button" onclick="setMobileTab('desk')"
+                class="flex-1 py-2.5 text-center text-sm font-semibold text-[#b39975] border-b-2 border-transparent transition">
+                Mapa y Hallazgos (<span id="mobileDiscoveryCount">0</span>/4)
+            </button>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         ÁREA PRINCIPAL DEL SIMULADOR (DOS COLUMNAS EN ESCRITORIO)
+         ========================================================= -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- =====================================================
+             FRANJA SUPERIOR: LÍNEA DE TIEMPO INTERACTIVA HASTA EL 3 DE NOVIEMBRE
+             ===================================================== -->
+        <section id="timelineSection" class="col-span-1 lg:col-span-12 parchment-panel rounded-xl px-4 py-3 sm:px-5 sm:py-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="wax-seal w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-[#f7e7c8] shrink-0">⏳</span>
+                    <div>
+                        <h2 class="font-display font-bold text-sm sm:text-base text-[#24170f] leading-tight">
+                            Cuenta Regresiva hacia el 3 de Noviembre de 1903
+                        </h2>
+                        <p class="text-[11px] sm:text-xs text-[#614c39]">
+                            Pulsa cualquier hito cronológico para leer el telegrama de época e interrogar al personaje activo
+                        </p>
+                    </div>
+                </div>
+                <button id="btnToggleTimelineDetail" type="button" onclick="toggleTimelineDetail()"
+                    class="font-typewriter text-[10px] sm:text-xs px-2.5 py-1 rounded border border-[#a88a58] bg-[#efe3c8] hover:bg-[#e3cfa8] text-[#4e3822] transition cursor-pointer">
+                    Ocultar telegrama
+                </button>
+            </div>
+
+            <!-- Barra horizontal de hitos con línea de latón -->
+            <div class="relative py-1 overflow-x-auto vintage-scroll">
+                <div class="min-w-[600px] relative px-2">
+                    <!-- Línea base conectora -->
+                    <div class="absolute left-6 right-6 top-4 h-0.5 bg-gradient-to-r from-[#9e7d4a] via-[#8b1e1e] to-[#5e1111] opacity-70 pointer-events-none"></div>
+                    <!-- Nodos inyectados por JS -->
+                    <div id="timelineNodesContainer" class="relative z-10 grid grid-cols-7 gap-1 text-center"></div>
+                </div>
+            </div>
+
+            <!-- Ficha de telegrama del hito seleccionado -->
+            <div id="timelineDetailCard" class="mt-2.5 p-3 rounded-lg bg-[#eadbc0] border border-[#bfa26f] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-entry">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                        <span id="timelineEventDate" class="font-typewriter text-[11px] uppercase px-2 py-0.5 rounded bg-[#3b2517] text-[#f3dfb7]">
+                            12 de agosto de 1903
+                        </span>
+                        <h3 id="timelineEventTitle" class="font-display font-bold text-sm sm:text-base text-[#8b1e1e]">
+                            Rechazo del Tratado Hay-Herrán
+                        </h3>
+                    </div>
+                    <p id="timelineEventSummary" class="text-xs sm:text-sm text-[#352417] leading-snug">
+                        El Senado en Bogotá rechaza unánimemente el tratado. Se abre la crisis definitiva entre el Istmo, Colombia y Washington.
+                    </p>
+                </div>
+                <button type="button" onclick="askAboutTimelineEvent()"
+                    class="btn-period shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5">
+                    <span>Cuestionar sobre esta fecha</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             COLUMNA IZQUIERDA: ENTORNO DE ÉPOCA, MAPA Y HALLAZGOS
+             ===================================================== -->
+        <aside id="deskColumn" class="hidden lg:flex lg:col-span-5 flex-col gap-4">
+
+            <!-- 1. TARJETA DEL DIPLOMÁTICO (RETRATO GRABADO DE ÉPOCA) -->
+            <section class="parchment-panel rounded-xl p-4 relative overflow-hidden">
+                <!-- Esquinas ornamentales -->
+                <div class="flex items-start gap-4">
+                    <!-- Marco de retrato ovalado estilo grabado 1903 -->
+                    <div class="shrink-0 flex flex-col items-center">
+                        <div class="w-20 h-24 sm:w-24 sm:h-28 rounded-full border-2 border-[#8c6a38] bg-[#e2d0ad] p-1 shadow-inner overflow-hidden relative">
+                            <div id="diplomatPortraitContainer" class="w-full h-full rounded-full overflow-hidden bg-[#d8c39b] flex items-center justify-center">
+                                <!-- Retrato SVG generado dinámicamente -->
+                            </div>
+                        </div>
+                        <span id="diplomatMoodTag" class="mt-1.5 font-typewriter text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[#3b2517] text-[#e7cfa0]">
+                            Tenso · 1903
+                        </span>
+                    </div>
+
+                    <!-- Información del Interlocutor y Medidores -->
+                    <div class="flex-1 min-w-0">
+                        <p class="font-typewriter text-[11px] uppercase tracking-widest text-[#8b1e1e] font-bold">
+                            Interlocutor Asignado
+                        </p>
+                        <h2 id="diplomatName" class="font-display text-lg sm:text-xl font-bold text-[#24170f] leading-snug">
+                            Enviado de la Junta del Istmo
+                        </h2>
+                        <p id="diplomatTitle" class="text-sm italic text-[#5c4938] mb-3">
+                            Delegación Panameña · Ciudad de Panamá
+                        </p>
+
+                        <!-- Medidores Históricos -->
+                        <div class="space-y-2 text-xs">
+                            <div>
+                                <div class="flex justify-between font-semibold text-[#3f2c1e] mb-0.5">
+                                    <span>Tensión Bogotá – Panamá</span>
+                                    <span id="tensionValue" class="font-typewriter">65%</span>
+                                </div>
+                                <div class="w-full h-2 bg-[#d6c29f] rounded-full overflow-hidden border border-[#b09260]">
+                                    <div id="tensionBar" class="h-full bg-gradient-to-r from-[#a66024] to-[#8b1e1e] transition-all duration-500" style="width: 65%;"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between font-semibold text-[#3f2c1e] mb-0.5">
+                                    <span>Riesgo de Ruta por Nicaragua</span>
+                                    <span id="nicaraguaValue" class="font-typewriter">70%</span>
+                                </div>
+                                <div class="w-full h-2 bg-[#d6c29f] rounded-full overflow-hidden border border-[#b09260]">
+                                    <div id="nicaraguaBar" class="h-full bg-gradient-to-r from-[#4b6b5d] to-[#23473a] transition-all duration-500" style="width: 70%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. MAPA CARTOGRÁFICO INTERACTIVO DE 1903 -->
+            <section class="parchment-panel rounded-xl p-3.5 sm:p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <h3 class="font-display font-bold text-base text-[#24170f] flex items-center gap-2">
+                            <span>Carta Geopolítica del Istmo</span>
+                        </h3>
+                        <p class="text-xs text-[#614c39]">Pulsa los puntos de latón en el mapa para inspeccionar pistas de 1903</p>
+                    </div>
+                    <span class="font-typewriter text-[10px] px-2 py-0.5 rounded border border-[#a88a58] text-[#5e462d] bg-[#efe3c8]">
+                        ESCALA 1903
+                    </span>
+                </div>
+
+                <!-- Mapa SVG estilo cartografía grabada del siglo XIX/XX -->
+                <div class="relative rounded-lg overflow-hidden border-2 border-[#9d7d49] bg-[#c5d4cb] shadow-inner">
+                    <svg viewBox="0 0 460 275" class="w-full h-auto block select-none" aria-label="Mapa histórico del Istmo de Panamá y rutas del canal en 1903">
+                        <defs>
+                            <!-- Trama de océano antiguo -->
+                            <pattern id="seaGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#8ea398" stroke-width="0.45" opacity="0.45"/>
+                            </pattern>
+                            <radialGradient id="mapVignette" cx="50%" cy="50%" r="65%">
+                                <stop offset="55%" stop-color="transparent"/>
+                                <stop offset="100%" stop-color="rgba(58, 39, 18, 0.34)"/>
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Mar Caribe y Océano Pacífico -->
+                        <rect width="460" height="275" fill="#c7d5cd"/>
+                        <rect width="460" height="275" fill="url(#seaGrid)"/>
+
+                        <!-- Etiquetas oceánicas -->
+                        <text x="235" y="42" font-family="Playfair Display, serif" font-style="italic" font-size="11" fill="#465e55" letter-spacing="3">MAR CARIBE</text>
+                        <text x="58" y="242" font-family="Playfair Display, serif" font-style="italic" font-size="11" fill="#465e55" letter-spacing="3">OCÉANO PACÍFICO</text>
+
+                        <!-- Masa terrestre: Centroamérica / Nicaragua / Costa Rica / Istmo de Panamá / Colombia -->
+                        <path d="M -10,18 L 72,18 L 104,58 L 116,95 L 146,118 L 182,115 L 222,114 L 254,104 L 288,118 L 325,134 L 368,118 L 418,98 L 470,98 L 470,285 L 330,285 L 312,235 L 300,192 L 266,162 L 238,146 L 210,164 L 186,162 L 154,154 L 115,136 L 78,108 L 44,82 L -10,64 Z"
+                              fill="#e4d3b1" stroke="#6f5433" stroke-width="1.8"/>
+
+                        <!-- Sombreado montañoso en los Andes (Colombia) -->
+                        <path d="M 355,155 L 372,135 L 388,158 L 405,140 L 425,168 M 365,195 L 385,172 L 402,198 L 422,180 L 440,208"
+                              fill="none" stroke="#9e7f52" stroke-width="1.4" opacity="0.65"/>
+
+                        <!-- Lago de Nicaragua -->
+                        <ellipse cx="64" cy="68" rx="16" ry="10" transform="rotate(24 64 68)" fill="#9cb7ae" stroke="#5a766b" stroke-width="1"/>
+
+                        <!-- Ruta Rival de Nicaragua (Ley Spooner) -->
+                        <path d="M 28,88 Q 64,68 102,42" fill="none" stroke="#2c5949" stroke-width="2" stroke-dasharray="4 3" class="route-animated"/>
+                        <text x="20" y="34" font-family="Special Elite, monospace" font-size="8.5" fill="#1e4437">RUTA NICARAGUA</text>
+
+                        <!-- Ruta del Canal / Ferrocarril de Panamá -->
+                        <path d="M 232,110 L 238,144" fill="none" stroke="#8b1e1e" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M 232,110 L 238,144" fill="none" stroke="#f7e3b5" stroke-width="1" stroke-dasharray="2 2"/>
+
+                        <!-- Ruta naval desde Washington (Norte) -->
+                        <path d="M 218,10 Q 225,58 232,104" fill="none" stroke="#7d2525" stroke-width="1.5" stroke-dasharray="5 4" class="route-animated"/>
+                        <text x="148" y="20" font-family="Special Elite, monospace" font-size="8" fill="#6b1a1a">DESDE WASHINGTON</text>
+
+                        <!-- Conexión difícil hacia Bogotá (Montañas/Selva del Darién) -->
+                        <path d="M 252,144 Q 322,162 394,218" fill="none" stroke="#6b5134" stroke-width="1.4" stroke-dasharray="3 4"/>
+
+                        <!-- Silueta de buque de vapor / crucero en el Caribe (aparece más visible conforme sube tensión) -->
+                        <g id="warshipSvg" transform="translate(264, 62)" opacity="0.55" class="transition-opacity duration-700">
+                            <path d="M 0,10 L 24,10 L 20,15 L 4,15 Z" fill="#3a281d"/>
+                            <rect x="7" y="4" width="3" height="6" fill="#3a281d"/>
+                            <rect x="13" y="5" width="3" height="5" fill="#3a281d"/>
+                            <path d="M 9,3 Q 14,-2 22,1" fill="none" stroke="#6d645c" stroke-width="1.5" opacity="0.7"/>
+                            <text x="-8" y="24" font-family="Special Elite, monospace" font-size="7" fill="#4f221b">Flota Caribe</text>
+                        </g>
+
+                        <!-- Rosa de los vientos vintage -->
+                        <g transform="translate(46, 186)" opacity="0.75">
+                            <circle cx="0" cy="0" r="18" fill="none" stroke="#5b452a" stroke-width="0.9"/>
+                            <polygon points="0,-16 3,-3 16,0 3,3 0,16 -3,3 -16,0 -3,-3" fill="#7c5d37"/>
+                            <text x="-3.5" y="-20" font-family="Playfair Display, serif" font-size="8" font-weight="bold" fill="#47331b">N</text>
+                        </g>
+
+                        <!-- Etiquetas geográficas -->
+                        <text x="155" y="138" font-family="Playfair Display, serif" font-weight="bold" font-size="9.5" fill="#3a2414">ISTMO DE PANAMÁ</text>
+                        <text x="348" y="245" font-family="Playfair Display, serif" font-weight="bold" font-size="10" fill="#3a2414">COLOMBIA</text>
+
+                        <!-- PUNTOS INTERACTIVOS (PINS DE LATÓN) -->
+                        <!-- Pin 1: Nicaragua -->
+                        <g class="cursor-pointer" onclick="inspectMapPin('nicaragua')" role="button" tabindex="0">
+                            <circle cx="70" cy="68" r="11" fill="#23473a" opacity="0.22" class="map-pin-pulse"/>
+                            <circle cx="70" cy="68" r="6" fill="#23473a" stroke="#f5e6c8" stroke-width="1.8"/>
+                            <text x="67.5" y="71" font-size="7.5" fill="#f5e6c8" font-weight="bold">1</text>
+                        </g>
+
+                        <!-- Pin 2: Colón y Ferrocarril -->
+                        <g class="cursor-pointer" onclick="inspectMapPin('colon')" role="button" tabindex="0">
+                            <circle cx="232" cy="108" r="11" fill="#8b1e1e" opacity="0.22" class="map-pin-pulse"/>
+                            <circle cx="232" cy="108" r="6" fill="#8b1e1e" stroke="#f5e6c8" stroke-width="1.8"/>
+                            <text x="229.5" y="111" font-size="7.5" fill="#f5e6c8" font-weight="bold">2</text>
+                            <text x="242" y="106" font-family="EB Garamond, serif" font-size="9" font-weight="bold" fill="#3a1912">Colón</text>
+                        </g>
+
+                        <!-- Pin 3: Ciudad de Panamá / Franja del Canal -->
+                        <g class="cursor-pointer" onclick="inspectMapPin('panama')" role="button" tabindex="0">
+                            <circle cx="238" cy="145" r="12" fill="#b57a1c" opacity="0.28" class="map-pin-pulse"/>
+                            <circle cx="238" cy="145" r="6.5" fill="#9c2222" stroke="#f6dfa4" stroke-width="2"/>
+                            <text x="235.5" y="148" font-size="7.5" fill="#fff3d6" font-weight="bold">3</text>
+                            <text x="206" y="176" font-family="EB Garamond, serif" font-size="9" font-weight="bold" fill="#3a1912">Cd. de Panamá</text>
+                        </g>
+
+                        <!-- Pin 4: Bogotá (Senado) -->
+                        <g class="cursor-pointer" onclick="inspectMapPin('bogota')" role="button" tabindex="0">
+                            <circle cx="395" cy="218" r="11" fill="#5b3d1e" opacity="0.25" class="map-pin-pulse"/>
+                            <circle cx="395" cy="218" r="6" fill="#5b3d1e" stroke="#f5e6c8" stroke-width="1.8"/>
+                            <text x="392.5" y="221" font-size="7.5" fill="#f5e6c8" font-weight="bold">4</text>
+                            <text x="378" y="206" font-family="EB Garamond, serif" font-size="9.5" font-weight="bold" fill="#2c1d10">Bogotá</text>
+                        </g>
+
+                        <!-- Pin 5: Flota / Washington -->
+                        <g class="cursor-pointer" onclick="inspectMapPin('washington')" role="button" tabindex="0">
+                            <circle cx="222" cy="36" r="10" fill="#1e3c5a" opacity="0.25" class="map-pin-pulse"/>
+                            <circle cx="222" cy="36" r="6" fill="#1e3c5a" stroke="#f5e6c8" stroke-width="1.8"/>
+                            <text x="219.5" y="39" font-size="7.5" fill="#f5e6c8" font-weight="bold">5</text>
+                        </g>
+
+                        <!-- Viñeta envejecida -->
+                        <rect width="460" height="275" fill="url(#mapVignette)" pointer-events="none"/>
+                    </svg>
+                </div>
+
+                <!-- Nota de inspección del mapa -->
+                <div id="mapInspectorBox" class="mt-2.5 p-2.5 rounded-lg bg-[#eadbc0] border border-[#bfa26f] text-xs sm:text-sm text-[#2d1f14]">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span id="mapPinTitle" class="font-display font-bold text-[#8b1e1e]">3. Franja del Canal y Ciudad de Panamá</span>
+                            <p id="mapPinDesc" class="mt-0.5 leading-snug text-[#473525]">
+                                Tras la Guerra de los Mil Días (1899–1902), el Istmo sufre crisis económica y parálisis comercial. El canal representa su esperanza de reactivación.
+                            </p>
+                        </div>
+                        <button type="button" onclick="askAboutCurrentPin()"
+                            class="shrink-0 px-2.5 py-1.5 rounded bg-[#422a1b] hover:bg-[#5c3a25] text-[#f5e3be] font-typewriter text-[10px] uppercase tracking-wider transition cursor-pointer">
+                            Cuestionar
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. EXPEDIENTE DE HALLAZGOS (MOTIVOS DESCUBIERTOS POR EL ESTUDIANTE) -->
+            <section class="parchment-panel rounded-xl p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <div>
+                        <h3 class="font-display font-bold text-base text-[#24170f]">Expediente de Hallazgos</h3>
+                        <p class="text-xs text-[#5c4938]">Descubre los 4 motivos ocultos mediante el debate</p>
+                    </div>
+                    <span id="discoveryProgressBadge" class="font-typewriter text-xs font-bold px-2.5 py-1 rounded-full bg-[#382316] text-[#e7cfa0]">
+                        0 / 4
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="motivesGrid">
+                    <!-- Generado por JS -->
+                </div>
+
+                <!-- Botón para redactar el Dictamen Final de 9° Grado -->
+                <div class="mt-3.5 pt-3 border-t border-[#c7ae80] flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs italic text-[#5e4834]">¿Listo para formular tu tesis histórica?</span>
+                    <button type="button" onclick="openVerdictModal()"
+                        class="btn-period px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold tracking-wide cursor-pointer flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
+                        Redactar Dictamen Final
+                    </button>
+                </div>
+            </section>
+        </aside>
+
+        <!-- =====================================================
+             COLUMNA DERECHA: MESA DE NEGOCIACIÓN (DIÁLOGO SOCRÁTICO)
+             ===================================================== -->
+        <section id="chatColumn" class="lg:col-span-7 parchment-panel rounded-xl flex flex-col h-[calc(100vh-145px)] sm:h-[calc(100vh-125px)] min-h-[540px] max-h-[820px] overflow-hidden">
+
+            <!-- Cabecera del Despacho / Mesa de Negociaciones -->
+            <div class="px-4 sm:px-6 py-3 bg-[#e7d6b7] border-b border-[#bfa06b] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#8b1e1e] inline-block animate-pulse"></span>
+                        <h2 id="chatHeaderTitle" class="font-display font-bold text-base sm:text-lg text-[#24170f] truncate">
+                            Sesión Diplomática: Delegación Panameña
+                        </h2>
+                    </div>
+                    <p class="font-typewriter text-[11px] text-[#664e36] truncate">
+                        Regla de la mesa: El diplomático responde con preguntas difíciles; tú deduces los motivos.
+                    </p>
+                </div>
+
+                <button type="button" onclick="confirmRestartDebate()"
+                    class="shrink-0 px-2.5 py-1 rounded border border-[#9e7f4e] bg-[#f4ebd9] hover:bg-[#e5d2b0] text-[#4b3522] text-xs font-semibold transition cursor-pointer"
+                    title="Reiniciar conversación desde el 13 de agosto de 1903">
+                    Reiniciar
+                </button>
+            </div>
+
+            <!-- Registro de Cartas / Mensajes -->
+            <div id="dialogueFeed" class="flex-1 overflow-y-auto vintage-scroll p-4 sm:p-6 space-y-4">
+                <!-- Mensajes renderizados dinámicamente -->
+            </div>
+
+            <!-- Zona de Respuesta del Estudiante (Opciones Socráticas + Redacción Libre) -->
+            <div class="border-t-2 border-[#bfa06b] bg-[#ebdcc0] p-3.5 sm:p-4 space-y-3">
+                <!-- Sugerencias de réplica (cambia dinámicamente según el turno) -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="font-typewriter text-[10px] sm:text-xs uppercase tracking-wider text-[#6e5235] font-bold">
+                            Líneas de contraargumentación sugeridas:
+                        </span>
+                        <span id="turnIndicator" class="font-typewriter text-[10px] text-[#7a5d3d]">Despacho #1</span>
+                    </div>
+                    <div id="suggestedReplies" class="grid grid-cols-1 gap-1.5">
+                        <!-- Botones generados por JS -->
+                    </div>
+                </div>
+
+                <!-- Formulario de respuesta libre del estudiante -->
+                <form id="studentReplyForm" onsubmit="handleFreeTextSubmit(event)" class="flex gap-2 items-end">
+                    <div class="flex-1">
+                        <label for="studentInput" class="sr-only">Escribe tu argumento o pregunta al diplomático</label>
+                        <textarea id="studentInput" rows="2"
+                            placeholder="O escribe tu propio argumento (ej: ¿Y los $40 millones de la compañía francesa? ¿No perdería Panamá su soberanía ante EE. UU.?)"
+                            class="w-full rounded-lg border border-[#a88958] bg-[#fbf6ea] px-3 py-2 text-sm sm:text-base text-[#24170f] placeholder-[#8c7559] focus:outline-none focus:ring-2 focus:ring-[#8b1e1e] resize-none"></textarea>
+                    </div>
+                    <button type="submit"
+                        class="btn-period px-4 py-2.5 rounded-lg text-sm font-semibold shrink-0 cursor-pointer flex items-center gap-1.5">
+                        <span>Responder</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         MODAL 1: ARCHIVO CONFIDENCIAL DE DOCUMENTOS DE 1903
+         ========================================================= -->
+    <div id="archiveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-3 sm:p-6 backdrop-blur-xs">
+        <div class="parchment-panel brass-frame rounded-xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-entry">
+            <div class="px-5 py-3.5 bg-[#2a1a10] text-[#f3e1bc] flex items-center justify-between border-b border-[#c49a45]">
+                <div>
+                    <h3 class="font-display text-lg font-bold">Archivo Confidencial · Documentos de 1903</h3>
+                    <p class="font-typewriter text-[11px] text-[#c49a45]">Fuentes primarias para preparar tus argumentos</p>
+                </div>
+                <button type="button" onclick="closeArchiveModal()" class="p-1.5 rounded hover:bg-[#442b1c] text-[#e4c578] cursor-pointer" aria-label="Cerrar archivo">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Pestañas de documentos -->
+            <div class="flex flex-wrap gap-1 px-4 pt-3 bg-[#e6d5b6] border-b border-[#bfa06b]" id="archiveTabs">
+                <button type="button" onclick="selectArchiveDoc('hay_herran')" data-doc="hay_herran"
+                    class="archive-tab px-3 py-1.5 rounded-t-lg text-xs sm:text-sm font-semibold cursor-pointer">
+                    Tratado Hay-Herrán
+                </button>
+                <button type="button" onclick="selectArchiveDoc('spooner')" data-doc="spooner"
+                    class="archive-tab px-3 py-1.5 rounded-t-lg text-xs sm:text-sm font-semibold cursor-pointer">
+                    Ley Spooner (1902)
+                </button>
+                <button type="button" onclick="selectArchiveDoc('mil_dias')" data-doc="mil_dias"
+                    class="archive-tab px-3 py-1.5 rounded-t-lg text-xs sm:text-sm font-semibold cursor-pointer">
+                    Guerra de los Mil Días
+                </button>
+                <button type="button" onclick="selectArchiveDoc('finanzas')" data-doc="finanzas"
+                    class="archive-tab px-3 py-1.5 rounded-t-lg text-xs sm:text-sm font-semibold cursor-pointer">
+                    Ruta del Dinero
+                </button>
+            </div>
+
+            <div id="archiveDocContent" class="p-5 overflow-y-auto vintage-scroll text-sm sm:text-base leading-relaxed text-[#291b12]">
+                <!-- Contenido inyectado por JS -->
+            </div>
+
+            <div class="px-5 py-3 bg-[#e6d5b6] border-t border-[#bfa06b] flex justify-between items-center">
+                <span class="text-xs italic text-[#5c4835]">Usa estos datos para poner en aprietos al diplomático.</span>
+                <button type="button" onclick="closeArchiveModal()" class="btn-period px-4 py-1.5 rounded-lg text-sm font-semibold cursor-pointer">
+                    Volver a la Mesa
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: DICTAMEN FINAL DEL ESTUDIANTE (9° GRADO)
+         ========================================================= -->
+    <div id="verdictModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-3 sm:p-6 backdrop-blur-xs">
+        <div class="parchment-panel brass-frame rounded-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-entry">
+            <div class="px-5 py-3.5 bg-[#2a1a10] text-[#f3e1bc] flex items-center justify-between border-b border-[#c49a45]">
+                <div>
+                    <h3 class="font-display text-lg font-bold">Dictamen Histórico · Informe de 9° Grado</h3>
+                    <p class="font-typewriter text-[11px] text-[#c49a45]">Sintetiza las causas políticas y económicas descubiertas</p>
+                </div>
+                <button type="button" onclick="closeVerdictModal()" class="p-1.5 rounded hover:bg-[#442b1c] text-[#e4c578] cursor-pointer" aria-label="Cerrar dictamen">
+                    ✕
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto vintage-scroll space-y-4">
+                <div class="p-3 rounded-lg bg-[#e8d9bc] border border-[#bfa06b] text-sm">
+                    <p class="font-semibold text-[#3b2517]">Hallazgos verificados en tu interrogatorio: <span id="verdictCountText" class="text-[#8b1e1e]">0 de 4</span></p>
+                    <p class="text-xs text-[#5d4732] mt-0.5">Redacta con tus propias palabras qué factores empujaron realmente la separación del 3 de noviembre de 1903.</p>
+                </div>
+
+                <div>
+                    <label for="verdictPolitical" class="block font-display font-bold text-sm text-[#2c1c11] mb-1">
+                        1. Causas Políticas (Soberanía, centralismo de Bogotá, Tratado Hay-Herrán):
+                    </label>
+                    <textarea id="verdictPolitical" rows="3"
+                        placeholder="Ej.: El Senado colombiano rechazó el Tratado Hay-Herrán alegando defensa de la soberanía, mientras los panameños sentían abandono político tras la Constitución de 1886 y la Guerra de los Mil Días..."
+                        class="w-full rounded-lg border border-[#a88958] bg-[#fbf6ea] p-2.5 text-sm text-[#24170f] focus:outline-none focus:ring-2 focus:ring-[#8b1e1e]"></textarea>
+                </div>
+
+                <div>
+                    <label for="verdictEconomic" class="block font-display font-bold text-sm text-[#2c1c11] mb-1">
+                        2. Causas Económicas y Estratégicas (El Canal, Nicaragua, EE. UU. y la Compañía Francesa):
+                    </label>
+                    <textarea id="verdictEconomic" rows="3"
+                        placeholder="Ej.: Panamá temía perder el canal ante Nicaragua por la Ley Spooner; EE. UU. buscaba control comercial y militar entre ambos océanos; y estaban en juego $40 millones de la compañía francesa y los $10 millones ofrecidos..."
+                        class="w-full rounded-lg border border-[#a88958] bg-[#fbf6ea] p-2.5 text-sm text-[#24170f] focus:outline-none focus:ring-2 focus:ring-[#8b1e1e]"></textarea>
+                </div>
+
+                <div id="verdictFeedbackBox" class="hidden p-3.5 rounded-lg bg-[#dfe8df] border border-[#567c5e] text-sm text-[#1f3b25]">
+                    <!-- Retroalimentación pedagógica -->
+                </div>
+            </div>
+
+            <div class="px-5 py-3 bg-[#e6d5b6] border-t border-[#bfa06b] flex flex-wrap justify-end gap-2">
+                <button type="button" onclick="copyVerdictToClipboard()"
+                    class="px-3.5 py-1.5 rounded-lg border border-[#8e6d36] bg-[#f6ebd5] hover:bg-[#e5d2ad] text-[#3a2617] text-sm font-semibold cursor-pointer">
+                    Copiar Informe
+                </button>
+                <button type="button" onclick="evaluateVerdict()"
+                    class="btn-period px-4 py-1.5 rounded-lg text-sm font-semibold cursor-pointer">
+                    Sellar y Evaluar Dictamen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: CONFIRMACIÓN DE CAMBIO DE ROL / REINICIO (SIN confirm())
+         ========================================================= -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+        <div class="parchment-panel brass-frame rounded-xl max-w-md w-full p-5 animate-entry">
+            <h3 id="confirmTitle" class="font-display text-lg font-bold text-[#24170f]">¿Cambiar de delegación?</h3>
+            <p id="confirmMessage" class="text-sm text-[#4e3b2a] mt-2 leading-relaxed">
+                Esto abrirá una nueva mesa diplomática desde agosto de 1903 con el representante seleccionado.
+            </p>
+            <div class="mt-4 flex justify-end gap-2">
+                <button type="button" onclick="closeConfirmModal()"
+                    class="px-3.5 py-1.5 rounded-lg border border-[#9e7f4e] bg-[#f4ebd9] hover:bg-[#e5d2b0] text-sm font-semibold text-[#3c291a] cursor-pointer">
+                    Cancelar
+                </button>
+                <button id="confirmActionBtn" type="button"
+                    class="btn-period px-4 py-1.5 rounded-lg text-sm font-semibold cursor-pointer">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 4: VENTANA DE BIENVENIDA, METÁFORA Y OBJETIVOS (9° GRADO)
+         ========================================================= -->
+    <div id="welcomeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3 sm:p-6 backdrop-blur-xs">
+        <div class="parchment-panel brass-frame rounded-xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-entry">
+            <!-- Cabecera solemne de época -->
+            <div class="px-5 py-4 bg-[#24150d] text-[#f3e1bc] flex items-center justify-between gap-3 border-b-2 border-[#c49a45]">
+                <div class="flex items-center gap-3">
+                    <div class="wax-seal w-11 h-11 rounded-full flex items-center justify-center shrink-0">
+                        <span class="font-display font-bold text-[#f7e7c8] text-xs">1903</span>
+                    </div>
+                    <div>
+                        <p class="font-typewriter text-[10px] sm:text-xs uppercase tracking-widest text-[#d9b25f]">
+                            Credencial de Acceso · Simulador Histórico Interactivo
+                        </p>
+                        <h3 class="font-display text-lg sm:text-2xl font-bold leading-tight">
+                            Bienvenido al Despacho Diplomático de 1903
+                        </h3>
+                    </div>
+                </div>
+                <button type="button" onclick="closeWelcomeModal()" class="p-1.5 rounded hover:bg-[#3d2517] text-[#e4c578] cursor-pointer" aria-label="Cerrar bienvenida">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Contenido principal desplazable -->
+            <div class="p-5 sm:p-6 overflow-y-auto vintage-scroll space-y-4 text-[#251a12]">
+                <!-- Explicación de la Metáfora -->
+                <div class="p-4 rounded-xl bg-[#efe2c6] border-l-4 border-[#8b1e1e] shadow-inner">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="font-typewriter text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-[#8b1e1e] text-[#f8ebd2]">
+                            La Metáfora del Simulador
+                        </span>
+                        <h4 class="font-display font-bold text-base sm:text-lg text-[#24170f]">
+                            La Mesa Diplomática como Investigación Detectivesca
+                        </h4>
+                    </div>
+                    <p class="text-sm sm:text-[15px] leading-relaxed text-[#38271a]">
+                        Imagina que entras a un <strong>despacho diplomático confidencial entre agosto y noviembre de 1903</strong>. En lugar de leer un resumen en un libro de texto, te sientas cara a cara con los protagonistas de la crisis: el <em>Diplomático Panameño</em>, el <em>Enviado de Estados Unidos</em>, el <em>Senador de Bogotá</em> y <em>Philippe Bunau-Varilla</em>.
+                    </p>
+                    <p class="text-sm sm:text-[15px] leading-relaxed text-[#38271a] mt-2">
+                        Como en la diplomacia real, <strong>ningún personaje te regalará la verdad completa</strong>: cada uno defenderá sus intereses y te lanzará preguntas difíciles. Tu mesa de trabajo —el <strong>mapa con pines de latón</strong>, la <strong>línea de tiempo telegráfica</strong> y el <strong>Archivo 1903</strong>— representa las pistas de época que deberás cruzar para romper los <strong>4 sellos de lacre</strong> y descubrir qué movió realmente la separación de Panamá.
+                    </p>
+                </div>
+
+                <!-- Objetivo General -->
+                <div class="p-4 rounded-xl bg-[#fbf5e7] border border-[#bfa06b]">
+                    <h4 class="font-display font-bold text-base sm:text-lg text-[#7c1d1d] flex items-center gap-2 mb-1.5">
+                        <span>★</span>
+                        <span>Objetivo General</span>
+                    </h4>
+                    <p class="text-sm sm:text-[15px] leading-relaxed text-[#2d1f14]">
+                        Analizar críticamente las <strong>causas políticas, económicas y geopolíticas</strong> que condujeron a la separación de Panamá de Colombia el 3 de noviembre de 1903, mediante el diálogo socrático con distintos actores históricos y el contraste de fuentes primarias vinculadas al Tratado Hay-Herrán y a los intereses interoceánicos del Canal.
+                    </p>
+                </div>
+
+                <!-- Indicadores de Logro -->
+                <div class="p-4 rounded-xl bg-[#fbf5e7] border border-[#bfa06b]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <h4 class="font-display font-bold text-base sm:text-lg text-[#24170f]">
+                            Indicadores de Logro (9° Grado)
+                        </h4>
+                        <span class="font-typewriter text-[10px] uppercase px-2 py-0.5 rounded bg-[#382316] text-[#e7cfa0]">
+                            4 Ejes Evaluables
+                        </span>
+                    </div>
+                    <ul class="space-y-2 text-sm text-[#352417]">
+                        <li class="flex items-start gap-2.5">
+                            <span class="wax-seal w-5 h-5 rounded-full shrink-0 flex items-center justify-center text-[10px] font-bold text-[#f7e7c8] mt-0.5">1</span>
+                            <span><strong>Explica el trasfondo interno del Istmo:</strong> identifica cómo el centralismo de Bogotá (Constitución de 1886) y la devastación de la Guerra de los Mil Días generaron descontento y urgencia económica en Panamá.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="wax-seal w-5 h-5 rounded-full shrink-0 flex items-center justify-center text-[10px] font-bold text-[#f7e7c8] mt-0.5">2</span>
+                            <span><strong>Contrasta posturas sobre el Tratado Hay-Herrán:</strong> distingue los argumentos de soberanía del Senado colombiano frente a los intereses económicos ligados a los $40 millones y al vencimiento de la concesión francesa en 1904.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="wax-seal w-5 h-5 rounded-full shrink-0 flex items-center justify-center text-[10px] font-bold text-[#f7e7c8] mt-0.5">3</span>
+                            <span><strong>Evalúa la presión geopolítica del Canal:</strong> argumenta cómo la Ley Spooner (amenaza de Nicaragua), la necesidad naval de Estados Unidos y el control del Ferrocarril de Panamá condicionaron los hechos del 3 de noviembre.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="wax-seal w-5 h-5 rounded-full shrink-0 flex items-center justify-center text-[10px] font-bold text-[#f7e7c8] mt-0.5">4</span>
+                            <span><strong>Formula un dictamen histórico fundamentado:</strong> redacta una conclusión propia que integra causas políticas y económicas con respaldo en la evidencia explorada durante la simulación.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Acciones de la Ventana de Bienvenida -->
+            <div class="px-5 py-3.5 bg-[#e6d5b6] border-t border-[#bfa06b] flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="switchToGuideFromWelcome()"
+                    class="px-4 py-2 rounded-lg border border-[#8e6d36] bg-[#f8eedb] hover:bg-[#e5d2ad] text-[#3a2617] text-sm font-semibold transition cursor-pointer flex items-center gap-1.5">
+                    <span>Ver Guía Paso a Paso</span>
+                    <span>→</span>
+                </button>
+                <button type="button" onclick="closeWelcomeModal()"
+                    class="btn-period px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer">
+                    Entrar al Despacho (1903)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 5: GUÍA PASO A PASO DE USO DEL SIMULADOR
+         ========================================================= -->
+    <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3 sm:p-6 backdrop-blur-xs">
+        <div class="parchment-panel brass-frame rounded-xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-entry">
+            <!-- Cabecera -->
+            <div class="px-5 py-4 bg-[#24150d] text-[#f3e1bc] flex items-center justify-between gap-3 border-b-2 border-[#c49a45]">
+                <div>
+                    <p class="font-typewriter text-[10px] sm:text-xs uppercase tracking-widest text-[#d9b25f]">
+                        Manual de Operaciones del Estudiante · 9° Grado
+                    </p>
+                    <h3 class="font-display text-lg sm:text-2xl font-bold leading-tight">
+                        Cómo Utilizar el Simulador Paso a Paso
+                    </h3>
+                </div>
+                <button type="button" onclick="closeGuideModal()" class="p-1.5 rounded hover:bg-[#3d2517] text-[#e4c578] cursor-pointer" aria-label="Cerrar guía">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Cuerpo de la guía -->
+            <div class="p-5 sm:p-6 overflow-y-auto vintage-scroll space-y-4 text-[#251a12]">
+                <!-- Resumen visual de la metáfora práctica -->
+                <div class="p-3.5 rounded-lg bg-[#e9dabf] border border-[#b89760] text-sm text-[#3c2a1b]">
+                    <strong>Recuerda la regla de oro de la metáfora:</strong> Eres un investigador histórico en una mesa de negociación de 1903. Tu misión no es memorizar, sino <em>interrogar</em>, detectar contradicciones entre las potencias y reunir las pruebas necesarias para emitir tu propio veredicto.
+                </div>
+
+                <!-- Pasos numerados -->
+                <ol class="space-y-3">
+                    <li class="p-3.5 rounded-xl bg-[#fbf5e7] border border-[#bfa06b] flex items-start gap-3">
+                        <div class="wax-seal w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-display font-bold text-sm text-[#f7e7c8]">1</div>
+                        <div>
+                            <h4 class="font-display font-bold text-base text-[#7c1d1d]">Elige con quién debatir en la barra superior</h4>
+                            <p class="text-sm text-[#3a291c] mt-0.5 leading-relaxed">
+                                Inicias frente al <strong>Diplomático Panameño</strong> el 13 de agosto de 1903. En cualquier momento puedes cambiar a <strong>EE. UU.</strong>, al <strong>Senador de Bogotá</strong> o a <strong>Philippe Bunau-Varilla</strong> para escuchar versiones opuestas sobre los mismos hechos. Tus hallazgos se conservan al cambiar de personaje.
+                            </p>
+                        </div>
+                    </li>
+
+                    <li class="p-3.5 rounded-xl bg-[#fbf5e7] border border-[#bfa06b] flex items-start gap-3">
+                        <div class="wax-seal w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-display font-bold text-sm text-[#f7e7c8]">2</div>
+                        <div>
+                            <h4 class="font-display font-bold text-base text-[#7c1d1d]">Investiga con la Línea de Tiempo y el Mapa Cartográfico</h4>
+                            <p class="text-sm text-[#3a291c] mt-0.5 leading-relaxed">
+                                Haz clic en cualquiera de los <strong>7 hitos cronológicos</strong> (desde la Ley Spooner hasta el 3 y 18 de noviembre) o en los <strong>5 puntos de latón del mapa</strong>. Luego pulsa <em>"Cuestionar sobre esta fecha"</em> o <em>"Cuestionar"</em> para cargar una pregunta crítica directo a tu despacho.
+                            </p>
+                        </div>
+                    </li>
+
+                    <li class="p-3.5 rounded-xl bg-[#fbf5e7] border border-[#bfa06b] flex items-start gap-3">
+                        <div class="wax-seal w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-display font-bold text-sm text-[#f7e7c8]">3</div>
+                        <div>
+                            <h4 class="font-display font-bold text-base text-[#7c1d1d]">Consulta el «Archivo 1903» para preparar contraargumentos</h4>
+                            <p class="text-sm text-[#3a291c] mt-0.5 leading-relaxed">
+                                Abre el botón <strong>Archivo 1903</strong> en el encabezado para revisar cifras exactas del <em>Tratado Hay-Herrán</em> ($10 millones vs. $40 millones), la <em>Ley Spooner</em>, la <em>Guerra de los Mil Días</em> y el vencimiento de 1904. Úsalos para poner en aprietos al personaje activo.
+                            </p>
+                        </div>
+                    </li>
+
+                    <li class="p-3.5 rounded-xl bg-[#fbf5e7] border border-[#bfa06b] flex items-start gap-3">
+                        <div class="wax-seal w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-display font-bold text-sm text-[#f7e7c8]">4</div>
+                        <div>
+                            <h4 class="font-display font-bold text-base text-[#7c1d1d]">Debate en la Mesa y desbloquea los 4 Sellos de Hallazgos</h4>
+                            <p class="text-sm text-[#3a291c] mt-0.5 leading-relaxed">
+                                Responde eligiendo una de las <strong>líneas sugeridas</strong> o <strong>escribiendo tu propio argumento</strong> en el recuadro inferior. Observa cómo suben los medidores de <em>Tensión Bogotá–Panamá</em> y <em>Riesgo de Nicaragua</em> mientras desbloqueas los <strong>4 sellos de lacre</strong> en tu Expediente de Hallazgos.
+                            </p>
+                        </div>
+                    </li>
+
+                    <li class="p-3.5 rounded-xl bg-[#fbf5e7] border border-[#bfa06b] flex items-start gap-3">
+                        <div class="wax-seal w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-display font-bold text-sm text-[#f7e7c8]">5</div>
+                        <div>
+                            <h4 class="font-display font-bold text-base text-[#7c1d1d]">Sella y entrega tu «Dictamen Final»</h4>
+                            <p class="text-sm text-[#3a291c] mt-0.5 leading-relaxed">
+                                Cuando hayas descubierto los motivos clave (4/4), pulsa <strong>«Redactar Dictamen Final»</strong> en el panel del Expediente. Escribe con tus propias palabras las causas políticas y económicas, pulsa <em>"Sellar y Evaluar Dictamen"</em> para recibir retroalimentación y usa <em>"Copiar Informe"</em> para entregarlo en clase.
+                            </p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- Botones de navegación de la guía -->
+            <div class="px-5 py-3.5 bg-[#e6d5b6] border-t border-[#bfa06b] flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="switchToWelcomeFromGuide()"
+                    class="px-4 py-2 rounded-lg border border-[#8e6d36] bg-[#f8eedb] hover:bg-[#e5d2ad] text-[#3a2617] text-sm font-semibold transition cursor-pointer flex items-center gap-1.5">
+                    <span>←</span>
+                    <span>Volver a Bienvenida y Objetivos</span>
+                </button>
+                <button type="button" onclick="closeGuideModal()"
+                    class="btn-period px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer">
+                    ¡Entendido, iniciar debate!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIÓN TOAST DE ÉPOCA -->
+    <div id="toastBanner"
+        class="fixed bottom-4 right-4 z-50 hidden max-w-sm parchment-panel brass-frame rounded-lg px-4 py-3 shadow-2xl animate-entry">
+        <div class="flex items-center gap-3">
+            <div class="wax-seal w-7 h-7 rounded-full flex items-center justify-center text-[#f7e6c4] text-xs font-bold shrink-0">
+                ★
+            </div>
+            <p id="toastText" class="text-sm font-semibold text-[#24170f]"></p>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         LÓGICA DEL SIMULADOR HISTÓRICO (JAVASCRIPT)
+         ========================================================= -->
+    <script>
+        /* =========================================================
+           1. ESTADO GLOBAL DEL SIMULADOR
+           ========================================================= */
+        const state = {
+            role: 'panama', // 'panama' (predeterminado según elección previa del estudiante) o 'usa'
+            turnCount: 1,
+            tension: 65,
+            nicaraguaRisk: 70,
+            discoveredMotives: new Set(), // 'mil_dias', 'hay_herran', 'economia_nicaragua', 'estrategia_eeuu'
+            visitedTopics: new Set(),
+            currentMapPin: 'panama',
+            currentTimelineId: 'rechazo_ago',
+            timelineDetailOpen: true,
+            audioEnabled: true,
+            pendingAction: null
+        };
+
+        // Hitos de la Línea de Tiempo Interactiva (1902 – Noviembre 1903)
+        const TIMELINE_EVENTS = [
+            {
+                id: 'spooner_1902',
+                shortDate: '28 Jun 1902',
+                fullDate: '28 de junio de 1902',
+                shortLabel: 'Ley Spooner',
+                title: 'Congreso de EE. UU. aprueba la Ley Spooner',
+                summary: 'Autoriza pagar hasta $40 millones a la compañía francesa en Panamá, pero ordena cambiar a la ruta de Nicaragua si Colombia no firma en un "plazo razonable".',
+                topic: 'nicaragua_spooner',
+                promptQuestion: 'Respecto a la Ley Spooner de junio de 1902, ¿realmente Estados Unidos iba a irse a Nicaragua o era una amenaza económica para forzar un acuerdo en Panamá?'
+            },
+            {
+                id: 'hay_herran_ene',
+                shortDate: '22 Ene 1903',
+                fullDate: '22 de enero de 1903',
+                shortLabel: 'Hay-Herrán',
+                title: 'Firma del Tratado Hay-Herrán en Washington',
+                summary: 'Colombia cedería el control de una franja de 10 km por 100 años renovables a cambio de $10 millones y $250,000 anuales, mientras los accionistas franceses recibirían $40 millones.',
+                topic: 'hay_herran_soberania',
+                promptQuestion: 'Al firmarse el Tratado Hay-Herrán en enero de 1903, ¿era justo que Colombia recibiera $10 millones y cediera jurisdicción mientras la compañía francesa obtenía $40 millones?'
+            },
+            {
+                id: 'rechazo_ago',
+                shortDate: '12 Ago 1903',
+                fullDate: '12 de agosto de 1903',
+                shortLabel: 'Rechazo Bogotá',
+                title: 'El Senado en Bogotá rechaza el Tratado Hay-Herrán',
+                summary: 'Por unanimidad, los senadores colombianos rechazan el pacto alegando defensa de la soberanía... sabiendo además que en octubre de 1904 caducaría la concesión francesa.',
+                topic: 'dinero_concesion',
+                promptQuestion: 'El 12 de agosto de 1903 el Senado en Bogotá rechazó el Tratado Hay-Herrán. ¿Lo hizo por patriotismo o esperando que venciera la concesión francesa en 1904?'
+            },
+            {
+                id: 'conspiracion_sep',
+                shortDate: 'Sep 1903',
+                fullDate: 'Septiembre de 1903',
+                shortLabel: 'Junta y Cabildeo',
+                title: 'Misión de Manuel Amador Guerrero y Bunau-Varilla',
+                summary: 'En Nueva York, el médico panameño Amador Guerrero se reúne con Philippe Bunau-Varilla para tantear si Washington respaldaría una separación del Istmo.',
+                topic: 'mil_dias',
+                promptQuestion: 'En septiembre de 1903 los líderes panameños acudieron a Nueva York tras el desastre de la Guerra de los Mil Días. ¿Era una rebelión popular del Istmo o un plan negociado con intereses extranjeros?'
+            },
+            {
+                id: 'buques_oct',
+                shortDate: '30 Oct 1903',
+                fullDate: '30 de octubre de 1903',
+                shortLabel: 'USS Nashville',
+                title: 'Buques de guerra estadounidenses ponen proa hacia Colón',
+                summary: 'El Departamento de Marina ordena al crucero USS Nashville acudir a Panamá con instrucciones de mantener el "libre tránsito" del ferrocarril e impedir el paso de tropas.',
+                topic: 'ferrocarril_comercio',
+                promptQuestion: '¿Por qué Washington envió al crucero USS Nashville a Colón a finales de octubre de 1903 usando el Tratado de 1846 sobre el Ferrocarril de Panamá?'
+            },
+            {
+                id: 'nov_3',
+                shortDate: '3 Nov 1903',
+                fullDate: '3 de noviembre de 1903',
+                shortLabel: 'Separación',
+                title: 'Proclamación de la Separación de Panamá',
+                summary: 'En Ciudad de Panamá se declara la independencia. En Colón, el ferrocarril niega transporte al batallón colombiano Tiradores y la presencia naval estadounidense frena la respuesta militar.',
+                topic: 'intereses_eeuu',
+                promptQuestion: 'Llegado el 3 de noviembre de 1903, ¿habría sido posible la separación de Panamá sin los buques estadounidenses y el bloqueo del ferrocarril en Colón?'
+            },
+            {
+                id: 'nov_18',
+                shortDate: '18 Nov 1903',
+                fullDate: '18 de noviembre de 1903',
+                shortLabel: 'Nuevo Tratado',
+                title: 'Epílogo: Firma del Tratado Hay–Bunau-Varilla',
+                summary: 'Apenas 15 días después de la separación —y horas antes de que llegaran los delegados panameños—, Bunau-Varilla firma un tratado aún más favorable para EE. UU.: control a perpetuidad.',
+                topic: 'independencia_real',
+                promptQuestion: 'Si el 18 de noviembre se firmó un tratado que dio a Estados Unidos control "a perpetuidad" sobre la Zona del Canal, ¿qué revela eso sobre los verdaderos ganadores de 1903?'
+            }
+        ];
+
+        // Fechas históricas progresivas de 1903 conforme avanza la tensión
+        const HISTORICAL_DATES = [
+            '13 de agosto de 1903 · Día después del rechazo',
+            '28 de agosto de 1903 · Rumores en el Istmo',
+            '14 de septiembre de 1903 · Presión en Washington',
+            '8 de octubre de 1903 · Concesión francesa en disputa',
+            '24 de octubre de 1903 · Zarpan buques al Caribe',
+            '2 de noviembre de 1903 · Vísperas de la Separación'
+        ];
+
+        // Definición de los 4 hallazgos pedagógicos clave de 9° grado
+        const MOTIVES_CATALOG = [
+            {
+                id: 'mil_dias',
+                shortTitle: 'Ruina y Abandono',
+                detail: 'Guerra de los Mil Días y centralismo de Bogotá'
+            },
+            {
+                id: 'hay_herran',
+                shortTitle: 'Tratado Hay-Herrán',
+                detail: 'Soberanía rechazada vs. concesión francesa de 1904'
+            },
+            {
+                id: 'economia_nicaragua',
+                shortTitle: 'Amenaza de Nicaragua',
+                detail: 'Ley Spooner y supervivencia económica del Canal'
+            },
+            {
+                id: 'estrategia_eeuu',
+                shortTitle: 'Interés de EE. UU.',
+                detail: 'Poder naval, comercio global y costo de la protección'
+            }
+        ];
+
+        /* =========================================================
+           2. RETRATOS GRABADOS SVG DE ÉPOCA (1903)
+           ========================================================= */
+        const PORTRAITS = {
+            panama: `
+                <svg viewBox="0 0 120 140" class="w-full h-full">
+                    <rect width="120" height="140" fill="#d9c6a0"/>
+                    <!-- Trama de grabado -->
+                    <path d="M0 15 H120 M0 30 H120 M0 45 H120 M0 60 H120" stroke="#bba276" stroke-width="0.6" opacity="0.45"/>
+                    <!-- Traje formal de 1903 -->
+                    <path d="M16 140 C18 106 34 94 60 94 C86 94 102 106 104 140 Z" fill="#2c2019"/>
+                    <!-- Camisa blanca y corbatín -->
+                    <polygon points="50,94 70,94 60,120" fill="#f5ecd9"/>
+                    <path d="M51 98 L60 103 L69 98 L69 106 L60 102 L51 106 Z" fill="#7c1f1f"/>
+                    <!-- Cuello -->
+                    <rect x="52" y="80" width="16" height="16" rx="4" fill="#c9a57b"/>
+                    <!-- Rostro maduro y serio (estilo Manuel Amador / diplomático istmeño) -->
+                    <ellipse cx="60" cy="58" rx="22" ry="27" fill="#d6b38a" stroke="#6d5034" stroke-width="1.2"/>
+                    <!-- Cabello peinado con raya 1903 -->
+                    <path d="M38 54 C37 32 49 24 62 25 C77 26 83 36 82 54 C79 42 71 36 60 36 C48 36 41 42 38 54 Z" fill="#47362b"/>
+                    <!-- Cejas y ojos -->
+                    <path d="M47 51 Q52 48 56 51 M64 51 Q68 48 73 51" fill="none" stroke="#3b2b20" stroke-width="1.6"/>
+                    <circle cx="52" cy="56" r="2.2" fill="#291d15"/>
+                    <circle cx="68" cy="56" r="2.2" fill="#291d15"/>
+                    <!-- Nariz -->
+                    <path d="M60 54 L58 65 L62 66" fill="none" stroke="#7d5d3d" stroke-width="1.3"/>
+                    <!-- Bigote distinguido de 1903 -->
+                    <path d="M46 71 Q53 66 60 70 Q67 66 74 71 Q67 75 60 72 Q53 75 46 71 Z" fill="#4c392d"/>
+                    <!-- Boca -->
+                    <path d="M55 76 Q60 74 65 76" fill="none" stroke="#6c4534" stroke-width="1.2"/>
+                </svg>
+            `,
+            usa: `
+                <svg viewBox="0 0 120 140" class="w-full h-full">
+                    <rect width="120" height="140" fill="#cfd6cd"/>
+                    <path d="M0 15 H120 M0 30 H120 M0 45 H120 M0 60 H120" stroke="#9ea99d" stroke-width="0.6" opacity="0.45"/>
+                    <!-- Abrigo diplomático azul oscuro de Washington -->
+                    <path d="M14 140 C16 105 34 94 60 94 C86 94 104 105 106 140 Z" fill="#1d2c3b"/>
+                    <!-- Cuello alto rígido 1903 y corbata -->
+                    <polygon points="48,94 72,94 60,122" fill="#f8f4e8"/>
+                    <polygon points="56,98 64,98 62,120 58,120" fill="#2d4963"/>
+                    <!-- Cuello -->
+                    <rect x="52" y="80" width="16" height="16" rx="4" fill="#d8b998"/>
+                    <!-- Rostro estilo secretario de Estado / diplomático de Washington -->
+                    <ellipse cx="60" cy="60" rx="22" ry="26" fill="#e2c6a6" stroke="#705941" stroke-width="1.2"/>
+                    <!-- Cabello grisáceo / chistera sutil -->
+                    <path d="M38 54 C38 35 48 28 60 28 C72 28 82 35 82 54 C77 44 70 39 60 39 C50 39 43 44 38 54 Z" fill="#635b53"/>
+                    <!-- Quevedos (gafas redondas estilo Theodore Roosevelt / John Hay) -->
+                    <circle cx="51" cy="57" r="6" fill="rgba(255,255,255,0.28)" stroke="#4c3a22" stroke-width="1.4"/>
+                    <circle cx="69" cy="57" r="6" fill="rgba(255,255,255,0.28)" stroke="#4c3a22" stroke-width="1.4"/>
+                    <path d="M57 57 Q60 55 63 57" fill="none" stroke="#4c3a22" stroke-width="1.3"/>
+                    <circle cx="51" cy="57" r="2" fill="#232930"/>
+                    <circle cx="69" cy="57" r="2" fill="#232930"/>
+                    <!-- Bigote espeso -->
+                    <path d="M46 72 Q53 66 60 70 Q67 66 74 72 Q66 76 60 73 Q54 76 46 72 Z" fill="#5e544b"/>
+                    <!-- Barba recortada -->
+                    <path d="M47 78 Q60 88 73 78 Q66 84 60 84 Q54 84 47 78 Z" fill="#635b53" opacity="0.75"/>
+                </svg>
+            `,
+            bogota: `
+                <svg viewBox="0 0 120 140" class="w-full h-full">
+                    <rect width="120" height="140" fill="#d8cab4"/>
+                    <path d="M0 15 H120 M0 30 H120 M0 45 H120 M0 60 H120" stroke="#b6a07e" stroke-width="0.6" opacity="0.45"/>
+                    <!-- Levita negra andina y capa senatorial -->
+                    <path d="M14 140 C16 105 34 94 60 94 C86 94 104 105 106 140 Z" fill="#1f1a17"/>
+                    <polygon points="50,94 70,94 60,119" fill="#f3ebd8"/>
+                    <path d="M55 98 L65 98 L63 118 L57 118 Z" fill="#3a2c24"/>
+                    <!-- Cuello -->
+                    <rect x="52" y="80" width="16" height="16" rx="4" fill="#caa782"/>
+                    <!-- Rostro severo de senador jurista de Bogotá -->
+                    <ellipse cx="60" cy="58" rx="21" ry="26" fill="#d8b691" stroke="#6c5137" stroke-width="1.2"/>
+                    <!-- Cabello canoso peinado hacia atrás -->
+                    <path d="M39 54 C38 30 50 24 60 24 C70 24 82 30 81 54 C76 41 69 36 60 36 C51 36 44 41 39 54 Z" fill="#59504a"/>
+                    <!-- Cejas severas y ojos -->
+                    <path d="M46 49 L56 51 M64 51 L74 49" fill="none" stroke="#3c322c" stroke-width="1.8"/>
+                    <circle cx="52" cy="56" r="2.1" fill="#231a15"/>
+                    <circle cx="68" cy="56" r="2.1" fill="#231a15"/>
+                    <!-- Nariz -->
+                    <path d="M60 53 L58 64 L62 65" fill="none" stroke="#7d5d3f" stroke-width="1.3"/>
+                    <!-- Barba completa clásica de senador colombiano 1903 -->
+                    <path d="M41 66 C42 84 51 92 60 92 C69 92 78 84 79 66 C74 72 67 74 60 72 C53 74 46 72 41 66 Z" fill="#4f4640"/>
+                    <path d="M47 70 Q54 66 60 69 Q66 66 73 70" fill="none" stroke="#362e29" stroke-width="2.4"/>
+                </svg>
+            `,
+            bunau: `
+                <svg viewBox="0 0 120 140" class="w-full h-full">
+                    <rect width="120" height="140" fill="#ddd0b8"/>
+                    <path d="M0 15 H120 M0 30 H120 M0 45 H120 M0 60 H120" stroke="#baa682" stroke-width="0.6" opacity="0.45"/>
+                    <!-- Traje parisino refinado con chaleco burdeos -->
+                    <path d="M16 140 C18 106 34 94 60 94 C86 94 102 106 104 140 Z" fill="#28232c"/>
+                    <polygon points="48,94 72,94 60,124" fill="#f8f2e4"/>
+                    <!-- Corbata plastrón con alfiler dorado -->
+                    <path d="M53 96 L67 96 L65 118 L60 123 L55 118 Z" fill="#6b1d28"/>
+                    <circle cx="60" cy="106" r="2.2" fill="#d9af52"/>
+                    <!-- Cuello -->
+                    <rect x="52" y="80" width="16" height="16" rx="4" fill="#d7b695"/>
+                    <!-- Rostro agudo de ingeniero francés -->
+                    <ellipse cx="60" cy="58" rx="20" ry="26" fill="#e1c3a3" stroke="#755a41" stroke-width="1.2"/>
+                    <!-- Cabello oscuro engominado con entradas -->
+                    <path d="M40 52 C40 31 50 26 60 26 C70 26 80 31 80 52 C76 42 68 38 60 38 C52 38 44 42 40 52 Z" fill="#352a24"/>
+                    <!-- Monóculo de financiero europeo -->
+                    <circle cx="68" cy="56" r="6" fill="rgba(255,255,255,0.28)" stroke="#b88d3a" stroke-width="1.5"/>
+                    <path d="M74 58 Q79 72 74 95" fill="none" stroke="#b88d3a" stroke-width="0.9" stroke-dasharray="2 1"/>
+                    <!-- Ojos astutos -->
+                    <circle cx="52" cy="56" r="2.1" fill="#231c18"/>
+                    <circle cx="68" cy="56" r="2.1" fill="#231c18"/>
+                    <path d="M46 50 Q52 47 56 50 M63 49 Q68 46 74 49" fill="none" stroke="#352a24" stroke-width="1.4"/>
+                    <!-- Nariz -->
+                    <path d="M60 54 L59 64 L62 65" fill="none" stroke="#856549" stroke-width="1.2"/>
+                    <!-- Bigote francés estilizado hacia arriba y perilla -->
+                    <path d="M43 68 Q52 74 60 69 Q68 74 77 68 Q70 76 60 72 Q50 76 43 68 Z" fill="#362922"/>
+                    <polygon points="56,79 64,79 60,86" fill="#362922"/>
+                </svg>
+            `
+        };
+
+        /* =========================================================
+           3. DATOS DE PINS DEL MAPA Y ARCHIVO DE DOCUMENTOS (1903)
+           ========================================================= */
+        const MAP_PINS = {
+            nicaragua: {
+                title: '1. Ruta Rival por Nicaragua (Ley Spooner)',
+                desc: 'El Congreso de EE. UU. aprobó la Ley Spooner (1902): si Colombia no firma en un "plazo razonable", Roosevelt tiene orden legal de construir el canal en Nicaragua.',
+                promptQuestion: 'Diplomático, ¿realmente Estados Unidos construiría el canal en Nicaragua o solo usan la Ley Spooner para presionarnos?'
+            },
+            colon: {
+                title: '2. Puerto de Colón y el Ferrocarril',
+                desc: 'El Ferrocarril de Panamá (propiedad de intereses norteamericanos) une el Caribe con el Pacífico desde 1855. Es la arteria vital y el escenario de tensiones militares.',
+                promptQuestion: '¿Qué papel juegan el Ferrocarril de Panamá y el puerto de Colón en los intereses económicos de esta crisis?'
+            },
+            panama: {
+                title: '3. Franja del Canal y Ciudad de Panamá',
+                desc: 'Tras la Guerra de los Mil Días (1899–1902), el Istmo sufre crisis económica y parálisis comercial. El canal representa su esperanza de reactivación.',
+                promptQuestion: '¿Hasta qué punto la ruina tras la Guerra de los Mil Días y el centralismo de Bogotá empujan a Panamá a buscar la separación?'
+            },
+            bogota: {
+                title: '4. Senado de la República en Bogotá',
+                desc: 'El 12 de agosto de 1903 el Senado colombiano rechazó unánimemente el Tratado Hay-Herrán. Alega defensa de la soberanía... y espera que en 1904 expire la concesión francesa.',
+                promptQuestion: '¿El Senado en Bogotá rechazó el Tratado Hay-Herrán por verdadera defensa de la soberanía o porque buscaba negociar más dinero en 1904?'
+            },
+            washington: {
+                title: '5. Washington y la Flota del Caribe',
+                desc: 'Tras la guerra de 1898 y la travesía de 67 días del acorazado USS Oregon por el Cabo de Hornos, EE. UU. considera el canal una urgencia naval y comercial.',
+                promptQuestion: '¿Por qué Washington tiene tanta urgencia estratégica por controlar un canal interoceánico y qué pediría a cambio de apoyarnos?'
+            }
+        };
+
+        const ARCHIVE_DOCS = {
+            hay_herran: {
+                title: 'Extracto del Tratado Hay-Herrán (22 de enero de 1903)',
+                meta: 'Firmado en Washington por John Hay (EE. UU.) y Tomás Herrán (Colombia) · Rechazado en Bogotá el 12 de agosto de 1903',
+                body: `
+                    <p class="mb-3"><strong>Cláusula territorial:</strong> Colombia otorgaría a Estados Unidos el uso y control exclusivo de una franja de 10 kilómetros de ancho a lo largo del canal por un periodo de 100 años, renovable indefinidamente a voluntad exclusiva de Washington.</p>
+                    <p class="mb-3"><strong>Compensación económica:</strong> EE. UU. pagaría a Colombia <strong>$10 millones de dólares</strong> en oro al ratificarse el tratado y una anualidad de <strong>$250,000 dólares</strong> que comenzaría nueve años después.</p>
+                    <p class="mb-3"><strong>Jurisdicción:</strong> Se establecían tribunales mixtos y autoridad estadounidense en la zona, lo que los senadores colombianos calificaron de "cesión de soberanía".</p>
+                    <div class="p-3 rounded bg-[#e8d9bc] border-l-4 border-[#8b1e1e] italic text-sm">
+                        <strong>Pista para tu interrogatorio:</strong> Pregunta por qué los senadores de Bogotá consideraron insuficientes $10 millones cuando a la empresa francesa se le pagarían $40 millones.
+                    </div>
+                `
+            },
+            spooner: {
+                title: 'Ley Spooner del Congreso de Estados Unidos (28 de junio de 1902)',
+                meta: 'Aprobada por el Congreso norteamericano bajo la presidencia de Theodore Roosevelt',
+                body: `
+                    <p class="mb-3"><strong>Autorización principal:</strong> Faculta al presidente de EE. UU. a comprar los derechos y propiedades de la <em>Compañía Nueva del Canal de Panamá</em> (francesa) por un monto máximo de <strong>$40 millones de dólares</strong>.</p>
+                    <p class="mb-3"><strong>La cláusula de presión (Alternativa de Nicaragua):</strong> Establece expresamente que si no se logra un acuerdo con Colombia en un <em>"plazo razonable"</em>, el presidente deberá proceder inmediatamente a construir el canal por la ruta de <strong>Nicaragua</strong>.</p>
+                    <div class="p-3 rounded bg-[#e8d9bc] border-l-4 border-[#23473a] italic text-sm">
+                        <strong>Pista para tu interrogatorio:</strong> ¿Era Nicaragua una amenaza real para los comerciantes panameños o un arma de negociación de Washington y los accionistas franceses?
+                    </div>
+                `
+            },
+            mil_dias: {
+                title: 'Balance del Istmo tras la Guerra de los Mil Días (1899–1902)',
+                meta: 'Informe consular reservado · Ciudad de Panamá, 1903',
+                body: `
+                    <p class="mb-3"><strong>Devastación económica:</strong> Tres años de guerra civil entre liberales y conservadores en Colombia convirtieron al departamento de Panamá en campo de batalla, paralizando el comercio, arruinando la ganadería y dejando miles de muertos.</p>
+                    <p class="mb-3"><strong>Centralismo de 1886:</strong> Desde la Constitución colombiana de 1886, Panamá perdió su autonomía como Estado Federal y pasó a ser un departamento controlado desde Bogotá, distante a semanas de viaje por mar y selva.</p>
+                    <div class="p-3 rounded bg-[#e8d9bc] border-l-4 border-[#8b1e1e] italic text-sm">
+                        <strong>Pista para tu interrogatorio:</strong> Confronta al diplomático sobre si el descontento panameño nació solo en 1903 o se venía acumulando por décadas de abandono centralista.
+                    </div>
+                `
+            },
+            finanzas: {
+                title: 'La Ruta del Dinero y el Vencimiento de 1904',
+                meta: 'Nota financiera sobre la Compañía Nueva del Canal (Francia) y Wall Street',
+                body: `
+                    <p class="mb-3"><strong>El reloj de 1904:</strong> La concesión original que Colombia otorgó a los franceses para construir el canal expiraba en <strong>octubre de 1904</strong>. Si Colombia esperaba un año más sin aprobar el Tratado Hay-Herrán, todas las excavaciones y maquinarias francesas pasarían legalmente a manos de Colombia.</p>
+                    <p class="mb-3"><strong>Los $40 millones en juego:</strong> Si la concesión caducaba, los accionistas franceses (representados por <strong>Philippe Bunau-Varilla</strong> y abogados en Nueva York) lo perderían todo. ¡Tenían urgencia desesperada por vender antes de 1904!</p>
+                    <div class="p-3 rounded bg-[#e8d9bc] border-l-4 border-[#9c6a1c] italic text-sm">
+                        <strong>Pista para tu interrogatorio:</strong> Pregunta al diplomático a quién beneficia más que el trato se cierre en 1903 en lugar de esperar a 1904.
+                    </div>
+                `
+            }
+        };
+
+        /* =========================================================
+           4. MOTOR DE DIÁLOGO SOCRÁTICO (1903) — SIN RESPUESTAS DIRECTAS
+           ========================================================= */
+        const ROLES_CONFIG = {
+            panama: {
+                name: 'Enviado de la Junta del Istmo',
+                title: 'Delegación Panameña · Ciudad de Panamá',
+                headerTitle: 'Sesión Diplomática: Delegación Panameña',
+                moods: ['Sombrío · Ago 1903', 'Apasionado · 1903', 'Urgido · Oct 1903', 'Decidido · Nov 1903'],
+                opening: {
+                    text: 'Bienvenido a nuestra delegación, joven; lamento recibirlo en días tan sombríos para el Istmo. El Senado en Bogotá acaba de rechazar el Tratado Hay-Herrán, y en Washington ya miran hacia Nicaragua para construir el Canal. Dígame con franqueza: sabiendo que la Guerra de los Mil Días nos dejó en la miseria, ¿cree usted que Bogotá rechazó ese tratado para proteger nuestra soberanía, o porque desde las montañas andinas simplemente no les importa la ruina económica de Panamá?',
+                    choices: [
+                        {
+                            label: '“Bogotá defendió la soberanía colombiana; ceder una franja por 100 años renovables era humillante.”',
+                            topic: 'hay_herran_soberania'
+                        },
+                        {
+                            label: '“A Bogotá le importaba el dinero: esperaban que en 1904 caducara la concesión francesa.”',
+                            topic: 'dinero_concesion'
+                        },
+                        {
+                            label: '“Entiendo la crisis tras la Guerra de los Mil Días, pero ¿acaso Washington nos ayudará gratis?”',
+                            topic: 'intereses_eeuu'
+                        }
+                    ]
+                },
+                nodes: {
+                    hay_herran_soberania: {
+                        unlock: 'hay_herran',
+                        tensionDelta: 10,
+                        nicaraguaDelta: 5,
+                        response: '¡Qué fácil es invocar la "soberanía" desde los cálidos salones de Bogotá, a semanas de distancia del Istmo! Le devuelvo la pregunta, estudiante: si a los senadores les preocupaba tanto la integridad del territorio, ¿por qué en 1886 nos arrebataron nuestra autonomía federal y nos dejaron desangrarnos en la Guerra de los Mil Días? Y más aún: ¿qué clase de soberanía nos queda si Washington construye el canal en Nicaragua y condena a Panamá a ser una provincia olvidada?',
+                        nextTopics: ['mil_dias', 'nicaragua_spooner', 'dinero_concesion']
+                    },
+                    mil_dias: {
+                        unlock: 'mil_dias',
+                        tensionDelta: 12,
+                        nicaraguaDelta: 4,
+                        response: 'Usted toca la herida más profunda del Istmo. Nuestras fincas quedaron en cenizas, nuestro comercio está paralizado y el gobierno central solo se acuerda de Panamá para cobrar impuestos o enviar tropas. Pero reflexione conmigo: si usted viviera aquí en 1903, viendo que nuestra única riqueza histórica es nuestra posición geográfica de tránsito, ¿aceptaría seguir atado a un gobierno lejano que bloquea su único futuro económico, o buscaría romper ese vínculo?',
+                        nextTopics: ['nicaragua_spooner', 'intereses_eeuu', 'dinero_concesion']
+                    },
+                    dinero_concesion: {
+                        unlock: 'hay_herran',
+                        tensionDelta: 8,
+                        nicaraguaDelta: 8,
+                        response: '¡Ah, tiene usted ojo de buen analista! En Bogotá hacen cuentas: si dejan vencer la concesión francesa en octubre de 1904, pretenden quedarse con los bienes excavados y exigirle a Estados Unidos parte de esos $40 millones en lugar de conformarse con $10 millones. Pero dígame algo crucial: mientras Bogotá juega al póker esperando más dinero, ¿qué cree usted que hará el presidente Roosevelt con la Ley Spooner en la mano?',
+                        nextTopics: ['nicaragua_spooner', 'intereses_eeuu', 'independencia_real']
+                    },
+                    nicaragua_spooner: {
+                        unlock: 'economia_nicaragua',
+                        tensionDelta: 7,
+                        nicaraguaDelta: 12,
+                        response: 'Exactamente ese es el cuchillo sobre nuestra garganta: la Ley Spooner ordena pasar a Nicaragua si no hay acuerdo en "plazo razonable". Si los barcos del mundo cruzan por Nicaragua, el Ferrocarril de Panamá y nuestros puertos de Colón y Ciudad de Panamá morirán lentamente. Ahora le planteo el dilema más difícil: para evitar esa ruina y lograr separarnos de Colombia sin ser aplastados por su ejército, ¿a quién tendríamos que pedirle respaldo… y qué precio cree usted que ese aliado nos cobrará?',
+                        nextTopics: ['intereses_eeuu', 'independencia_real', 'ferrocarril_comercio']
+                    },
+                    intereses_eeuu: {
+                        unlock: 'estrategia_eeuu',
+                        tensionDelta: 9,
+                        nicaraguaDelta: -5,
+                        response: 'No sea ingenuo ni crea que yo lo soy, joven. En diplomacia nadie actúa por caridad. Washington necesita este canal para mover su flota de guerra del Atlántico al Pacífico sin rodear Sudamérica —como le ocurrió al acorazado USS Oregon— y para dominar el comercio mundial. Sabiendo que Estados Unidos tiene sus propios intereses imperiales y los franceses quieren salvar sus $40 millones, ¿cree usted que nuestra separación sería un acto de verdadera libertad panameña o una coincidencia peligrosa de intereses?',
+                        nextTopics: ['independencia_real', 'dinero_concesion', 'mil_dias']
+                    },
+                    ferrocarril_comercio: {
+                        unlock: 'economia_nicaragua',
+                        tensionDelta: 6,
+                        nicaraguaDelta: 6,
+                        response: 'El Ferrocarril de Panamá demostró desde 1855 que el destino económico del Istmo está ligado al tránsito interoceánico, no a las montañas andinas. Sin embargo, ese ferrocarril pertenece a capital estadounidense y el tratado de 1846 permite a EE. UU. intervenir para garantizar el "libre tránsito". Si el ejército colombiano desembarcara en Colón para frenar nuestra separación, ¿a quién cree que protegerían los trenes y los buques norteamericanos, y por qué?',
+                        nextTopics: ['intereses_eeuu', 'independencia_real', 'hay_herran_soberania']
+                    },
+                    independencia_real: {
+                        unlock: 'estrategia_eeuu',
+                        tensionDelta: 10,
+                        nicaraguaDelta: -4,
+                        response: 'Esa es la pregunta que me quita el sueño cada noche en este despacho. Si logramos separarnos de Colombia con la sombra protectora de Washington —y con personajes como el francés Bunau-Varilla negociando en nuestro nombre—, ¿no corre Panamá el riesgo de cambiar la tutela de Bogotá por un tratado del Canal aún más severo impuesto por Estados Unidos? ¿Qué pesará más en la balanza de 1903: asegurar la supervivencia económica inmediata o defender una soberanía total?',
+                        nextTopics: ['mil_dias', 'hay_herran_soberania', 'dinero_concesion']
+                    }
+                }
+            },
+
+            usa: {
+                name: 'Enviado Especial de Washington',
+                title: 'Departamento de Estado · EE. UU.',
+                headerTitle: 'Sesión Diplomática: Delegación Estadounidense',
+                moods: ['Pragmático · Ago 1903', 'Inflexible · 1903', 'Estratégico · Oct 1903', 'Determinado · Nov 1903'],
+                opening: {
+                    text: 'Buenas tardes, joven estudiante. En Washington la paciencia del presidente Roosevelt se ha agotado: el Senado en Bogotá rechazó el generoso Tratado Hay-Herrán tras meses de negociaciones. El comercio mundial y nuestra armada no pueden esperar caprichos políticos. Dígame usted: si Colombia bloquea una obra que beneficiará a toda la humanidad solo para exigir más dinero, ¿por qué debería Estados Unidos quedarse de brazos cruzados mientras la Ley Spooner nos ofrece la ruta de Nicaragua?',
+                    choices: [
+                        {
+                            label: '“Colombia no es caprichosa: el tratado le quitaba soberanía en su propio territorio por 100 años.”',
+                            topic: 'hay_herran_soberania'
+                        },
+                        {
+                            label: '“¿En verdad les importa la humanidad, o necesitan el canal para su poder naval y comercial?”',
+                            topic: 'intereses_eeuu'
+                        },
+                        {
+                            label: '“¿Y los $40 millones de la compañía francesa? ¿No están apurados porque su concesión vence en 1904?”',
+                            topic: 'dinero_concesion'
+                        }
+                    ]
+                },
+                nodes: {
+                    hay_herran_soberania: {
+                        unlock: 'hay_herran',
+                        tensionDelta: 10,
+                        nicaraguaDelta: 8,
+                        response: 'Hablemos con realismo diplomático, estudiante. Estados Unidos iba a invertir cientos de millones de dólares y miles de vidas en excavar la selva más difícil del planeta. ¿Acaso pondría usted semejante inversión sin control sanitario, policial y judicial en la franja del canal? Además, piense bien: si la soberanía era el único problema de Bogotá, ¿por qué algunos políticos colombianos insinuaron en privado que aceptarían el tratado si les pagábamos $25 millones en vez de $10 millones?',
+                        nextTopics: ['dinero_concesion', 'mil_dias', 'intereses_eeuu']
+                    },
+                    dinero_concesion: {
+                        unlock: 'hay_herran',
+                        tensionDelta: 9,
+                        nicaraguaDelta: 6,
+                        response: '¡Vaya, ha revisado usted los archivos financieros! Es cierto: el Congreso aprobó pagar hasta $40 millones por los derechos y excavaciones de la Compañía Nueva del Canal, y Bogotá pretende esperar a octubre de 1904 para confiscar esos derechos y cobrarlos ellos mismos. Ahora le pregunto: desde el punto de vista de los inversionistas franceses y de los propios panameños arruinados, ¿cree usted que se quedarán esperando pacientemente a que Bogotá cancele el negocio?',
+                        nextTopics: ['mil_dias', 'nicaragua_spooner', 'independencia_real']
+                    },
+                    intereses_eeuu: {
+                        unlock: 'estrategia_eeuu',
+                        tensionDelta: 8,
+                        nicaraguaDelta: 5,
+                        response: 'No ocultaré nuestra ambición estratégica: en 1898 nuestro acorazado USS Oregon tardó 67 días en rodear Sudamérica para llegar a la guerra en el Caribe. Con un canal en Panamá, nuestras flotas y mercancías unirán ambos océanos en horas. Pero respóndame con honestidad: si Washington tiene esa necesidad vital y el pueblo panameño está desesperado por el canal tras la Guerra de los Mil Días, ¿qué cree usted que sucede cuando el interés de una gran potencia coincide con el deseo de separación de una provincia?',
+                        nextTopics: ['mil_dias', 'independencia_real', 'ferrocarril_comercio']
+                    },
+                    mil_dias: {
+                        unlock: 'mil_dias',
+                        tensionDelta: 11,
+                        nicaraguaDelta: 4,
+                        response: 'Nosotros observamos de cerca la Guerra de los Mil Días; de hecho, nuestros marines tuvieron que desembarcar varias veces para mantener abierto el Ferrocarril de Panamá bajo el Tratado Mallarino-Bidlack de 1846. Panamá está arruinada y harta del centralismo de Bogotá. Si mañana los líderes panameños proclaman su independencia, ¿cree usted que Washington estaría "creando" una rebelión o simplemente aprovechando una ruptura que Colombia misma provocó?',
+                        nextTopics: ['ferrocarril_comercio', 'independencia_real', 'nicaragua_spooner']
+                    },
+                    nicaragua_spooner: {
+                        unlock: 'economia_nicaragua',
+                        tensionDelta: 6,
+                        nicaraguaDelta: 12,
+                        response: 'La Ley Spooner es muy clara: si no aseguramos Panamá pronto, nos vamos a Nicaragua. Sin embargo, los ingenieros saben que Panamá es más corta y ya tiene el ferrocarril y las excavaciones francesas —aunque en Nicaragua hay volcanes activos que Bunau-Varilla se encargó de recordar a nuestros senadores—. Dígame, joven: ¿por qué cree usted que la simple amenaza de irnos a Nicaragua aterroriza tanto a los comerciantes de Ciudad de Panamá?',
+                        nextTopics: ['mil_dias', 'dinero_concesion', 'intereses_eeuu']
+                    },
+                    ferrocarril_comercio: {
+                        unlock: 'economia_nicaragua',
+                        tensionDelta: 10,
+                        nicaraguaDelta: -6,
+                        response: 'El Tratado de 1846 nos obliga a garantizar el libre tránsito por el Ferrocarril de Panamá. Si estallara un movimiento separatista en la Ciudad de Panamá y el gobierno de Bogotá enviara tropas a Colón para sofocarlo usando el tren, piense con astucia: ¿qué ocurriría si nuestros buques de guerra prohibieran el transporte de tropas colombianas alegando que "alteran el libre tránsito"? ¿Seguiría llamándolo simple neutralidad?',
+                        nextTopics: ['independencia_real', 'intereses_eeuu', 'hay_herran_soberania']
+                    },
+                    independencia_real: {
+                        unlock: 'estrategia_eeuu',
+                        tensionDelta: 9,
+                        nicaraguaDelta: -5,
+                        response: 'Si nace una República de Panamá en los próximos días y Washington la reconoce de inmediato para protegerla de Colombia, habrá que firmar un nuevo tratado del Canal sin los obstáculos de Bogotá. Piense como historiador: en ese momento de máxima vulnerabilidad, con Panamá dependiendo de nuestros buques para sobrevivir, ¿quién tendrá realmente la fuerza para dictar las condiciones del nuevo tratado: Panamá o Estados Unidos?',
+                        nextTopics: ['hay_herran_soberania', 'dinero_concesion', 'mil_dias']
+                    }
+                }
+            },
+
+            bogota: {
+                name: 'Senador de la República',
+                title: 'Congreso de Colombia · Bogotá',
+                headerTitle: 'Sesión Diplomática: Senado en Bogotá',
+                moods: ['Indignado · Ago 1903', 'Inflexible · Sep 1903', 'Alarmado · Oct 1903', 'Traicionado · Nov 1903'],
+                opening: {
+                    text: 'Pase adelante, joven estudiante; al fin alguien desea escuchar la voz de Bogotá y no solo los rumores de Washington o del Istmo. El 12 de agosto rechazamos por unanimidad el Tratado Hay-Herrán porque entregar una franja de nuestra patria a una potencia extranjera por cien años renovables equivale a mutilar la soberanía nacional. Dígame con sinceridad: si usted fuera senador de Colombia, ¿vendería un pedazo de su país por 10 millones de dólares bajo la amenaza de Roosevelt?',
+                    choices: [
+                        {
+                            label: '“Pero senador, ¿rechazaron el tratado solo por soberanía o para esperar a que en 1904 venciera la concesión francesa?”',
+                            topic: 'dinero_concesion'
+                        },
+                        {
+                            label: '“En Panamá dicen que tras la Guerra de los Mil Días Bogotá los abandonó y bloquea su única salida económica.”',
+                            topic: 'mil_dias'
+                        },
+                        {
+                            label: '“Si EE. UU. aplica la Ley Spooner y construye en Nicaragua, ¿no perderían igual el canal y además a Panamá?”',
+                            topic: 'nicaragua_spooner'
+                        }
+                    ]
+                },
+                nodes: {
+                    hay_herran_soberania: {
+                        unlock: 'hay_herran',
+                        tensionDelta: 10,
+                        nicaraguaDelta: 6,
+                        response: '¡Exacto! El Tratado Hay-Herrán permitía tribunales norteamericanos en suelo colombiano y renovación indefinida decidida solo por Washington. Nuestra Constitución prohíbe enajenar territorio nacional. Ahora le pregunto yo a usted: si el propio ministro de EE. UU. en Bogotá nos amenazó por carta diciendo que rechazar el tratado traería "consecuencias que todo amigo de Colombia lamentaría", ¿diría usted que estábamos negociando entre naciones iguales o bajo extorsión imperial?',
+                        nextTopics: ['intereses_eeuu', 'dinero_concesion', 'mil_dias']
+                    },
+                    dinero_concesion: {
+                        unlock: 'hay_herran',
+                        tensionDelta: 9,
+                        nicaraguaDelta: 8,
+                        response: 'No negaré lo evidente, estudiante: la concesión de la Compañía Francesa vence legalmente en octubre de 1904. Si esperamos apenas catorce meses, las excavaciones y el ferrocarril revertirán a la República de Colombia, y podríamos negociar en condiciones justas en vez de ver cómo Estados Unidos paga $40 millones a especuladores franceses y apenas $10 millones al legítimo dueño de la tierra. Dígame: ¿es ilegítimo defender el patrimonio económico de la nación, o es que el cálculo de Bogotá subestimó la impaciencia de Washington y de Panamá?',
+                        nextTopics: ['nicaragua_spooner', 'mil_dias', 'independencia_real']
+                    },
+                    mil_dias: {
+                        unlock: 'mil_dias',
+                        tensionDelta: 11,
+                        nicaraguaDelta: 4,
+                        response: 'La Guerra de los Mil Días desangró a TODA Colombia, no solo a Panamá; las arcas de Bogotá también están vacías y el país está en ruinas. Es cierto que la selva del Darién y los Andes nos separan físicamente y que el centralismo de 1886 despertó resentimientos en el Istmo. Pero reflexione: si una provincia atraviesa una crisis económica, ¿justifica eso aliarse con una potencia extranjera para desmembrar el país, o falló Bogotá al no comprender que para Panamá el canal era cuestión de supervivencia?',
+                        nextTopics: ['nicaragua_spooner', 'intereses_eeuu', 'ferrocarril_comercio']
+                    },
+                    nicaragua_spooner: {
+                        unlock: 'economia_nicaragua',
+                        tensionDelta: 7,
+                        nicaraguaDelta: 12,
+                        response: 'En el Senado muchos creemos que Nicaragua es un farol de Roosevelt: sus volcanes y mayor distancia harían el canal más caro. Sin embargo, reconozco que ese temor ha sembrado pánico entre los comerciantes de Ciudad de Panamá. Si los panameños creen que nuestro rechazo los condena a la ruina definitiva frente a Nicaragua, ¿a manos de quiénes cree usted que empujó nuestra decisión en el Senado?',
+                        nextTopics: ['intereses_eeuu', 'dinero_concesion', 'independencia_real']
+                    },
+                    intereses_eeuu: {
+                        unlock: 'estrategia_eeuu',
+                        tensionDelta: 12,
+                        nicaraguaDelta: -4,
+                        response: 'Mire hacia el Mar Caribe: los buques de guerra de Estados Unidos se acercan a nuestras costas mientras en Nueva York conspiradores y accionistas franceses se frotan las manos. Washington quiere un canal sin que ningún gobierno soberano le ponga límites. Le planteo una pregunta incómoda: si EE. UU. ayuda a separar Panamá de Colombia, ¿lo hace por amor a la libertad panameña o porque le resulta mucho más fácil dominar a una república pequeña y recién nacida?',
+                        nextTopics: ['independencia_real', 'ferrocarril_comercio', 'hay_herran_soberania']
+                    },
+                    ferrocarril_comercio: {
+                        unlock: 'economia_nicaragua',
+                        tensionDelta: 10,
+                        nicaraguaDelta: -5,
+                        response: 'En 1846 firmamos el Tratado Mallarino-Bidlack confiando en que Estados Unidos garantizaría nuestra soberanía sobre el Istmo a cambio del libre tránsito por el Ferrocarril de Panamá. Hoy tememos que Washington tuerza ese mismo tratado para impedir que nuestras tropas suban al tren en Colón y defiendan la integridad del país. ¿Qué nos enseña esto sobre depender de una potencia militar extranjera para custodiar una ruta comercial estratégica?',
+                        nextTopics: ['intereses_eeuu', 'independencia_real', 'mil_dias']
+                    },
+                    independencia_real: {
+                        unlock: 'estrategia_eeuu',
+                        tensionDelta: 8,
+                        nicaraguaDelta: -4,
+                        response: 'Escuche esta advertencia desde los Andes, joven: nosotros rechazamos ceder una franja por 100 años renovables; si Panamá se separa bajo la sombra de los cañones estadounidenses y con un francés manejando su diplomacia, ¿cree usted que Washington les ofrecerá un tratado mejor que el Hay-Herrán, o uno mucho más duro y a perpetuidad?',
+                        nextTopics: ['hay_herran_soberania', 'dinero_concesion', 'mil_dias']
+                    }
+                }
+            },
+
+            bunau: {
+                name: 'Philippe Bunau-Varilla',
+                title: 'Compañía Nueva del Canal · París / Nueva York',
+                headerTitle: 'Sesión Diplomática: Philippe Bunau-Varilla',
+                moods: ['Astuto · Ago 1903', 'Calculador · Sep 1903', 'Decisivo · Oct 1903', 'Triunfante · Nov 1903'],
+                opening: {
+                    text: 'Enchanté, joven estudiante. Permítame hablarle sin hipocresías diplomáticas: trabajé como ingeniero jefe en las excavaciones del Istmo y represento el futuro de la obra francesa. El reloj corre implacable hacia octubre de 1904, cuando expira nuestra concesión y $40 millones de dólares podrían esfumarse si Bogotá se sale con la suya. Dígame con claridad: cuando envié a cada senador estadounidense una estampilla nicaragüense con un volcán en erupción para asegurar la ruta por Panamá, ¿salvé el sueño del Istmo o simplemente protegí el negocio más grande del siglo?',
+                    choices: [
+                        {
+                            label: '“Usted protegió los $40 millones de los accionistas franceses antes de que caducara la concesión en 1904.”',
+                            topic: 'dinero_concesion'
+                        },
+                        {
+                            label: '“¿Por qué un ciudadano francés está negociando el destino de Panamá con el presidente Roosevelt?”',
+                            topic: 'independencia_real'
+                        },
+                        {
+                            label: '“¿Qué tan decisivo fue su cabildeo contra Nicaragua para que EE. UU. insistiera en Panamá?”',
+                            topic: 'nicaragua_spooner'
+                        }
+                    ]
+                },
+                nodes: {
+                    dinero_concesion: {
+                        unlock: 'hay_herran',
+                        tensionDelta: 10,
+                        nicaraguaDelta: 6,
+                        response: '¡Bravo por su franqueza! Efectivamente, si el calendario llega a octubre de 1904 sin venta, Colombia hereda nuestras excavaciones y los inversionistas franceses —y varios financistas en Wall Street— pierden $40 millones de dólares. Pero mire la otra cara de la moneda: si Colombia no aprueba el trato y EE. UU. se marcha a Nicaragua, los panameños pierden su futuro para siempre. Entonces le pregunto: cuando los intereses financieros de París coinciden con la desesperación económica de Panamá, ¿dónde termina el negocio y dónde empieza la historia?',
+                        nextTopics: ['nicaragua_spooner', 'mil_dias', 'independencia_real']
+                    },
+                    nicaragua_spooner: {
+                        unlock: 'economia_nicaragua',
+                        tensionDelta: 8,
+                        nicaraguaDelta: 12,
+                        response: 'Aquellas estampillas del volcán Momotombo en Nicaragua hicieron más por convencer al Senado estadounidense que diez informes técnicos; gracias a ello nació la Ley Spooner con prioridad para Panamá. Sin embargo, esa misma ley dejó una espada colgando: si no hay acuerdo pronto, Roosevelt debe pasar a Nicaragua. Piense como estratega: ¿a quién presiona realmente esa cláusula de Nicaragua hoy en 1903, a los senadores en Bogotá o a los líderes desesperados en Ciudad de Panamá?',
+                        nextTopics: ['mil_dias', 'intereses_eeuu', 'dinero_concesion']
+                    },
+                    mil_dias: {
+                        unlock: 'mil_dias',
+                        tensionDelta: 9,
+                        nicaraguaDelta: 5,
+                        response: 'Cuando el doctor Manuel Amador Guerrero vino a verme al hotel Waldorf-Astoria en Nueva York, no tuve que inventar su descontento: la Guerra de los Mil Días había dejado a Panamá arruinada y furiosa con Bogotá. Yo simplemente les ofrecí un plan, fondos iniciales y una lectura precisa de lo que haría Washington. Ahora respóndame: ¿fui yo el creador de la separación de Panamá, o fui el catalizador que aprovechó una fractura política que llevaba décadas abierta?',
+                        nextTopics: ['intereses_eeuu', 'ferrocarril_comercio', 'independencia_real']
+                    },
+                    hay_herran_soberania: {
+                        unlock: 'hay_herran',
+                        tensionDelta: 8,
+                        nicaraguaDelta: 7,
+                        response: 'Los políticos de Bogotá se envuelven en la bandera de la soberanía para rechazar el Tratado Hay-Herrán, pero en los pasillos diplomáticos se susurra que querían renegociar un pago mucho mayor en 1904. Si usted compara la postura de Bogotá con las exigencias de Roosevelt, ¿cree que el fracaso del Tratado Hay-Herrán fue un choque de principios legales o una pulseada económica que Colombia calculó mal?',
+                        nextTopics: ['dinero_concesion', 'intereses_eeuu', 'nicaragua_spooner']
+                    },
+                    intereses_eeuu: {
+                        unlock: 'estrategia_eeuu',
+                        tensionDelta: 11,
+                        nicaraguaDelta: -6,
+                        response: 'No necesité firmar ningún pacto secreto con Roosevelt ni con John Hay; me bastó escuchar entre líneas en Washington. Estados Unidos necesita este canal para su marina de guerra y su comercio interoceánico, y sabe que una revolución en Panamá resolvería el obstáculo de Bogotá de un solo golpe. Si los buques estadounidenses aparecen frente a Colón justo a tiempo, ¿diría usted que Washington es un simple espectador o el verdadero garante estratégico de la operación?',
+                        nextTopics: ['ferrocarril_comercio', 'independencia_real', 'hay_herran_soberania']
+                    },
+                    ferrocarril_comercio: {
+                        unlock: 'economia_nicaragua',
+                        tensionDelta: 9,
+                        nicaraguaDelta: -5,
+                        response: 'Todo depende de una sola línea férrea de 77 kilómetros: el Ferrocarril de Panamá. Si los generales colombianos desembarcan en Colón pero no pueden cruzar en tren hacia Ciudad de Panamá porque la empresa estadounidense del ferrocarril y los marines bloquean el paso alegando "libre tránsito", la separación triunfará sin una gran batalla. ¿Qué revela ese episodio sobre el peso real del poder económico y naval en 1903?',
+                        nextTopics: ['independencia_real', 'intereses_eeuu', 'mil_dias']
+                    },
+                    independencia_real: {
+                        unlock: 'estrategia_eeuu',
+                        tensionDelta: 10,
+                        nicaraguaDelta: -5,
+                        response: 'Para que yo consiga respaldo y dinero, he pedido ser nombrado Ministro Plenipotenciario de la nueva República de Panamá en Washington. Si me toca firmar el nuevo tratado del Canal antes de que el Senado de EE. UU. cambie de opinión hacia Nicaragua, tendré que concederle a Washington todo lo que pida —incluso control a perpetuidad— para asegurar la protección militar y mis $40 millones. Dígame, estudiante: si hago eso sin esperar a los delegados panameños, ¿habré salvado a Panamá o habré sacrificado su soberanía por un siglo?',
+                        nextTopics: ['hay_herran_soberania', 'dinero_concesion', 'mil_dias']
+                    }
+                }
+            }
+        };
+
+        // Textos cortos para botones de contraargumentación según el tema sugerido
+        const CHOICE_TEMPLATES = {
+            hay_herran_soberania: {
+                panama: '“¿Pero no tenía razón Bogotá en temer perder soberanía con una concesión de 100 años renovables?”',
+                usa: '“El Senado colombiano tenía derecho a rechazar un tratado que limitaba su soberanía nacional.”',
+                bogota: '“¿Por qué el Tratado Hay-Herrán resultaba inaceptable para la Constitución y soberanía de Colombia?”',
+                bunau: '“¿No subestimaron usted y Washington la indignación de Bogotá por perder soberanía en el Hay-Herrán?”'
+            },
+            mil_dias: {
+                panama: '“¿Cómo influyó la devastación de la Guerra de los Mil Días y el centralismo de Bogotá en el Istmo?”',
+                usa: '“¿No están aprovechando la crisis que dejó la Guerra de los Mil Días para dividir a Colombia?”',
+                bogota: '“¿No reconoce que el centralismo de 1886 y la Guerra de los Mil Días empujaron a Panamá a la desesperación?”',
+                bunau: '“¿Se aprovechó usted de la desesperación de los panameños tras la Guerra de los Mil Días?”'
+            },
+            dinero_concesion: {
+                panama: '“¿Es cierto que todo gira en torno a los $40 millones franceses y el vencimiento de 1904?”',
+                usa: '“¿Por qué pagar $40 millones a una empresa francesa y solo $10 millones al dueño del territorio?”',
+                bogota: '“Admita que en Bogotá también esperaban que venciera la concesión francesa en 1904 para cobrar más.”',
+                bunau: '“En el fondo, ¿todo su apuro en 1903 era para no perder los $40 millones en octubre de 1904?”'
+            },
+            nicaragua_spooner: {
+                panama: '“Si EE. UU. aplica la Ley Spooner y se va a Nicaragua, ¿qué le pasaría a la economía panameña?”',
+                usa: '“¿La ruta de Nicaragua es una opción seria o una presión política para doblegar a Colombia y Panamá?”',
+                bogota: '“Si EE. UU. cumplía la Ley Spooner e iba a Nicaragua, ¿no quedaban arruinados tanto Panamá como Colombia?”',
+                bunau: '“¿Cómo usó la Ley Spooner y la rivalidad con Nicaragua para presionar a ambos bandos?”'
+            },
+            intereses_eeuu: {
+                panama: '“¿Cuáles son los verdaderos intereses militares y económicos de EE. UU. detrás de este apoyo?”',
+                usa: '“Admita que Washington busca dominio naval y comercial, no simplemente ayudar a Panamá.”',
+                bogota: '“¿Por qué cree que Estados Unidos tiene tanto interés estratégico en impulsar la ruptura del Istmo?”',
+                bunau: '“¿Qué pacto tácito o señales recibió usted de Roosevelt y Washington sobre el apoyo naval?”'
+            },
+            ferrocarril_comercio: {
+                panama: '“¿Qué papel juegan el Ferrocarril de Panamá y la presencia de buques estadounidenses en Colón?”',
+                usa: '“¿Usarían el Tratado de 1846 y el Ferrocarril para impedir que Colombia defienda su territorio?”',
+                bogota: '“¿Por qué el Tratado de 1846 y el Ferrocarril de Panamá se volvieron en contra de Colombia?”',
+                bunau: '“¿Por qué el control del Ferrocarril en Colón es la pieza clave para frenar al ejército colombiano?”'
+            },
+            independencia_real: {
+                panama: '“Si dependemos de EE. UU. para separarnos, ¿será Panamá realmente soberana frente a Washington?”',
+                usa: '“Si Panamá depende de ustedes para nacer, ¿no terminarán imponiéndole un tratado aún más desigual?”',
+                bogota: '“Si Panamá se separa con ayuda de EE. UU., ¿cree que logrará verdadera soberanía o un nuevo dominio?”',
+                bunau: '“¿Con qué derecho un extranjero firmaría el futuro tratado del Canal a nombre de Panamá y a perpetuidad?”'
+            }
+        };
+
+        /* =========================================================
+           5. AUDIO SUTIL DE ÉPOCA (TONE.JS CON TRY/CATCH SEGURO)
+           ========================================================= */
+        let clickSynth = null;
+        let sealSynth = null;
+
+        function initAudioSafe() {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (Tone.context.state !== 'running') {
+                    Tone.start().catch(() => {});
+                }
+                if (!clickSynth) {
+                    clickSynth = new Tone.MembraneSynth({
+                        pitchDecay: 0.015,
+                        octaves: 2,
+                        envelope: { attack: 0.001, decay: 0.06, sustain: 0, release: 0.04 }
+                    }).toDestination();
+                    clickSynth.volume.value = -18;
+                }
+                if (!sealSynth) {
+                    sealSynth = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.25, sustain: 0.05, release: 0.3 }
+                    }).toDestination();
+                    sealSynth.volume.value = -16;
+                }
+            } catch (err) {
+                // Fallo silencioso si el navegador restringe audio
+            }
+        }
+
+        function playTelegraphSound() {
+            if (!state.audioEnabled) return;
+            try {
+                initAudioSafe();
+                if (clickSynth) {
+                    const now = Tone.now();
+                    clickSynth.triggerAttackRelease('C4', '32n', now);
+                    clickSynth.triggerAttackRelease('E4', '32n', now + 0.07);
+                }
+            } catch (err) {}
+        }
+
+        function playSealUnlockSound() {
+            if (!state.audioEnabled) return;
+            try {
+                initAudioSafe();
+                if (sealSynth) {
+                    const now = Tone.now();
+                    sealSynth.triggerAttackRelease('D4', '16n', now);
+                    sealSynth.triggerAttackRelease('F#4', '16n', now + 0.09);
+                    sealSynth.triggerAttackRelease('A4', '8n', now + 0.18);
+                }
+            } catch (err) {}
+        }
+
+        function toggleAudio() {
+            state.audioEnabled = !state.audioEnabled;
+            document.getElementById('iconAudioOn').classList.toggle('hidden', !state.audioEnabled);
+            document.getElementById('iconAudioOff').classList.toggle('hidden', state.audioEnabled);
+            if (state.audioEnabled) {
+                playTelegraphSound();
+                showToast('Sonidos de despacho activados.');
+            } else {
+                showToast('Despacho en silencio.');
+            }
+        }
+
+        /* =========================================================
+           6. RENDERIZADO DE UI, RETRATOS, MEDIDORES Y HALLAZGOS
+           ========================================================= */
+        function updateRoleButtons() {
+            const roles = [
+                { id: 'panama', el: document.getElementById('btnRolePanama') },
+                { id: 'usa', el: document.getElementById('btnRoleUsa') },
+                { id: 'bogota', el: document.getElementById('btnRoleBogota') },
+                { id: 'bunau', el: document.getElementById('btnRoleBunau') }
+            ];
+
+            const activeClasses = 'bg-[#8b1e1e] text-[#fbf1dc] shadow';
+            const inactiveClasses = 'bg-transparent text-[#c8b28e] hover:text-[#f5e6c8]';
+
+            roles.forEach(r => {
+                if (!r.el) return;
+                r.el.className = `px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${state.role === r.id ? activeClasses : inactiveClasses}`;
+            });
+        }
+
+        // Renderizar Línea de Tiempo Interactiva hasta el 3 de noviembre (y epílogo del 18 nov)
+        function renderTimeline() {
+            const container = document.getElementById('timelineNodesContainer');
+            if (!container) return;
+
+            container.innerHTML = TIMELINE_EVENTS.map((ev, idx) => {
+                const isSelected = ev.id === state.currentTimelineId;
+                const isNov3 = ev.id === 'nov_3';
+                return `
+                    <button type="button" onclick="selectTimelineEvent('${ev.id}')"
+                        class="timeline-node-btn flex flex-col items-center gap-1 group cursor-pointer focus:outline-none">
+                        <span class="timeline-dot w-6 h-6 rounded-full border-2 flex items-center justify-center text-[10px] font-bold transition-all ${
+                            isSelected
+                                ? 'timeline-dot-active text-[#fff4d8]'
+                                : isNov3
+                                    ? 'bg-[#6b1a1a] border-[#d6ae5c] text-[#f9e7c2]'
+                                    : 'bg-[#f4ebd9] border-[#967340] text-[#4b3520]'
+                        }">
+                            ${isNov3 ? '★' : idx + 1}
+                        </span>
+                        <span class="font-typewriter text-[10px] leading-tight ${isSelected ? 'text-[#8b1e1e] font-bold' : 'text-[#5b452d]'}">
+                            ${ev.shortDate}
+                        </span>
+                        <span class="text-[11px] font-semibold leading-tight ${isSelected ? 'text-[#24170f]' : 'text-[#6c553d]'}">
+                            ${ev.shortLabel}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            const activeEvent = TIMELINE_EVENTS.find(e => e.id === state.currentTimelineId) || TIMELINE_EVENTS[2];
+            document.getElementById('timelineEventDate').textContent = activeEvent.fullDate;
+            document.getElementById('timelineEventTitle').textContent = activeEvent.title;
+            document.getElementById('timelineEventSummary').textContent = activeEvent.summary;
+        }
+
+        function selectTimelineEvent(eventId) {
+            state.currentTimelineId = eventId;
+            state.timelineDetailOpen = true;
+            playTelegraphSound();
+
+            const card = document.getElementById('timelineDetailCard');
+            const btn = document.getElementById('btnToggleTimelineDetail');
+            card.classList.remove('hidden');
+            btn.textContent = 'Ocultar telegrama';
+
+            renderTimeline();
+
+            card.classList.add('ring-2', 'ring-[#8b1e1e]');
+            setTimeout(() => card.classList.remove('ring-2', 'ring-[#8b1e1e]'), 420);
+        }
+
+        function toggleTimelineDetail() {
+            state.timelineDetailOpen = !state.timelineDetailOpen;
+            const card = document.getElementById('timelineDetailCard');
+            const btn = document.getElementById('btnToggleTimelineDetail');
+            card.classList.toggle('hidden', !state.timelineDetailOpen);
+            btn.textContent = state.timelineDetailOpen ? 'Ocultar telegrama' : 'Ver telegrama';
+        }
+
+        function askAboutTimelineEvent() {
+            const ev = TIMELINE_EVENTS.find(e => e.id === state.currentTimelineId);
+            if (!ev) return;
+            const input = document.getElementById('studentInput');
+            input.value = ev.promptQuestion;
+            setMobileTab('chat');
+            input.focus();
+            showToast(`Pregunta sobre ${ev.shortDate} lista en tu despacho.`);
+        }
+
+        function updateDeskVisuals() {
+            const cfg = ROLES_CONFIG[state.role];
+            document.getElementById('diplomatPortraitContainer').innerHTML = PORTRAITS[state.role];
+            document.getElementById('diplomatName').textContent = cfg.name;
+            document.getElementById('diplomatTitle').textContent = cfg.title;
+            document.getElementById('chatHeaderTitle').textContent = cfg.headerTitle;
+
+            // Actualizar estado de ánimo y fecha histórica según turno
+            const moodIdx = Math.min(cfg.moods.length - 1, Math.floor((state.turnCount - 1) / 2));
+            const moodTagEl = document.getElementById('diplomatMoodTag');
+            if (moodTagEl) {
+                moodTagEl.textContent = cfg.moods[moodIdx];
+            }
+
+            const dateIdx = Math.min(HISTORICAL_DATES.length - 1, state.turnCount - 1);
+            const dateBadgeEl = document.getElementById('historicalDateBadge');
+            if (dateBadgeEl) {
+                dateBadgeEl.textContent = HISTORICAL_DATES[dateIdx];
+            }
+
+            const turnIndicatorEl = document.getElementById('turnIndicator');
+            if (turnIndicatorEl) {
+                turnIndicatorEl.textContent = `Despacho #${state.turnCount}`;
+            }
+
+            // Medidores
+            const tVal = Math.max(20, Math.min(100, state.tension));
+            const nVal = Math.max(15, Math.min(100, state.nicaraguaRisk));
+            document.getElementById('tensionValue').textContent = `${tVal}%`;
+            document.getElementById('tensionBar').style.width = `${tVal}%`;
+            document.getElementById('nicaraguaValue').textContent = `${nVal}%`;
+            document.getElementById('nicaraguaBar').style.width = `${nVal}%`;
+
+            // Visibilidad del buque de guerra en el mapa aumenta con la tensión
+            const warship = document.getElementById('warshipSvg');
+            if (warship) {
+                warship.setAttribute('opacity', tVal >= 80 ? '1' : '0.55');
+            }
+
+            updateRoleButtons();
+            renderMotivesGrid();
+            renderTimeline();
+        }
+
+        function renderMotivesGrid() {
+            const grid = document.getElementById('motivesGrid');
+            const count = state.discoveredMotives.size;
+            document.getElementById('discoveryProgressBadge').textContent = `${count} / 4`;
+            document.getElementById('mobileDiscoveryCount').textContent = `${count}`;
+
+            grid.innerHTML = MOTIVES_CATALOG.map(m => {
+                const unlocked = state.discoveredMotives.has(m.id);
+                return `
+                    <div class="p-2.5 rounded-lg border transition-all flex items-start gap-2.5 ${
+                        unlocked
+                            ? 'bg-[#fbf4e4] border-[#b58b45] shadow-sm'
+                            : 'bg-[#e6d7bb]/70 border-[#c5b08a] opacity-80'
+                    }">
+                        <div class="${unlocked ? 'wax-seal' : 'wax-seal-locked'} w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold text-[#f7e7c8]">
+                            ${unlocked ? '✓' : '?'}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-display font-bold text-xs sm:text-sm leading-tight ${unlocked ? 'text-[#7c1d1d]' : 'text-[#5b4b3a]'}">
+                                ${unlocked ? m.shortTitle : 'Motivo sin revelar'}
+                            </p>
+                            <p class="text-[11px] leading-snug text-[#594635] mt-0.5">
+                                ${unlocked ? m.detail : 'Cuestiona al diplomático para descubrirlo.'}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function appendMessage(sender, text, metaLabel) {
+            const feed = document.getElementById('dialogueFeed');
+            const wrapper = document.createElement('article');
+            wrapper.className = 'animate-entry';
+
+            if (sender === 'diplomat') {
+                const cfg = ROLES_CONFIG[state.role];
+                wrapper.innerHTML = `
+                    <div class="diplomat-letter rounded-r-xl rounded-bl-xl p-4 sm:p-5 max-w-[94%]">
+                        <div class="flex items-center justify-between gap-2 mb-2 border-b border-[#dcc7a0] pb-1.5">
+                            <span class="font-display font-bold text-xs sm:text-sm text-[#7e1c1c]">${cfg.name}</span>
+                            <span class="font-typewriter text-[10px] text-[#7a6042]">${metaLabel}</span>
+                        </div>
+                        <p class="text-[15px] sm:text-base leading-relaxed text-[#24170f]">${escapeHtml(text)}</p>
+                    </div>
+                `;
+            } else {
+                wrapper.innerHTML = `
+                    <div class="flex justify-end">
+                        <div class="student-letter rounded-l-xl rounded-br-xl p-3.5 sm:p-4 max-w-[90%]">
+                            <div class="flex items-center justify-between gap-3 mb-1.5 border-b border-[#c5b493] pb-1">
+                                <span class="font-typewriter text-[10px] text-[#4c5b50]">${metaLabel}</span>
+                                <span class="font-display font-bold text-xs sm:text-sm text-[#264236]">Estudiante (9° Grado)</span>
+                            </div>
+                            <p class="text-[15px] sm:text-base leading-relaxed text-[#221a12]">${escapeHtml(text)}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            feed.appendChild(wrapper);
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function renderSuggestedChoices(topicIds) {
+            const container = document.getElementById('suggestedReplies');
+            const cfg = ROLES_CONFIG[state.role];
+
+            // Si recibimos objetos directos (apertura), usarlos; si recibimos IDs de temas, mapearlos
+            let items = [];
+            if (topicIds.length && typeof topicIds[0] === 'object') {
+                items = topicIds;
+            } else {
+                // Priorizar temas no visitados aún si es posible
+                const allTopicKeys = Object.keys(cfg.nodes);
+                const selected = [...topicIds];
+                for (const key of allTopicKeys) {
+                    if (selected.length >= 3) break;
+                    if (!selected.includes(key) && !state.visitedTopics.has(key)) {
+                        selected.push(key);
+                    }
+                }
+                items = selected.slice(0, 3).map(tid => ({
+                    topic: tid,
+                    label: CHOICE_TEMPLATES[tid][state.role]
+                }));
+            }
+
+            container.innerHTML = items.map(item => `
+                <button type="button" onclick="handleChoiceClick('${item.topic}', ${JSON.stringify(item.label).replace(/"/g, '&quot;')})"
+                    class="choice-card w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm leading-snug cursor-pointer flex items-center justify-between gap-2">
+                    <span>${escapeHtml(item.label)}</span>
+                    <span class="text-[#8b1e1e] font-bold shrink-0">→</span>
+                </button>
+            `).join('');
+        }
+
+        /* =========================================================
+           7. PROCESAMIENTO DE TURNOS Y ANÁLISIS DE TEXTO LIBRE
+           ========================================================= */
+        function handleChoiceClick(topicId, labelText) {
+            playTelegraphSound();
+            const cleanText = labelText.replace(/^[“"]|[”"]$/g, '');
+            appendMessage('student', cleanText, `Despacho #${state.turnCount}`);
+            respondWithTopic(topicId);
+        }
+
+        function handleFreeTextSubmit(event) {
+            event.preventDefault();
+            const input = document.getElementById('studentInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            playTelegraphSound();
+            appendMessage('student', text, `Despacho #${state.turnCount}`);
+            input.value = '';
+
+            // Analizar intención y palabras clave del argumento del estudiante
+            const detectedTopic = analyzeStudentArgument(text);
+            if (!detectedTopic) {
+                // Si la respuesta es muy corta o genérica, el diplomático presiona socráticamente sin regalar datos
+                setTimeout(() => {
+                    state.turnCount++;
+                    const dateLabel = HISTORICAL_DATES[Math.min(HISTORICAL_DATES.length - 1, state.turnCount - 1)].split('·')[0].trim();
+                    const probes = {
+                        panama: 'Comprendo su postura, joven, pero en esta mesa de 1903 necesitamos argumentos concretos. Revise la línea de tiempo, el mapa o el Archivo 1903 y dígame: ¿cree usted que el conflicto nació por orgullo político en Bogotá, por la desesperación económica tras la Guerra de los Mil Días, o por la presión de Estados Unidos y los millones del canal?',
+                        usa: 'Aprecio su franqueza, estudiante, pero un diplomático debe sustentar sus afirmaciones con hechos. Si observa el Tratado Hay-Herrán y la Ley Spooner, ¿cuál cree usted que es la verdadera razón por la que Bogotá se niega a firmar y Panamá está al borde de separarse?',
+                        bogota: 'En el Senado no debatimos con suposiciones vagas, joven. Revise el Tratado Hay-Herrán y el vencimiento de 1904 y dígame: ¿puede culpar a Colombia por defender su soberanía o cree que subestimamos el peligro que acecha en el Istmo?',
+                        bunau: 'En negocios y diplomacia las generalidades no sirven, estudiante. Mire los números: $40 millones en juego, una concesión que expira en 1904 y la ruta de Nicaragua esperando. ¿Qué cree usted que mueve realmente a los actores de esta crisis?'
+                    };
+                    appendMessage('diplomat', probes[state.role] || probes.panama, dateLabel);
+                    updateDeskVisuals();
+                }, 320);
+                return;
+            }
+
+            respondWithTopic(detectedTopic);
+        }
+
+        // Detector inteligente de temas históricos basado en palabras clave en español
+        function analyzeStudentArgument(rawText) {
+            const text = rawText
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+
+            if (text.length < 6) return null;
+
+            const keywordMap = [
+                { topic: 'dinero_concesion', words: ['dinero', 'plata', 'millon', '40', '10', 'francia', 'frances', 'bunau', 'varilla', '1904', 'concesion', 'vence', 'caduca', 'negocio', 'pagar', 'pago', 'accionista'] },
+                { topic: 'nicaragua_spooner', words: ['nicaragua', 'spooner', 'volcan', 'estampilla', 'momotombo', 'otra ruta', 'competencia', 'amenaza', 'plazo'] },
+                { topic: 'mil_dias', words: ['mil dias', 'guerra', 'miseria', 'pobreza', 'abandono', 'centralismo', '1886', 'hambre', 'ruina', 'crisis', 'olvidado', 'amador'] },
+                { topic: 'ferrocarril_comercio', words: ['ferrocarril', 'tren', 'colon', 'comercio', 'puerto', 'transito', '1846', 'tropas', 'nashville', 'mallarino'] },
+                { topic: 'independencia_real', words: ['independencia', 'libre', 'libertad', 'protectorado', 'dependencia', 'traicion', 'nuevo tratado', 'precio', 'cambio', 'titere', 'perpetuidad', '18 de noviembre', 'extranjero'] },
+                { topic: 'intereses_eeuu', words: ['eeuu', 'ee. uu.', 'estados unidos', 'roosevelt', 'washington', 'militar', 'naval', 'barco', 'buque', 'oregon', 'imperial', 'estrateg', 'flota', 'gratis', '3 de noviembre', 'noviembre'] },
+                { topic: 'hay_herran_soberania', words: ['soberania', 'hay', 'herran', 'tratado', 'senado', 'bogota', 'colombia', '100 anos', 'cien', 'franja', 'territorio', 'humillante', 'rechaz', 'constitucion'] }
+            ];
+
+            let bestTopic = null;
+            let bestScore = 0;
+
+            for (const entry of keywordMap) {
+                let score = 0;
+                for (const w of entry.words) {
+                    if (text.includes(w)) score += 1;
+                }
+                // Pequeño bono a temas aún no visitados para enriquecer el debate
+                if (score > 0 && !state.visitedTopics.has(entry.topic)) {
+                    score += 0.35;
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestTopic = entry.topic;
+                }
+            }
+
+            // Si escribió una frase larga pero sin palabra clave exacta, elegir un tema aún no descubierto
+            if (!bestTopic && text.length >= 18) {
+                const allKeys = Object.keys(ROLES_CONFIG[state.role].nodes);
+                const unvisited = allKeys.find(k => !state.visitedTopics.has(k));
+                return unvisited || allKeys[state.turnCount % allKeys.length];
+            }
+
+            return bestTopic;
+        }
+
+        function respondWithTopic(topicId) {
+            const cfg = ROLES_CONFIG[state.role];
+            const node = cfg.nodes[topicId];
+            if (!node) return;
+
+            state.visitedTopics.add(topicId);
+            state.turnCount++;
+            state.tension = Math.min(100, Math.max(25, state.tension + node.tensionDelta));
+            state.nicaraguaRisk = Math.min(100, Math.max(15, state.nicaraguaRisk + node.nicaraguaDelta));
+
+            // Desbloquear hallazgo pedagógico si es nuevo
+            let newlyUnlocked = null;
+            if (node.unlock && !state.discoveredMotives.has(node.unlock)) {
+                state.discoveredMotives.add(node.unlock);
+                newlyUnlocked = MOTIVES_CATALOG.find(m => m.id === node.unlock);
+            }
+
+            setTimeout(() => {
+                const dateLabel = HISTORICAL_DATES[Math.min(HISTORICAL_DATES.length - 1, state.turnCount - 1)].split('·')[0].trim();
+                appendMessage('diplomat', node.response, dateLabel);
+                renderSuggestedChoices(node.nextTopics);
+                updateDeskVisuals();
+
+                if (newlyUnlocked) {
+                    playSealUnlockSound();
+                    showToast(`Hallazgo sellado: ${newlyUnlocked.shortTitle} (${state.discoveredMotives.size}/4)`);
+                    if (state.discoveredMotives.size === 4) {
+                        setTimeout(() => {
+                            showToast('¡Has descubierto los 4 motivos clave! Ya puedes redactar tu Dictamen Final.');
+                        }, 2600);
+                    }
+                }
+            }, 340);
+        }
+
+        /* =========================================================
+           8. INTERACCIÓN CON EL MAPA Y DOCUMENTOS DE ARCHIVO
+           ========================================================= */
+        function inspectMapPin(pinId) {
+            const data = MAP_PINS[pinId];
+            if (!data) return;
+            state.currentMapPin = pinId;
+            playTelegraphSound();
+
+            document.getElementById('mapPinTitle').textContent = data.title;
+            document.getElementById('mapPinDesc').textContent = data.desc;
+
+            // Resaltar suavemente la caja inspectora
+            const box = document.getElementById('mapInspectorBox');
+            box.classList.add('ring-2', 'ring-[#8b1e1e]');
+            setTimeout(() => box.classList.remove('ring-2', 'ring-[#8b1e1e]'), 450);
+        }
+
+        function askAboutCurrentPin() {
+            const data = MAP_PINS[state.currentMapPin];
+            if (!data) return;
+            const input = document.getElementById('studentInput');
+            input.value = data.promptQuestion;
+            setMobileTab('chat');
+            input.focus();
+            showToast('Pregunta cargada en tu despacho. Puedes editarla o enviarla.');
+        }
+
+        function openArchiveModal() {
+            playTelegraphSound();
+            const modal = document.getElementById('archiveModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            selectArchiveDoc('hay_herran');
+        }
+
+        function closeArchiveModal() {
+            const modal = document.getElementById('archiveModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectArchiveDoc(docId) {
+            const doc = ARCHIVE_DOCS[docId];
+            if (!doc) return;
+
+            // Actualizar pestañas activas
+            document.querySelectorAll('.archive-tab').forEach(tab => {
+                const isActive = tab.getAttribute('data-doc') === docId;
+                tab.className = `archive-tab px-3 py-1.5 rounded-t-lg text-xs sm:text-sm font-semibold cursor-pointer transition ${
+                    isActive
+                        ? 'bg-[#f4ebd9] text-[#7c1d1d] border-t border-x border-[#bfa06b] -mb-px'
+                        : 'bg-[#dccaa6] text-[#57422f] hover:bg-[#e8dac0]'
+                }`;
+            });
+
+            document.getElementById('archiveDocContent').innerHTML = `
+                <h4 class="font-display text-lg font-bold text-[#24170f]">${doc.title}</h4>
+                <p class="font-typewriter text-[11px] text-[#7c1d1d] mb-3 pb-2 border-b border-[#d4be94]">${doc.meta}</p>
+                ${doc.body}
+            `;
+        }
+
+        /* =========================================================
+           9. DICTAMEN FINAL DEL ESTUDIANTE Y COPIADO SEGURO
+           ========================================================= */
+        function openVerdictModal() {
+            playTelegraphSound();
+            document.getElementById('verdictCountText').textContent = `${state.discoveredMotives.size} de 4`;
+            document.getElementById('verdictFeedbackBox').classList.add('hidden');
+            const modal = document.getElementById('verdictModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeVerdictModal() {
+            const modal = document.getElementById('verdictModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function evaluateVerdict() {
+            const pol = document.getElementById('verdictPolitical').value.trim();
+            const eco = document.getElementById('verdictEconomic').value.trim();
+            const fb = document.getElementById('verdictFeedbackBox');
+
+            if (pol.length < 25 || eco.length < 25) {
+                fb.className = 'p-3.5 rounded-lg bg-[#f3e1cc] border border-[#a85527] text-sm text-[#57270e]';
+                fb.innerHTML = '<strong>Dictamen incompleto:</strong> Desarrolla un poco más tanto las causas políticas (Tratado Hay-Herrán, soberanía, Bogotá) como las económicas (Canal, Nicaragua, intereses de EE. UU. y Francia).';
+                fb.classList.remove('hidden');
+                return;
+            }
+
+            const combined = (pol + ' ' + eco).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const checks = [
+                { ok: /soberan|hay|herran|senado|bogota/.test(combined), label: 'Rechazo del Tratado Hay-Herrán y disputa de soberanía' },
+                { ok: /mil dias|abandono|centralis|guerra|crisis/.test(combined), label: 'Contexto de crisis y abandono tras la Guerra de los Mil Días' },
+                { ok: /nicaragua|spooner|canal|comercio|econom/.test(combined), label: 'Urgencia económica del Canal y amenaza de Nicaragua' },
+                { ok: /estados unidos|eeuu|ee\. uu\.|washington|francia|frances|40|estrateg|militar|naval/.test(combined), label: 'Intereses estratégicos de EE. UU. y/o la Compañía Francesa' }
+            ];
+
+            const score = checks.filter(c => c.ok).length;
+            playSealUnlockSound();
+
+            fb.className = 'p-3.5 rounded-lg bg-[#e1ebd9] border border-[#4f7748] text-sm text-[#1e381a] space-y-1.5';
+            fb.innerHTML = `
+                <p class="font-display font-bold text-base">¡Dictamen Sellado! (${score} de 4 ejes integrados)</p>
+                <ul class="list-disc pl-5 text-xs sm:text-sm space-y-0.5">
+                    ${checks.map(c => `<li>${c.ok ? '✓' : '○'} ${c.label}</li>`).join('')}
+                </ul>
+                <p class="text-xs italic pt-1">Puedes pulsar "Copiar Informe" para pegarlo en tu cuaderno digital o entregarlo en clase de 9° grado.</p>
+            `;
+            fb.classList.remove('hidden');
+        }
+
+        function copyVerdictToClipboard() {
+            const pol = document.getElementById('verdictPolitical').value.trim() || '(Sin redactar)';
+            const eco = document.getElementById('verdictEconomic').value.trim() || '(Sin redactar)';
+            const reportText = [
+                'DICTAMEN HISTÓRICO 1903: CAUSAS DE LA SEPARACIÓN DE PANAMÁ (9° GRADO)',
+                '====================================================================',
+                `Delegación consultada: ${ROLES_CONFIG[state.role].name}`,
+                `Hallazgos desbloqueados en el simulador: ${state.discoveredMotives.size}/4`,
+                '',
+                '1. CAUSAS POLÍTICAS:',
+                pol,
+                '',
+                '2. CAUSAS ECONÓMICAS Y ESTRATÉGICAS:',
+                eco
+            ].join('\n');
+
+            try {
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = reportText;
+                tempTextarea.style.position = 'fixed';
+                tempTextarea.style.opacity = '0';
+                document.body.appendChild(tempTextarea);
+                tempTextarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempTextarea);
+                showToast('Informe copiado al portapapeles.');
+            } catch (err) {
+                showToast('No se pudo copiar automáticamente; selecciona el texto manualmente.');
+            }
+        }
+
+        /* =========================================================
+           10. CAMBIO DE ROL, REINICIO Y NAVEGACIÓN MÓVIL
+           ========================================================= */
+        function requestRoleSwitch(newRole) {
+            if (newRole === state.role) return;
+            const roleLabels = {
+                panama: 'Diplomático Panameño',
+                usa: 'Diplomático Estadounidense',
+                bogota: 'Senador Colombiano (Bogotá)',
+                bunau: 'Philippe Bunau-Varilla (Francia)'
+            };
+            openConfirmModal(
+                `¿Cambiar a ${roleLabels[newRole] || newRole}?`,
+                'Se iniciará una nueva sesión desde agosto de 1903 con la perspectiva seleccionada. Tus hallazgos descubiertos se conservarán en tu expediente.',
+                () => startSession(newRole, false)
+            );
+        }
+
+        function confirmRestartDebate() {
+            openConfirmModal(
+                '¿Reiniciar toda la simulación de 1903?',
+                'Se limpiará el registro de telegramas y se restablecerán los 4 sellos de hallazgos para comenzar el debate desde cero.',
+                () => startSession(state.role, true)
+            );
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            state.pendingAction = onConfirm;
+
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            state.pendingAction = null;
+        }
+
+        document.getElementById('confirmActionBtn').addEventListener('click', () => {
+            const action = state.pendingAction;
+            closeConfirmModal();
+            if (typeof action === 'function') action();
+        });
+
+        function setMobileTab(tab) {
+            const chatCol = document.getElementById('chatColumn');
+            const deskCol = document.getElementById('deskColumn');
+            const tabChat = document.getElementById('mobileTabChat');
+            const tabDesk = document.getElementById('mobileTabDesk');
+
+            if (tab === 'chat') {
+                chatCol.classList.remove('hidden');
+                chatCol.classList.add('flex');
+                deskCol.classList.add('hidden');
+                deskCol.classList.remove('flex');
+
+                tabChat.classList.add('text-[#f3e1bc]', 'border-[#c49a45]');
+                tabChat.classList.remove('text-[#b39975]', 'border-transparent');
+                tabDesk.classList.remove('text-[#f3e1bc]', 'border-[#c49a45]');
+                tabDesk.classList.add('text-[#b39975]', 'border-transparent');
+            } else {
+                deskCol.classList.remove('hidden');
+                deskCol.classList.add('flex');
+                chatCol.classList.add('hidden');
+                chatCol.classList.remove('flex');
+
+                tabDesk.classList.add('text-[#f3e1bc]', 'border-[#c49a45]');
+                tabDesk.classList.remove('text-[#b39975]', 'border-transparent');
+                tabChat.classList.remove('text-[#f3e1bc]', 'border-[#c49a45]');
+                tabChat.classList.add('text-[#b39975]', 'border-transparent');
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const banner = document.getElementById('toastBanner');
+            document.getElementById('toastText').textContent = message;
+            banner.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 3400);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        /* =========================================================
+           11. INICIALIZACIÓN DE LA SESIÓN DIPLOMÁTICA
+           ========================================================= */
+        function startSession(role, resetDiscoveries) {
+            state.role = role;
+            state.turnCount = 1;
+            state.tension = (role === 'bogota' || role === 'panama') ? 68 : 62;
+            state.nicaraguaRisk = role === 'bunau' ? 78 : 70;
+            state.visitedTopics.clear();
+
+            if (resetDiscoveries) {
+                state.discoveredMotives.clear();
+            }
+
+            const feed = document.getElementById('dialogueFeed');
+            feed.innerHTML = `
+                <div class="ornament-divider font-typewriter text-[11px] uppercase tracking-widest">
+                    Apertura de Negociaciones · 13 de agosto de 1903
+                </div>
+            `;
+
+            const cfg = ROLES_CONFIG[role];
+            appendMessage('diplomat', cfg.opening.text, '13 de agosto de 1903');
+            renderSuggestedChoices(cfg.opening.choices);
+            updateDeskVisuals();
+            setMobileTab('chat');
+        }
+
+        // Permitir enviar con Enter (sin Shift) en el campo de respuesta libre
+        document.getElementById('studentInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                document.getElementById('studentReplyForm').dispatchEvent(new Event('submit'));
+            }
+        });
+
+        /* =========================================================
+           12. VENTANAS DE BIENVENIDA Y GUÍA PASO A PASO
+           ========================================================= */
+        function openWelcomeModal() {
+            const modal = document.getElementById('welcomeModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeWelcomeModal() {
+            const modal = document.getElementById('welcomeModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            playTelegraphSound();
+        }
+
+        function openGuideModal() {
+            const modal = document.getElementById('guideModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            playTelegraphSound();
+        }
+
+        function closeGuideModal() {
+            const modal = document.getElementById('guideModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            playTelegraphSound();
+        }
+
+        function switchToGuideFromWelcome() {
+            const welcome = document.getElementById('welcomeModal');
+            if (welcome) {
+                welcome.classList.add('hidden');
+                welcome.classList.remove('flex');
+            }
+            openGuideModal();
+        }
+
+        function switchToWelcomeFromGuide() {
+            const guide = document.getElementById('guideModal');
+            if (guide) {
+                guide.classList.add('hidden');
+                guide.classList.remove('flex');
+            }
+            openWelcomeModal();
+            playTelegraphSound();
+        }
+
+        // Arrancar simulador automáticamente con el Diplomático Panameño y mostrar la bienvenida
+        window.addEventListener('DOMContentLoaded', () => {
+            startSession('panama', true);
+            openWelcomeModal();
+        });
+    </script>
+</body>
+</html>
