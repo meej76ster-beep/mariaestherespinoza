@@ -244,7 +244,7 @@
           <span>Modo Invitado · Local</span>
         </button>
         <a href="index.html" class="hidden sm:inline hover:text-gold-seal transition">← Portada</a>
-        <a href="portafolio.html" class="hidden sm:inline hover:text-gold-seal transition">Portafolio (22) ↗</a>
+        <a href="portafolio.html" class="hidden sm:inline hover:text-gold-seal transition">Portafolio (23) ↗</a>
       </div>
     </div>
   </div>
@@ -578,7 +578,7 @@
         <!-- Conmutador limpio entre las dos Cajas -->
         <div class="inline-flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 rounded-2xl sm:rounded-full bg-white border border-[#E7E3D9] shadow-sm self-start lg:self-end shrink-0">
           <button type="button" id="cajaTabTools" onclick="switchCajaTab('herramientas')" class="px-4 py-2 rounded-full text-xs font-bold bg-navy-deep text-white whitespace-nowrap transition">
-            Caja de Herramientas (Gratis · 4)
+            Caja de Herramientas (Gratis · 5)
           </button>
           <button type="button" id="cajaTabResources" onclick="switchCajaTab('recursos')" class="px-4 py-2 rounded-full text-xs font-semibold text-navy-exec hover:text-navy-deep whitespace-nowrap transition">
             Caja de Recursos (Gratis + Membresía)
@@ -589,7 +589,7 @@
       <!-- CAJA 1: CAJA DE HERRAMIENTAS (Interactivas en vivo · 100% Gratis) -->
       <div id="caja-herramientas" class="space-y-6">
         <div class="rounded-2xl bg-lab-tealSoft/70 border border-lab-teal/30 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-navy-deep">
-          <span><strong>Acceso 100 % gratuito:</strong> Usa libremente nuestra Consola DSC, Constructor de Prompts Maestros, Candados Éticos y Emisor A4.</span>
+          <span><strong>Acceso 100 % gratuito:</strong> Usa libremente nuestra Consola DSC, Constructor de Prompts Maestros, Candados Éticos, Emisor A4 y Kit del Webinar de Innovación Educativa.</span>
           <span class="px-2.5 py-0.5 rounded-full bg-white border border-lab-teal/30 font-bold text-lab-tealDark">Siempre gratis</span>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -661,6 +661,26 @@
               <span class="text-xs text-slate-500">Lista para PDF o LinkedIn</span>
               <button type="button" onclick="switchView('inicio', 'constancia')" class="px-4 py-2 rounded-full bg-ivory hover:bg-gold-pale border border-[#E7E3D9] text-navy-deep text-xs font-bold shrink-0 whitespace-nowrap transition">
                 Abrir emisor →
+              </button>
+            </div>
+          </div>
+
+          <!-- Herramienta 5: Kit de Recursos del Webinar (Innovación Educativa) -->
+          <div class="md:col-span-2 editorial-card rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-gold-seal">
+            <div class="space-y-1.5 max-w-3xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-gold-pale text-gold-deep border border-gold-seal/35">Nuevo · Portal v1.2</span>
+                <span class="text-xs font-semibold text-slate-400">Offline-first · Maestría en Educación</span>
+              </div>
+              <h3 class="font-display text-2xl font-bold text-navy-deep">Kit de Recursos del Webinar · Innovación Educativa con Herramientas Digitales</h3>
+              <p class="text-sm text-slate-600">Guía descargable .doc/PDF, 4 prompts socráticos, constructor interactivo, autodiagnóstico TPACK + SAMR y Carta Ética de Aula.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <a href="muestras/dashboards/kit-webinar-innovacion-educativa.html" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-ivory hover:bg-gold-pale border border-[#E7E3D9] text-navy-deep text-xs font-bold whitespace-nowrap transition">
+                Nueva pestaña ↗
+              </a>
+              <button type="button" onclick="openExternalRichModal('Kit de Recursos del Webinar · Innovación Educativa', 'muestras/dashboards/kit-webinar-innovacion-educativa.html')" class="px-4 py-2 rounded-full bg-navy-deep hover:bg-navy-exec text-white text-xs font-bold whitespace-nowrap transition">
+                Abrir Kit ahora →
               </button>
             </div>
           </div>
@@ -961,7 +981,7 @@
           <p class="font-bold uppercase tracking-wider text-gold-seal">Navegación del ecosistema</p>
           <div class="flex flex-col gap-1.5 text-white/75">
             <a href="index.html" class="hover:text-white transition">Portada Ejecutiva · mariaestherespinoza.com</a>
-            <a href="portafolio.html" class="hover:text-white transition">Portafolio Interactivo (22 muestras)</a>
+            <a href="portafolio.html" class="hover:text-white transition">Portafolio Interactivo (23 muestras)</a>
             <button type="button" onclick="switchView('cajas')" class="text-left hover:text-white transition">Caja de Herramientas y Caja de Recursos</button>
             <button type="button" onclick="switchView('pulso')" class="text-left hover:text-white transition">Pulso Lab y Foco Privado</button>
             <button type="button" onclick="switchView('campus')" class="text-left hover:text-white transition">Campus Virtual (Moodle · PACIE)</button>
@@ -3206,6 +3226,19 @@
           </div>
         </div>
       `).join('');
+    }
+
+    function openExternalRichModal(titleText, url) {
+      const titleEl = document.getElementById('prmTitle');
+      const linkEl = document.getElementById('prmFullLink');
+      const iframe = document.getElementById('pieceRichIframe');
+      if (titleEl) titleEl.textContent = titleText;
+      if (linkEl) linkEl.href = url;
+      if (iframe) {
+        iframe.onload = null;
+        iframe.src = url;
+      }
+      openModal('pieceRichModal');
     }
 
     function openResourceDemo(resId) {

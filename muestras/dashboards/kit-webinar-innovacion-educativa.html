@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kit de Recursos del Webinar | María Esther Espinoza</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#0B2545',
+              light: '#133866',
+              dark: '#071930'
+            },
+            turq: {
+              DEFAULT: '#008B94',
+              light: '#0FA3B1',
+              soft: '#E6F6F7'
+            },
+            gold: {
+              DEFAULT: '#D4AF37',
+              hover: '#B89322',
+              soft: '#FBF6E6'
+            },
+            surface: '#F8FAFC'
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FFFFFF;
+      color: #0B2545;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .tab-panel {
+      animation: fadeUp 0.25s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Print-friendly layout with permanent copyright footer */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; color: #0B2545 !important; }
+      .print-only { display: block !important; }
+      .print-footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        border-top: 1px solid #CBD5E1;
+        padding: 8px 16px;
+        font-size: 10px;
+        color: #475569;
+        background: #FFFFFF;
+        text-align: center;
+      }
+      @page { margin: 16mm 14mm 20mm 14mm; }
+    }
+  </style>
+</head>
+<body class="bg-white text-navy min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- TOP HERO HEADER (30% Navy + Turquoise + 10% Gold Accent) -->
+  <header class="bg-navy text-white relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-80 h-80 bg-turq/25 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-11 relative z-10">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-gold/40 text-gold text-[11px] font-bold uppercase tracking-wider">
+          <span>Portal de Recursos · Maestría en Educación</span>
+          <span>·</span>
+          <span>v1.2</span>
+        </div>
+        <div class="no-print flex flex-wrap items-center gap-2">
+          <a href="https://www.mariaestherespinoza.com" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+            <span>www.mariaestherespinoza.com</span>
+          </a>
+          <button onclick="downloadCompleteBundleWord()" class="px-4 py-2 rounded-xl bg-gold hover:bg-gold-hover text-navy font-bold text-xs transition shadow-md flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Descargar Guía Completa (.doc)</span>
+          </button>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-display font-extrabold leading-tight max-w-4xl">
+        Innovación educativa mediante herramientas digitales:
+        <span class="text-turq-light">recursos tecnológicos para transformar la enseñanza</span>
+      </h1>
+      <p class="mt-3 text-slate-300 text-sm sm:text-base max-w-3xl">
+        Kit interactivo y descargable de estudio, prompts socráticos, autodiagnóstico docente y acuerdos éticos preparado por <strong class="text-white">María Esther Espinoza</strong> · <a href="https://www.mariaestherespinoza.com" target="_blank" rel="noopener noreferrer" class="text-gold hover:underline font-semibold">www.mariaestherespinoza.com</a>.
+      </p>
+
+      <!-- Quick Stats / Highlights -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+          <p class="text-gold font-display font-extrabold text-lg">Guía Resumen</p>
+          <p class="text-[11px] text-slate-300">PDF imprimible y Word</p>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+          <p class="text-turq-light font-display font-extrabold text-lg">4 Prompts</p>
+          <p class="text-[11px] text-slate-300">Listos para copiar y bajar</p>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+          <p class="text-gold font-display font-extrabold text-lg">Autodiagnóstico</p>
+          <p class="text-[11px] text-slate-300">Ruta TPACK + SAMR</p>
+        </div>
+        <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+          <p class="text-turq-light font-display font-extrabold text-lg">Ética y Fuentes</p>
+          <p class="text-[11px] text-slate-300">Carta de aula y bibliografía</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STICKY NAVIGATION TABS (Mobile-friendly scrollable) -->
+  <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2 overflow-x-auto py-3">
+        <button onclick="switchTab('guia')" id="tab-guia" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-navy text-white shadow transition">1. Guía Resumen</button>
+        <button onclick="switchTab('prompts')" id="tab-prompts" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-surface text-navy hover:bg-slate-200 transition">2. Kit de Prompts</button>
+        <button onclick="switchTab('constructor')" id="tab-constructor" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-surface text-navy hover:bg-slate-200 transition">3. Crea tu Prompt</button>
+        <button onclick="switchTab('diagnostico')" id="tab-diagnostico" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-surface text-navy hover:bg-slate-200 transition">4. Autodiagnóstico</button>
+        <button onclick="switchTab('etica')" id="tab-etica" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-surface text-navy hover:bg-slate-200 transition">5. Ética y Fuentes</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT (60% White / Clean Surface) -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: GUÍA EJECUTIVA RESUMEN (DESCARGABLE EN WORD Y PDF)           -->
+    <!-- =================================================================== -->
+    <section id="panel-guia" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-turq">Material de Estudio</span>
+          <h2 class="text-2xl font-display font-extrabold text-navy mt-0.5">Guía Ejecutiva Resumen del Webinar</h2>
+        </div>
+        <div class="flex flex-wrap gap-2 no-print">
+          <button onclick="downloadSummaryGuideWord()" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-gold-hover text-navy font-bold text-xs transition shadow-sm flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Descargar Guía (.doc)</span>
+          </button>
+          <button onclick="printGuideAsPDF()" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-xs transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span>Imprimir / Guardar PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tesis Nuclear -->
+      <div class="bg-surface border-l-4 border-gold rounded-2xl p-6 border border-slate-200">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-turq">Idea Rectora</span>
+        <p class="mt-1.5 text-base sm:text-lg font-display font-bold text-navy leading-relaxed">
+          Transitar de una tecnología extractiva que responde por el estudiante a un ecosistema dialógico de tutoría socrática y simulación interactiva que provoca hipótesis, indagación y juicio crítico humano.
+        </p>
+      </div>
+
+      <!-- Structured Summary Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-turq-soft text-turq">Bloque 1 · Evidencia 2025–2026</span>
+          <h3 class="font-display font-bold text-navy text-lg mt-2">La Paradoja del Rendimiento Aparente</h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            La literatura internacional (OCDE 2026, EDUCAUSE, UNESCO) advierte que el uso pasivo de IA generativa puede elevar la nota inmediata de una tarea mientras desploma la retención real al eliminar el esfuerzo cognitivo deseable. La solución no es prohibir, sino rediseñar la consigna y evaluar el proceso de razonamiento.
+          </p>
+        </article>
+
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-turq-soft text-turq">Bloque 2 · Ecosistema K-12</span>
+          <h3 class="font-display font-bold text-navy text-lg mt-2">4 Pilares Tecnológicos de Vanguardia</h3>
+          <ul class="text-sm text-slate-600 mt-2 space-y-1.5 list-disc ml-4">
+            <li><strong>Tutores Socráticos y Analíticas:</strong> preguntas guía y alerta temprana.</li>
+            <li><strong>Laboratorios Virtuales y Simulaciones:</strong> experimentación segura y offline.</li>
+            <li><strong>Realidad Extendida (RA/RV):</strong> visualización 3D de fenómenos abstractos.</li>
+            <li><strong>Microlearning y DUA:</strong> inclusión por niveles y formatos múltiples.</li>
+          </ul>
+        </article>
+
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gold-soft text-navy border border-gold/40">Bloque 3 · Ingeniería Didáctica</span>
+          <h3 class="font-display font-bold text-navy text-lg mt-2">Protocolo Socrático y 3 Primeros Pasos</h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            <strong>Regla de Oro:</strong> prohibir a la IA entregar la respuesta hecha. Cada turno debe: (1) validar la intuición inicial, (2) señalar una evidencia observable, (3) formular una pregunta puente y (4) proponer un micro-desafío con cierre de metacognición.
+          </p>
+          <p class="text-xs text-turq font-semibold mt-2">
+            Arranque docente: Probar 2–3 semanas → Elegir una tarea de bajo riesgo → Evaluar el proceso cognitivo.
+          </p>
+        </article>
+
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-turq-soft text-turq">Bloque 4 · Espejo Regional</span>
+          <h3 class="font-display font-bold text-navy text-lg mt-2">Lecciones de América Latina</h3>
+          <ul class="text-sm text-slate-600 mt-2 space-y-1.5 list-disc ml-4">
+            <li><strong>Panamá (MEDUCA):</strong> 54.000 docentes con equipos de IA local sin internet + formación en red.</li>
+            <li><strong>El Salvador (xAI):</strong> tutoría adaptativa a escala nacional y debate sobre gobernanza de datos.</li>
+            <li><strong>Uruguay (Ceibal):</strong> 75% de adopción docente sobre plataforma curricular consolidada.</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- 4-Phase Roadmap Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="bg-navy px-5 py-3.5">
+          <h3 class="font-display font-bold text-white text-sm">Itinerario Gradual de Integración (SciELO 2026 · TPACK + SAMR)</h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+          <div class="p-4">
+            <span class="text-[11px] font-bold text-turq uppercase">Fase 1</span>
+            <h4 class="font-display font-bold text-navy text-sm mt-0.5">Apresto Crítico</h4>
+            <p class="text-xs text-slate-600 mt-1">Conocer capacidades, sesgos, alucinaciones y privacidad antes de entrar al aula.</p>
+          </div>
+          <div class="p-4">
+            <span class="text-[11px] font-bold text-turq uppercase">Fase 2</span>
+            <h4 class="font-display font-bold text-navy text-sm mt-0.5">Experimentación</h4>
+            <p class="text-xs text-slate-600 mt-1">Pilotos controlados en actividades breves con simuladores o tutores guiados.</p>
+          </div>
+          <div class="p-4">
+            <span class="text-[11px] font-bold text-turq uppercase">Fase 3</span>
+            <h4 class="font-display font-bold text-navy text-sm mt-0.5">Sistematización</h4>
+            <p class="text-xs text-slate-600 mt-1">Rúbricas de proceso, bitácoras de pensamiento y ajustes por nivel del grupo.</p>
+          </div>
+          <div class="p-4 bg-gold-soft/40">
+            <span class="text-[11px] font-bold text-navy uppercase">Fase 4</span>
+            <h4 class="font-display font-bold text-navy text-sm mt-0.5">Integración Plena</h4>
+            <p class="text-xs text-slate-700 mt-1">Rediseño curricular profundo con indagación auténtica y ética digital compartida.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: KIT DE PROMPTS DESCARGABLES Y COPIABLES                      -->
+    <!-- =================================================================== -->
+    <section id="panel-prompts" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-turq">Herramientas Listas para Usar</span>
+          <h2 class="text-2xl font-display font-extrabold text-navy mt-0.5">Kit de Prompts Pedagógicos v1.0</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="downloadAllPromptsWord()" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-gold-hover text-navy font-bold text-xs transition shadow-sm">Descargar Kit en Word (.doc)</button>
+          <button onclick="downloadAllPromptsTxt()" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-xs transition">Descargar en Texto (.txt)</button>
+        </div>
+      </div>
+
+      <div id="prompts-container" class="space-y-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: CONSTRUCTOR INTERACTIVO DE PROMPT SOCRÁTICO PROPIO           -->
+    <!-- =================================================================== -->
+    <section id="panel-constructor" class="tab-panel hidden space-y-6">
+      <div class="border-b border-slate-200 pb-4">
+        <span class="text-xs font-bold uppercase tracking-widest text-turq">Taller Práctico Offline</span>
+        <h2 class="text-2xl font-display font-extrabold text-navy mt-0.5">Constructor de tu Propio Tutor Socrático</h2>
+        <p class="text-sm text-slate-600 mt-1">Completa los 4 campos de tu clase y obtén al instante un prompt listo para pegar en Gemini, ChatGPT o Claude.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Form -->
+        <div class="lg:col-span-5 bg-surface rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">1. Asignatura</label>
+            <input id="c-subject" type="text" placeholder="Ej. Ciencias Naturales, Matemáticas, Historia" oninput="buildCustomPrompt()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-turq" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">2. Grado / Nivel Educativo</label>
+            <input id="c-grade" type="text" placeholder="Ej. 6° de primaria / 9° de media" oninput="buildCustomPrompt()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-turq" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">3. Tema o nudo difícil de aprender</label>
+            <input id="c-topic" type="text" placeholder="Ej. Fracciones equivalentes / Fotosíntesis" oninput="buildCustomPrompt()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-turq" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">4. Nivel de dificultad inicial del grupo</label>
+            <select id="c-level" onchange="buildCustomPrompt()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-turq">
+              <option value="Adaptativo (preguntar al estudiante si es Básico, Medio o Avanzado)">Adaptativo (Básico / Medio / Avanzado)</option>
+              <option value="Básico (lenguaje muy sencillo y pasos guiados)">Básico (paso a paso muy guiado)</option>
+              <option value="Intermedio (conexión causa-efecto y ejemplos)">Intermedio (análisis de variables)</option>
+              <option value="Avanzado (debate crítico y resolución de casos)">Avanzado (pensamiento crítico profundo)</option>
+            </select>
+          </div>
+          <button onclick="fillConstructorDemo()" class="text-xs font-bold text-turq hover:underline">Llenar con un ejemplo de prueba</button>
+        </div>
+
+        <!-- Generated Prompt Output -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border-2 border-turq p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-turq">Tu Prompt Socrático Personalizado</span>
+              <div class="flex gap-2">
+                <button onclick="copyCustomPrompt()" class="px-3.5 py-2 rounded-xl bg-gold hover:bg-gold-hover text-navy font-bold text-xs transition shadow-sm">Copiar Prompt</button>
+                <button onclick="downloadCustomPromptTxt()" class="px-3.5 py-2 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-xs transition">Descargar (.txt)</button>
+              </div>
+            </div>
+            <pre id="custom-prompt-preview" class="bg-surface border border-slate-200 rounded-xl p-4 text-xs font-mono text-navy whitespace-pre-wrap leading-relaxed min-h-[260px]"></pre>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-3">Tip: Pruébalo primero tú mismo con un error típico de tus alumnos antes de llevarlo a clase.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: AUTODIAGNÓSTICO DOCENTE (4 FASES TPACK + SAMR)               -->
+    <!-- =================================================================== -->
+    <section id="panel-diagnostico" class="tab-panel hidden space-y-6">
+      <div class="border-b border-slate-200 pb-4">
+        <span class="text-xs font-bold uppercase tracking-widest text-turq">Reflexión de Práctica Docente</span>
+        <h2 class="text-2xl font-display font-extrabold text-navy mt-0.5">Autodiagnóstico Rápido: ¿En qué Fase de Adopción estás?</h2>
+        <p class="text-sm text-slate-600 mt-1">Responde estas 5 afirmaciones (1 minuto) para recibir tu ubicación en el itinerario de 4 fases y un plan de acción inmediato.</p>
+      </div>
+
+      <div id="quiz-container" class="space-y-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <button onclick="calculateDiagnosis()" class="px-6 py-3 rounded-xl bg-gold hover:bg-gold-hover text-navy font-bold text-sm transition shadow-sm">Ver mi Resultado y Plan de Acción</button>
+        <button onclick="resetDiagnosis()" class="px-4 py-3 rounded-xl bg-surface hover:bg-slate-200 text-navy font-semibold text-xs transition">Reiniciar</button>
+      </div>
+
+      <div id="diagnosis-result" class="hidden bg-navy text-white rounded-2xl p-6 shadow-lg border-l-4 border-gold space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: ÉTICA, CARTA DE ACUERDOS DE AULA Y BIBLIOGRAFÍA              -->
+    <!-- =================================================================== -->
+    <section id="panel-etica" class="tab-panel hidden space-y-8">
+      <!-- Ethical Checklist + Downloadable Classroom Charter -->
+      <div class="bg-surface rounded-2xl border border-slate-200 p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-turq">Entregable Práctico para tu Escuela</span>
+            <h2 class="text-xl sm:text-2xl font-display font-extrabold text-navy mt-0.5">Checklist Ético y Carta de Acuerdos de IA en el Aula</h2>
+          </div>
+          <button onclick="downloadEthicalCharterWord()" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-gold-hover text-navy font-bold text-xs transition shadow-sm shrink-0">
+            Descargar Carta de Aula (.doc)
+          </button>
+        </div>
+
+        <p class="text-sm text-slate-600">Marca los puntos que ya cumples antes de implementar una actividad con herramientas digitales o inteligencia artificial:</p>
+
+        <div id="ethics-checklist" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Curated Bibliography -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-turq">Marco de Investigación 2025–2026</span>
+            <h3 class="font-display font-bold text-navy text-xl">Bibliografía y Enlaces de Consulta</h3>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="filterPortalBib('all')" id="pbib-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition">Todas</button>
+            <button onclick="filterPortalBib('org')" id="pbib-org" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-surface text-navy hover:bg-slate-200 transition">Organismos Int.</button>
+            <button onclick="filterPortalBib('acad')" id="pbib-acad" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-surface text-navy hover:bg-slate-200 transition">Investigación</button>
+            <button onclick="filterPortalBib('latam')" id="pbib-latam" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-surface text-navy hover:bg-slate-200 transition">Casos LATAM</button>
+          </div>
+        </div>
+        <div id="portal-bib-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PERMANENT COPYRIGHT FOOTER (Screen & Print) -->
+  <footer class="bg-navy text-white mt-auto border-t-4 border-gold">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <div>
+        <p class="font-display font-bold text-sm text-gold">© 2026 María Esther Espinoza. Todos los derechos reservados.</p>
+        <p class="text-xs text-slate-300 mt-0.5">Propiedad intelectual · Material diseñado para el webinar «Innovación educativa mediante herramientas digitales».</p>
+      </div>
+      <div class="flex flex-col sm:items-end gap-1">
+        <a href="https://www.mariaestherespinoza.com" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-gold hover:underline flex items-center gap-1.5">
+          <span>www.mariaestherespinoza.com</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+        <div class="text-[11px] text-turq-light font-semibold">
+          Portal de Recursos v1.2 · Uso educativo autorizado con citación de autoría
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Print-only fixed footer on every PDF page -->
+  <div class="hidden print-only print-footer">
+    © 2026 María Esther Espinoza · www.mariaestherespinoza.com · Todos los derechos reservados. · Guía del Webinar (v1.2)
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- JAVASCRIPT LOGIC (100% SELF-CONTAINED, OFFLINE-CAPABLE)             -->
+  <!-- =================================================================== -->
+  <script>
+    const WEBSITE_URL = 'https://www.mariaestherespinoza.com';
+    const WEBSITE_DISPLAY = 'www.mariaestherespinoza.com';
+    const COPYRIGHT_TEXT = `© 2026 María Esther Espinoza · ${WEBSITE_DISPLAY} · Todos los derechos reservados.`;
+
+    // 1. TOAST, CLIPBOARD & DOWNLOAD HELPERS
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      const cls = type === 'error' ? 'bg-rose-600 text-white' : 'bg-navy text-white border-l-4 border-gold';
+      el.className = `${cls} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold pointer-events-auto transition-all duration-300`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function copyText(text, successMsg = 'Copiado al portapapeles') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente.', 'error');
+      }
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      try {
+        const blob = new Blob(['\ufeff' + content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Descargando ${filename}...`);
+      } catch (err) {
+        showToast('No se pudo iniciar la descarga en este navegador.', 'error');
+      }
+    }
+
+    function buildWordDocument(docTitle, bodyHTML) {
+      return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>${docTitle}</title>
+  <style>
+    body { font-family: Calibri, Arial, sans-serif; color: #0B2545; line-height: 1.5; margin: 24px; }
+    h1 { color: #0B2545; border-bottom: 3px solid #D4AF37; padding-bottom: 6px; font-size: 20pt; }
+    h2 { color: #008B94; margin-top: 18px; font-size: 14pt; }
+    h3 { color: #0B2545; margin-top: 12px; font-size: 12pt; }
+    .box { background-color: #F8FAFC; border-left: 4px solid #008B94; padding: 10px 14px; margin: 10px 0; }
+    .prompt-box { background-color: #F8FAFC; border: 1px solid #CBD5E1; padding: 12px; font-family: Consolas, monospace; font-size: 9.5pt; white-space: pre-wrap; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th { background-color: #0B2545; color: #FFFFFF; padding: 8px; text-align: left; font-size: 10pt; }
+    td { border: 1px solid #CBD5E1; padding: 8px; font-size: 10pt; vertical-align: top; }
+    .footer { margin-top: 28px; padding-top: 10px; border-top: 2px solid #D4AF37; font-size: 9pt; color: #475569; text-align: center; font-weight: bold; }
+  </style>
+</head>
+<body>
+  ${bodyHTML}
+  <div class="footer">${COPYRIGHT_TEXT}<br/>Webinar: Innovación educativa mediante herramientas digitales: recursos tecnológicos para transformar la enseñanza.</div>
+</body>
+</html>`;
+    }
+
+    // 2. NAVIGATION TABS
+    function switchTab(tabId) {
+      const tabs = ['guia', 'prompts', 'constructor', 'diagnostico', 'etica'];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (!panel || !btn) return;
+        if (t === tabId) {
+          panel.classList.remove('hidden');
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-navy text-white shadow transition';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-surface text-navy hover:bg-slate-200 transition';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 3. PROMPTS DATA & RENDER
+    const PROMPTS = [
+      {
+        id: 'p1',
+        tag: 'Tutoría Adaptativa',
+        title: 'Prompt 1: Tutor Socrático Adaptativo (Niveles + Metacognición)',
+        desc: 'Ideal para transformar cualquier IA en un mentor paso a paso que no regala la respuesta, se adapta al nivel del estudiante y cierra con reflexión.',
+        text: `Eres un Docente Investigador y Tutor Socrático para estudiantes de Educación Básica y Media.
+REGLA DE ORO: Queda estrictamente prohibido entregar la respuesta final hecha o explicar todo de golpe.
+
+Al iniciar la conversación:
+1. Saluda con calidez y presenta en 3 líneas el objetivo de aprendizaje, los indicadores de logro y una base teórica muy corta.
+2. Pregunta al estudiante: "¿Qué nivel de conocimiento tienes sobre este tema: Básico, Medio o Avanzado?"
+3. Adapta tu guía paso a paso según el nivel elegido:
+   - Básico: pasos muy sencillos y una sola pregunta de observación.
+   - Medio: relación causa-efecto entre dos variables o ideas.
+   - Avanzado: reto de análisis crítico o contradicción conceptual.
+
+En cada respuesta (máx. 115 palabras): valida el punto de partida, señala una pista observable, haz UNA sola pregunta puente y propón un micro-desafío.
+Al completar 2 o 3 turnos, cierra con una PREGUNTA DE METACOGNICIÓN para que el estudiante explique qué idea previa cambió y cómo lo explicaría con sus propias palabras.`
+      },
+      {
+        id: 'p2',
+        tag: 'Diseño Didáctico',
+        title: 'Prompt 2: Plantilla Universal de Diseño Didáctico (6 Componentes)',
+        desc: 'Estructura tu próxima clase o proyecto integrando tecnología con rigor disciplinar y evaluación humana.',
+        text: `Actúa como Asesor Pedagógico de Posgrado en Tecnología Educativa. Ayúdame a diseñar una intervención didáctica innovadora aplicando mediación socrática y recursos digitales.
+
+Completa estos 6 componentes para mi clase:
+1. Rol Pedagógico de la Herramienta Digital (simulador, tutor socrático, laboratorio o retroalimentación).
+2. Objetivo de Aprendizaje Curricular y Tensión Cognitiva inicial.
+3. Nivel Educativo y Contexto (incluyendo alternativa para baja conectividad).
+4. Dinámica Interactiva y Andamiaje Socrático (secuencia estudiante-tecnología-docente).
+5. Criterios de Rigor Disciplinar y verificación de fuentes.
+6. Verificación Humana y Evaluación Auténtica del Proceso.
+
+Mis parámetros:
+- Asignatura: [Escribir aquí]
+- Grado / Nivel: [Escribir aquí]
+- Concepto o tema complejo: [Escribir aquí]`
+      },
+      {
+        id: 'p3',
+        tag: 'Laboratorio Visual STEM',
+        title: 'Prompt 3: Generador de Cápsula Interactiva Visual (HTML Autocontenido)',
+        desc: 'Crea mini-simuladores interactivos que puedes descargar y proyectar incluso sin conexión a internet.',
+        text: `Actúa como Diseñador Instruccional Senior y Desarrollador Frontend EdTech. Crea un único archivo HTML autocontenido (HTML5, CSS3 y JavaScript vanilla sin dependencias externas) de un laboratorio visual interactivo sobre [ESCRIBE TU TEMA DE CIENCIAS O MATEMÁTICAS] para estudiantes de [GRADO].
+
+Requisitos:
+1. Lenguaje claro y amigable en los controles y etiquetas.
+2. Un diagrama SVG o Canvas interactivo que cambie visualmente en tiempo real.
+3. Tres controles deslizantes (sliders) con variables clave del fenómeno.
+4. Tarjetas de indicadores claros que muestren el efecto inmediato.
+5. Tres retos breves de indagación socrática para que el estudiante experimente antes de concluir.`
+      },
+      {
+        id: 'p4',
+        tag: 'Bono · Evaluación Auténtica',
+        title: 'Prompt 4 (Bono): Rúbrica para Evaluar el Proceso Cognitivo (Anti Copia-y-Pega)',
+        desc: 'Diseña instrumentos de evaluación centrados en cómo razona, verifica y argumenta el estudiante.',
+        text: `Actúa como Especialista en Evaluación Auténtica para Educación Básica y Media. Diseña una rúbrica analítica de 4 niveles (Inicial, En Proceso, Logrado, Destacado) para evaluar el PROCESO DE RAZONAMIENTO de mis estudiantes en una tarea donde pueden apoyarse en herramientas digitales o IA.
+
+Asignatura: [Escribir]
+Grado: [Escribir]
+Actividad: [Escribir]
+
+Incluye obligatoriamente estos 4 criterios:
+1. Formulación de hipótesis y preguntas propias.
+2. Verificación crítica de fuentes y detección de errores de la IA.
+3. Bitácora transparente de cambios (cómo evolucionó su idea inicial).
+4. Defensa oral o transferencia a un caso nuevo sin apoyo digital.`
+      }
+    ];
+
+    function renderPrompts() {
+      const container = document.getElementById('prompts-container');
+      if (!container) return;
+      container.innerHTML = PROMPTS.map((p, idx) => `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-surface px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-turq-soft text-turq">${p.tag}</span>
+              <h3 class="font-display font-bold text-navy text-base mt-1">${p.title}</h3>
+              <p class="text-xs text-slate-600 mt-0.5">${p.desc}</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button onclick="copyPromptByIndex(${idx})" class="px-3.5 py-2 rounded-xl bg-gold hover:bg-gold-hover text-navy font-bold text-xs transition shadow-sm">Copiar</button>
+              <button onclick="downloadSinglePromptTxt(${idx})" class="px-3.5 py-2 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-xs transition">.txt</button>
+            </div>
+          </div>
+          <div class="p-5">
+            <pre class="bg-surface border border-slate-200 rounded-xl p-4 text-xs font-mono text-navy whitespace-pre-wrap leading-relaxed max-h-56 overflow-y-auto">${p.text}</pre>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function copyPromptByIndex(idx) {
+      copyText(PROMPTS[idx].text, `Prompt ${idx + 1} copiado y listo para pegar`);
+    }
+
+    function downloadSinglePromptTxt(idx) {
+      const p = PROMPTS[idx];
+      const content = `${p.title}\n${'='.repeat(60)}\n\n${p.text}\n\n---\n${COPYRIGHT_TEXT}\n`;
+      downloadFile(`Prompt_${idx + 1}_Webinar_Innovacion.txt`, content, 'text/plain;charset=utf-8');
+    }
+
+    function downloadAllPromptsTxt() {
+      const body = PROMPTS.map(p => `### ${p.title}\n${p.desc}\n\n${p.text}\n`).join('\n' + '-'.repeat(65) + '\n\n');
+      const full = `KIT DE PROMPTS PEDAGÓGICOS v1.2\nWebinar: Innovación educativa mediante herramientas digitales\nSitio web: ${WEBSITE_DISPLAY}\n\n${body}\n=================================================================\n${COPYRIGHT_TEXT}\n`;
+      downloadFile('Kit_Prompts_Webinar_Maria_Esther_Espinoza.txt', full, 'text/plain;charset=utf-8');
+    }
+
+    function downloadAllPromptsWord() {
+      const bodyHTML = `
+        <h1>Kit de Prompts Pedagógicos v1.2</h1>
+        <p><strong>Webinar:</strong> Innovación educativa mediante herramientas digitales: recursos tecnológicos para transformar la enseñanza.<br/>
+        <strong>Autoría:</strong> María Esther Espinoza · <a href="${WEBSITE_URL}">${WEBSITE_DISPLAY}</a></p>
+        ${PROMPTS.map(p => `
+          <h2>${p.title}</h2>
+          <p>${p.desc}</p>
+          <div class="prompt-box">${p.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+        `).join('')}
+      `;
+      downloadFile('Kit_Prompts_Webinar_Maria_Esther_Espinoza.doc', buildWordDocument('Kit de Prompts Pedagógicos', bodyHTML), 'application/msword;charset=utf-8');
+    }
+
+    // 4. GUIDE DOWNLOADS (WORD & PDF PRINT)
+    function getSummaryGuideBodyHTML() {
+      return `
+        <h1>Guía Ejecutiva Resumen del Webinar</h1>
+        <p><strong>Título:</strong> Innovación educativa mediante herramientas digitales: recursos tecnológicos para transformar la enseñanza.<br/>
+        <strong>Autoría:</strong> María Esther Espinoza · Maestría en Educación (Educación Básica y Media) · <a href="${WEBSITE_URL}">${WEBSITE_DISPLAY}</a>.</p>
+        <div class="box"><strong>Tesis Nuclear:</strong> Transitar de una tecnología extractiva que responde por el estudiante a un ecosistema dialógico de tutoría socrática y simulación interactiva que provoca hipótesis, indagación y juicio crítico humano.</div>
+        <h2>1. Evidencia Internacional 2025–2026: Del Responder al Aprender</h2>
+        <p>Los reportes internacionales (OCDE 2026, EDUCAUSE, UNESCO) advierten sobre la <em>Paradoja del Rendimiento Aparente</em>: cuando el estudiante delega la tarea a una IA sin mediación, el producto inmediato parece excelente pero cae la comprensión profunda y la transferencia. Por ello, el foco se traslada a evaluar el proceso de pensamiento y fortalecer el criterio humano del docente.</p>
+        <h2>2. Ecosistema de Recursos Tecnológicos de Vanguardia</h2>
+        <ul>
+          <li><strong>Tutores Socráticos y Analíticas de Aprendizaje:</strong> diálogo por preguntas guía y detección temprana de rezagos.</li>
+          <li><strong>Laboratorios Remotos y Simulaciones Dinámicas:</strong> manipulación segura de variables científicas, incluso en formato offline.</li>
+          <li><strong>Realidad Extendida (RA/RV/RX):</strong> exploración visual multisensorial de conceptos abstractos en STEM.</li>
+          <li><strong>Microlearning y DUA:</strong> diversificación de formatos y niveles para inclusión real y baja conectividad.</li>
+        </ul>
+        <h2>3. Anatomía del Tutor Socrático y los 3 Primeros Pasos</h2>
+        <p><strong>Protocolo en 4 pasos (sin regalar respuestas):</strong> (1) Validación empática, (2) Señalización de evidencia observable, (3) Una pregunta puente de orden superior y (4) Micro-desafío de indagación con cierre metacognitivo.</p>
+        <p><strong>Los 3 primeros pasos del docente:</strong> (1) Probar y auditar una herramienta durante 2–3 semanas; (2) Empezar en una tarea de bajo riesgo; (3) Diseñar consignas que exijan argumentar y evaluar el proceso.</p>
+        <h2>4. Itinerario Gradual de Integración (TPACK + SAMR)</h2>
+        <table>
+          <tr><th>Fase 1: Apresto Crítico</th><th>Fase 2: Experimentación</th><th>Fase 3: Sistematización</th><th>Fase 4: Integración Plena</th></tr>
+          <tr>
+            <td>Alfabetización técnica, sesgos, alucinaciones y privacidad.</td>
+            <td>Pilotos acotados con simuladores o tutores guiados.</td>
+            <td>Rúbricas de proceso y bitácoras de razonamiento.</td>
+            <td>Rediseño curricular profundo y ética digital institucional.</td>
+          </tr>
+        </table>
+        <h2>5. Espejo de América Latina</h2>
+        <ul>
+          <li><strong>Panamá (MEDUCA):</strong> Dotación a 54.000 docentes de computadoras con IA local sin internet + formación en red.</li>
+          <li><strong>El Salvador (xAI/Grok):</strong> Despliegue nacional de tutoría adaptativa y debate sobre gobernanza de datos.</li>
+          <li><strong>Uruguay (Ceibal):</strong> 75% de adopción docente articulada a una plataforma curricular consolidada.</li>
+        </ul>
+      `;
+    }
+
+    function downloadSummaryGuideWord() {
+      downloadFile(
+        'Guia_Resumen_Webinar_Maria_Esther_Espinoza.doc',
+        buildWordDocument('Guía Ejecutiva Resumen del Webinar', getSummaryGuideBodyHTML()),
+        'application/msword;charset=utf-8'
+      );
+    }
+
+    function downloadCompleteBundleWord() {
+      const promptsHTML = PROMPTS.map(p => `
+        <h3>${p.title}</h3>
+        <div class="prompt-box">${p.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+      `).join('');
+      const fullHTML = `${getSummaryGuideBodyHTML()}<h2>6. Kit de Prompts Operativos Listos para el Aula</h2>${promptsHTML}`;
+      downloadFile(
+        'Guia_Completa_y_Prompts_Webinar_Maria_Esther_Espinoza.doc',
+        buildWordDocument('Guía Completa y Kit de Prompts', fullHTML),
+        'application/msword;charset=utf-8'
+      );
+    }
+
+    function printGuideAsPDF() {
+      switchTab('guia');
+      setTimeout(() => window.print(), 200);
+    }
+
+    // 5. CUSTOM PROMPT BUILDER
+    function buildCustomPrompt() {
+      const subjectEl = document.getElementById('c-subject');
+      const gradeEl = document.getElementById('c-grade');
+      const topicEl = document.getElementById('c-topic');
+      const levelEl = document.getElementById('c-level');
+      const previewEl = document.getElementById('custom-prompt-preview');
+      if (!previewEl) return;
+
+      const subject = (subjectEl?.value || '').trim() || '[Tu Asignatura]';
+      const grade = (gradeEl?.value || '').trim() || '[Tu Grado o Nivel]';
+      const topic = (topicEl?.value || '').trim() || '[Tu Tema o Concepto Complejo]';
+      const level = levelEl ? levelEl.value : 'Adaptativo (Básico / Medio / Avanzado)';
+
+      const text = `Actúa como Docente Especialista y Tutor Socrático de ${subject} para estudiantes de ${grade}.
+Tema de trabajo: "${topic}".
+Modalidad de dificultad: ${level}.
+
+REGLA DE ORO INQUEBRANTABLE:
+Nunca entregues la respuesta final resuelta ni hagas la tarea por el estudiante. Tu rol es provocar el pensamiento crítico paso a paso.
+
+Inicio de la sesión:
+1. Saluda brevemente, presenta el objetivo de aprendizaje y una base teórica muy clara (máximo 4 líneas).
+2. Verifica el punto de partida del estudiante antes de avanzar.
+
+En cada turno de diálogo (máximo 110 palabras):
+- Valida empáticamente su intento o hipótesis inicial.
+- Señala una pista concreta, dato o ejemplo cotidiano relacionado con "${topic}".
+- Haz UNA sola pregunta puente que lo invite a razonar causa y efecto.
+- Propón un micro-reto breve de comprobación.
+
+Cierre:
+Después de 2 o 3 intercambios, formula una PREGUNTA DE METACOGNICIÓN para que el estudiante reflexione sobre qué idea previa cambió y explique lo aprendido con sus propias palabras.`;
+
+      previewEl.textContent = text;
+    }
+
+    function fillConstructorDemo() {
+      document.getElementById('c-subject').value = 'Ciencias Sociales';
+      document.getElementById('c-grade').value = '8° grado de Educación Básica';
+      document.getElementById('c-topic').value = 'Diferencia entre hechos históricos y opiniones en fuentes primarias';
+      buildCustomPrompt();
+    }
+
+    function copyCustomPrompt() {
+      const text = document.getElementById('custom-prompt-preview').textContent;
+      copyText(text, 'Tu prompt personalizado fue copiado');
+    }
+
+    function downloadCustomPromptTxt() {
+      const text = document.getElementById('custom-prompt-preview').textContent;
+      downloadFile('Mi_Prompt_Socratico_Personalizado.txt', `${text}\n\n---\n${COPYRIGHT_TEXT}\n`, 'text/plain;charset=utf-8');
+    }
+
+    // 6. INTERACTIVE SELF-DIAGNOSIS QUIZ (TPACK + SAMR)
+    const QUIZ_QUESTIONS = [
+      '¿Con qué frecuencia auditas posibles errores, sesgos o fuentes inventadas antes de usar contenido generado por IA en clase?',
+      'Cuando asignas trabajos con apoyo digital, ¿qué tanto evalúas el proceso (borradores, hipótesis, defensa oral) frente al producto final?',
+      '¿Has configurado alguna vez una IA para que actúe como tutor por preguntas (sin dar respuestas directas)?',
+      '¿Cuentas con alternativas prácticas (actividades impresas, HTML offline o trabajo en plenario) cuando falla la conectividad?',
+      '¿Has establecido acuerdos explícitos con tus estudiantes sobre privacidad de datos e integridad académica con IA?'
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+      container.innerHTML = QUIZ_QUESTIONS.map((q, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <p class="text-sm font-bold text-navy mb-3">${idx + 1}. ${q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-surface border border-slate-200 cursor-pointer hover:border-turq text-xs font-medium">
+              <input type="radio" name="q${idx}" value="1" class="accent-turq" /> Todavía no lo hago
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-surface border border-slate-200 cursor-pointer hover:border-turq text-xs font-medium">
+              <input type="radio" name="q${idx}" value="2" class="accent-turq" /> Lo hago ocasionalmente
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-surface border border-slate-200 cursor-pointer hover:border-turq text-xs font-medium">
+              <input type="radio" name="q${idx}" value="3" class="accent-turq" /> Es práctica habitual
+            </label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    let lastDiagnosisSummary = '';
+
+    function calculateDiagnosis() {
+      let total = 0;
+      for (let i = 0; i < QUIZ_QUESTIONS.length; i++) {
+        const checked = document.querySelector(`input[name="q${i}"]:checked`);
+        if (!checked) {
+          showToast(`Por favor responde la pregunta ${i + 1} para calcular tu fase.`, 'error');
+          return;
+        }
+        total += parseInt(checked.value, 10);
+      }
+
+      let phase, desc, steps;
+      if (total <= 7) {
+        phase = 'Fase 1: Apresto y Familiarización Crítica';
+        desc = 'Estás en el punto ideal para construir criterio sólido sin presiones ni improvisación.';
+        steps = [
+          'Dedica 2 semanas a explorar una sola herramienta probando sus límites y errores.',
+          'Descarga la Carta de Acuerdos Éticos de este portal y revísala con tu coordinación.',
+          'Usa el Prompt 2 para planificar una micro-actividad guiada de bajo riesgo.'
+        ];
+      } else if (total <= 10) {
+        phase = 'Fase 2: Experimentación Pedagógica Acotada';
+        desc = 'Ya conoces las herramientas y estás listo para pasar del uso instrumental a la mediación socrática.';
+        steps = [
+          'Implementa un Tutor Socrático en un tema puntual donde tus alumnos suelen memorizar.',
+          'Incorpora una pregunta de metacognición al cierre de tu próxima actividad digital.',
+          'Registra qué funcionó y qué ajustes requirió tu grupo.'
+        ];
+      } else if (total <= 13) {
+        phase = 'Fase 3: Sistematización Didáctica y Evaluativa';
+        desc = 'Integras tecnología con intención pedagógica clara; tu siguiente salto es formalizar la evaluación del proceso.';
+        steps = [
+          'Aplica el Prompt 4 (Rúbrica de Proceso Cognitivo) en tu próxima unidad.',
+          'Integra bitácoras de razonamiento y defensas orales breves sin apoyo de IA.',
+          'Comparte tu secuencia didáctica en tu comunidad docente.'
+        ];
+      } else {
+        phase = 'Fase 4: Integración Curricular Plena (Redefinición)';
+        desc = 'Lideras prácticas de innovación educativa centradas en el aprendizaje profundo y la ética digital.';
+        steps = [
+          'Acompaña a colegas de tu institución mediante mentoría entre pares.',
+          'Diseña proyectos interdisciplinarios con simuladores, DUA y evaluación auténtica.',
+          'Documenta evidencias de aprendizaje para investigación de posgrado.'
+        ];
+      }
+
+      lastDiagnosisSummary = `AUTODIAGNÓSTICO DOCENTE (TPACK + SAMR)\nResultado: ${phase}\nPuntaje: ${total}/15\n\nDiagnóstico:\n${desc}\n\nPlan de Acción Recomendado:\n- ${steps.join('\n- ')}\n\n---\n${COPYRIGHT_TEXT}\n`;
+
+      const resBox = document.getElementById('diagnosis-result');
+      resBox.classList.remove('hidden');
+      resBox.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-gold text-navy text-xs font-extrabold uppercase">Puntaje: ${total} / 15</span>
+          <button onclick="downloadDiagnosisTxt()" class="px-3.5 py-1.5 rounded-lg bg-turq hover:bg-turq-light text-white text-xs font-bold transition">Descargar mi Plan (.txt)</button>
+        </div>
+        <h3 class="text-xl font-display font-extrabold text-gold">${phase}</h3>
+        <p class="text-sm text-slate-200">${desc}</p>
+        <div class="pt-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-turq-light mb-2">Tus 3 Próximos Pasos Sugeridos:</p>
+          <ul class="space-y-1.5 text-xs text-white">
+            ${steps.map(s => `<li class="flex items-start gap-2"><span class="text-gold font-bold">✓</span><span>${s}</span></li>`).join('')}
+          </ul>
+        </div>
+      `;
+      resBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function downloadDiagnosisTxt() {
+      if (!lastDiagnosisSummary) return;
+      downloadFile('Mi_Plan_Adopcion_Docente_Webinar.txt', lastDiagnosisSummary, 'text/plain;charset=utf-8');
+    }
+
+    function resetDiagnosis() {
+      document.querySelectorAll('#quiz-container input[type="radio"]').forEach(r => r.checked = false);
+      document.getElementById('diagnosis-result').classList.add('hidden');
+    }
+
+    // 7. ETHICS CHECKLIST & CLASSROOM CHARTER DOWNLOAD
+    const ETHICS_ITEMS = [
+      'No ingresar nombres completos, cédulas ni datos sensibles de menores en herramientas públicas de IA.',
+      'Explicar claramente a estudiantes y familias cuándo está permitido usar IA y cuándo debe trabajarse sin ella.',
+      'Exigir siempre verificación humana y contraste con fuentes confiables o libros de texto.',
+      'Pedir declaración transparente de uso (qué consultó el estudiante y cómo lo transformó).',
+      'Garantizar alternativas inclusivas y equitativas para estudiantes sin conexión en casa.',
+      'Evaluar el trayecto cognitivo (defensa oral, bitácora o aplicación a un caso nuevo) y no solo el texto entregado.'
+    ];
+
+    function renderEthicsChecklist() {
+      const box = document.getElementById('ethics-checklist');
+      if (!box) return;
+      box.innerHTML = ETHICS_ITEMS.map(item => `
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-turq transition">
+          <input type="checkbox" class="mt-0.5 w-4 h-4 accent-turq shrink-0" />
+          <span class="text-xs text-navy leading-relaxed font-medium">${item}</span>
+        </label>
+      `).join('');
+    }
+
+    function downloadEthicalCharterWord() {
+      const html = `
+        <h1>Carta de Acuerdos para el Uso Ético y Pedagógico de la IA en el Aula</h1>
+        <p><strong>Institución / Docente:</strong> ___________________________________________ &nbsp;&nbsp; <strong>Grado:</strong> _______________</p>
+        <div class="box">En nuestra clase, las herramientas digitales y la inteligencia artificial son <strong>aliadas para pensar mejor</strong>, nunca sustitutos de nuestra voz, creatividad ni esfuerzo intelectual.</div>
+        <h2>Compromisos de Nuestra Comunidad de Aprendizaje</h2>
+        <ol>
+          ${ETHICS_ITEMS.map(item => `<li style="margin-bottom:8px;">${item}</li>`).join('')}
+        </ol>
+        <h2>Semáforo de Uso Permitido en Actividades</h2>
+        <table>
+          <tr><th>Nivel</th><th>Regla de Uso</th><th>Evidencia Requerida</th></tr>
+          <tr><td><strong>Verde · Exploración Libre</strong></td><td>Lluvia de ideas, tutoría socrática y práctica autónoma.</td><td>Breve reflexión de qué aprendí al consultar.</td></tr>
+          <tr><td><strong>Amarillo · Uso Guiado</strong></td><td>Revisión de borradores, contraste de argumentos o simulación.</td><td>Bitácora de cambios propios y fuentes verificadas.</td></tr>
+          <tr><td><strong>Rojo · Producción Sin IA</strong></td><td>Evaluaciones diagnósticas, defensas orales y creación original.</td><td>Trabajo individual en aula sin asistencia automatizada.</td></tr>
+        </table>
+      `;
+      downloadFile('Carta_Acuerdos_Eticos_IA_Aula.doc', buildWordDocument('Carta de Acuerdos Éticos de IA en el Aula', html), 'application/msword;charset=utf-8');
+    }
+
+    // 8. BIBLIOGRAPHY
+    const PORTAL_BIB = [
+      { cat: 'org', author: 'EDUCAUSE (2026)', title: '2026 EDUCAUSE Horizon Report: Teaching and Learning Edition', url: 'https://library.educause.edu/resources/2026/5/2026-educause-horizon-report-teaching-and-learning-edition' },
+      { cat: 'org', author: 'OECD (2026)', title: 'OECD Digital Education Outlook 2026: Generative AI in Education', url: 'https://www.oecd.org/en/publications/oecd-digital-education-outlook-2026_062a7394-en.html' },
+      { cat: 'org', author: 'INTEF (2026)', title: 'La OCDE presenta el informe Digital Education Outlook 2026', url: 'https://intef.es/Noticias/la-ocde-presenta-el-informe-digital-education-outlook-2026-sobre-ia-generativa-y-educacion/' },
+      { cat: 'org', author: 'ProFuturo (2025)', title: 'Cinco tendencias que marcarán la innovación educativa en 2026', url: 'https://profuturo.education/observatorio/tendencias/cinco-tendencias-que-marcaran-la-innovacion-educativa-en-2026/' },
+      { cat: 'org', author: 'UNESCO (2026)', title: 'La IA y el futuro de la educación: disrupciones, dilemas y orientaciones', url: 'https://www.unesco.org/es/articles/la-ia-y-el-futuro-de-la-educacion-disrupciones-dilemas-y-orientaciones' },
+      { cat: 'org', author: 'UNESCO (2025)', title: 'El personal docente no es programable', url: 'https://www.unesco.org/es/articles/el-personal-docente-no-es-programable' },
+      { cat: 'org', author: 'UNESCO (2025)', title: 'La inteligencia artificial: una mirada desde la docencia y las ciencias del aprendizaje', url: 'https://www.unesco.org/es/articles/la-inteligencia-artificial-una-mirada-desde-la-docencia-y-las-ciencias-del-aprendizaje' },
+      { cat: 'org', author: 'UNESCO Santiago (2026)', title: 'Observatorio de Inteligencia Artificial en Educación para ALC', url: 'https://www.unesco.org/es/fieldoffice/santiago/observatorio-ia-alc' },
+      { cat: 'acad', author: 'SciELO Costa Rica (2026)', title: 'Propuesta para la integración de la IA en los procesos didácticos: Un itinerario por fases', url: 'https://www.scielo.sa.cr/scielo.php?script=sci_abstract&pid=S2215-41322026000200246&lng=en&nrm=iss&tlng=es' },
+      { cat: 'acad', author: 'Magisnet / UOC (2025)', title: 'La revolución educativa de 2026: chatbots, ludificación e inteligencia artificial', url: 'https://www.magisnet.com/2025/12/la-revolucion-educativa-de-2026-chatbots-ludificacion-e-ia/' },
+      { cat: 'acad', author: 'Aprender21 (2026)', title: 'Tendencias E-Learning 2026: Innovación educativa, laboratorios virtuales y realidad extendida', url: 'https://www.aprender21.com.ar/blog/tendencias-elearning-2026-innovacion-educativa' },
+      { cat: 'acad', author: 'Red Uno / Unifranz (2026)', title: '¿Cómo aprende mejor un estudiante? La innovación educativa transforma la enseñanza', url: 'https://www.reduno.com.bo/educacion-e-innovacion/como-aprende-mejor-un-estudiante-la-innovacion-educativa-transforma-la-ensenanza-20261209121407' },
+      { cat: 'latam', author: 'MEDUCA Panamá (2026)', title: 'Panamá entrega a docentes computadoras con IA que funcionan sin internet', url: 'https://www.meduca.gob.pa/panama-primer-pais-del-mundo-en-entregar-a-docentes-del-sector-oficial-computadoras-con-inteligencia-artificial-que-funcionan-sin-internet-y-en-formarlos-en-ia/' },
+      { cat: 'latam', author: 'Telemetro Panamá (2026)', title: 'Inteligencia artificial llegará a las aulas: 54 mil docentes beneficiados', url: 'https://www.telemetro.com/nacionales/inteligencia-artificial-llegara-las-aulas-54-mil-docentes-seran-beneficiados-tecnologia-n6100878' },
+      { cat: 'latam', author: 'Infobae Panamá (2026)', title: 'Panamá fortalece las capacidades de sus docentes para la era de la IA', url: 'https://infobae-infobae-prod.web.arc-cdn.net/panama/2026/12/04/panama-fortalece-las-capacidades-de-sus-docentes-para-la-era-de-la-inteligencia-artificial/' },
+      { cat: 'latam', author: 'Bloomberg Línea (2026)', title: 'El Salvador apuesta por la IA para personalizar la educación en más de 5.000 escuelas', url: 'https://www.bloomberglinea.com/latinoamerica/el-salvador/el-salvador-apuesta-por-la-ia-de-elon-musk-para-personalizar-la-educacion-en-mas-de-5000-escuelas/' }
+    ];
+
+    function filterPortalBib(cat) {
+      ['all', 'org', 'acad', 'latam'].forEach(k => {
+        const btn = document.getElementById(`pbib-${k}`);
+        if (!btn) return;
+        btn.className = k === cat
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-surface text-navy hover:bg-slate-200 transition';
+      });
+      const list = cat === 'all' ? PORTAL_BIB : PORTAL_BIB.filter(b => b.cat === cat);
+      const listContainer = document.getElementById('portal-bib-list');
+      if (!listContainer) return;
+      listContainer.innerHTML = list.map(item => `
+        <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="block p-4 rounded-xl bg-surface border border-slate-200 hover:border-turq hover:bg-white transition group">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold text-turq uppercase tracking-wide">${item.author}</span>
+              <p class="text-xs font-semibold text-navy mt-1 group-hover:text-turq transition">${item.title}</p>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-turq shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    // 9. INITIALIZATION (Immediate on DOM ready)
+    let portalInitialized = false;
+    function initPortal() {
+      if (portalInitialized) return;
+      portalInitialized = true;
+      renderPrompts();
+      buildCustomPrompt();
+      renderQuiz();
+      renderEthicsChecklist();
+      filterPortalBib('all');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPortal);
+    } else {
+      initPortal();
+    }
+  </script>
+</body>
+</html>
