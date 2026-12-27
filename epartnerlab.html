@@ -2898,7 +2898,7 @@
     window.addEventListener('message', async (e) => {
       if (!e.data || e.data.type !== 'EPARTNERLAB_SCORE' || !e.data.payload) return;
       const payload = e.data.payload;
-      if (payload.pieceId !== 'p1_rol_docente_ia') return;
+      if (payload.pieceId !== 'p1_rol_docente_ia' && payload.pieceId !== 'p1_rol_docente_ia_360') return;
       if (!payload.breakdown || Number(payload.breakdown.validacion) < 25) return;
       const declText = String(payload.declaration || '').trim();
       if (declText.length < 20) return;
