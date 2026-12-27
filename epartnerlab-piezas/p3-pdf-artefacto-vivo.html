@@ -1,0 +1,3143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Del PDF plano al Artefacto Vivo · EpartnerLAB</title>
+
+  <!-- Tipografías editoriales oficiales EpartnerLAB / mariaestherespinoza.com -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS para diseño adaptativo y accesible -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 para el Visor Esférico 360° -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- jsPDF para descarga real de PDF único con estándar APA 7.ª edición -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    /* Paleta oficial mariaestherespinoza.com + EpartnerLAB */
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              forest: {
+                950: '#0b1d19',
+                900: '#183631',
+                800: '#214740',
+                700: '#2b5a51',
+                100: '#eaf2ef',
+                50:  '#f3f7f5'
+              },
+              amberme: {
+                700: '#8f5811',
+                600: '#b87419',
+                500: '#d9932e',
+                400: '#e8ad4f',
+                300: '#f5cb7d',
+                100: '#fcf3e1',
+                50:  '#fdf8ee'
+              },
+              aurorateal: {
+                500: '#2b9c84',
+                400: '#42c7ab',
+                300: '#86ead5'
+              }
+            },
+            fontFamily: {
+              serif: ['Fraunces', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    /* =================================================================
+       ESTILOS PARA DESTELLOS BRILLANTES 360°, TRANSFORMADOR, MODAL Y APA 7
+       ================================================================= */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b1d19;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    #viewer360Canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #viewer360Canvas:active {
+      cursor: grabbing;
+    }
+
+    .flare-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      pointer-events: auto;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+      will-change: transform, left, top;
+    }
+
+    .flare-hotspot:hover {
+      z-index: 35;
+    }
+
+    @keyframes flareBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.88; }
+      50%      { transform: scale(1.16); opacity: 1; }
+    }
+
+    @keyframes haloExpand {
+      0%   { transform: scale(0.78); opacity: 0.72; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+
+    @keyframes floatPrompt {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-4px); }
+    }
+
+    .flare-core { animation: flareBreathe 2.8s ease-in-out infinite; }
+    .flare-ring { animation: haloExpand 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .float-hint { animation: floatPrompt 2s ease-in-out infinite; }
+
+    /* Transiciones suaves para el Transformador en Vivo */
+    .live-stage-card {
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Animaciones del Simulador Gráfico del Ciclo del Agua (Paso 1) */
+    @keyframes vaporRise {
+      0%   { transform: translateY(10px); opacity: 0; }
+      35%  { opacity: 0.92; }
+      100% { transform: translateY(-20px); opacity: 0; }
+    }
+
+    @keyframes rainFall {
+      0%   { transform: translateY(-8px); opacity: 0; }
+      25%  { opacity: 0.95; }
+      100% { transform: translateY(24px); opacity: 0; }
+    }
+
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); opacity: 0.38; }
+      50%      { transform: scale(1.16); opacity: 0.72; }
+    }
+
+    @keyframes cloudFloat {
+      0%, 100% { transform: translateX(0px); }
+      50%      { transform: translateX(4px); }
+    }
+
+    .sim-vapor-line {
+      animation: vaporRise var(--vapor-dur, 2.4s) ease-in-out infinite;
+    }
+
+    .sim-rain-drop {
+      animation: rainFall var(--rain-dur, 1.4s) linear infinite;
+    }
+
+    .sim-sun-halo {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sunPulse 2.6s ease-in-out infinite;
+    }
+
+    .sim-cloud-group {
+      animation: cloudFloat 4.2s ease-in-out infinite;
+    }
+
+    .sim-hotspot {
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .sim-hotspot:hover {
+      filter: drop-shadow(0 0 6px rgba(217, 147, 46, 0.75));
+    }
+
+    /* Sangría francesa exacta para referencias APA 7 en pantalla */
+    .apa-item {
+      padding-left: 2rem;
+      text-indent: -2rem;
+      word-break: break-word;
+    }
+
+    .modal-scroll::-webkit-scrollbar { width: 7px; }
+    .modal-scroll::-webkit-scrollbar-track { background: #f3f7f5; }
+    .modal-scroll::-webkit-scrollbar-thumb { background: #b9cdc6; border-radius: 999px; }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate { animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @media print {
+      body { overflow: visible; height: auto; background: #fff; }
+      #viewerStage, #equirectStage, .no-print { display: none !important; }
+      .apa-item { padding-left: 1.27cm; text-indent: -1.27cm; }
+    }
+  </style>
+  <meta name="author" content="María Esther Espinoza Juárez" />
+  <meta name="copyright" content="© 2026 María Esther Espinoza Juárez · EpartnerLAB. Todos los derechos reservados." />
+  <meta name="robots" content="noarchive" />
+</head>
+<body class="text-[#172926] antialiased select-none">
+
+  <!-- CONTENEDOR PRINCIPAL FULL-BLEED PARA VENTANA EMERGENTE -->
+  <div class="flex flex-col w-full h-screen overflow-hidden bg-forest-950">
+
+    <!-- ===============================================================
+         1. BANNER PRINCIPAL · IDENTIDAD EPARTNERLAB + ÚNICA DESCARGA PDF
+         =============================================================== -->
+    <header class="no-print shrink-0 bg-gradient-to-r from-[#102622] via-forest-900 to-[#1f4840] text-white px-4 sm:px-6 py-2.5 sm:py-3 border-b border-white/10 z-40">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Emblema circular oficial ME -->
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amberme-400/25 to-aurorateal-400/20 border border-amberme-400/50 flex items-center justify-center shrink-0 shadow-md" title="EpartnerLAB · María Esther Espinoza">
+            <span class="font-serif font-bold text-sm text-amberme-300 tracking-tight">ME</span>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amberme-500 text-forest-950">Docente</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-emerald-50 border border-white/15">P3 · Taller exprés · 12 min</span>
+              <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amberme-500/20 text-amberme-100 border border-amberme-500/40">EpartnerLAB</span>
+            </div>
+            <h1 class="font-serif text-base sm:text-xl font-bold leading-tight truncate text-white">
+              Del PDF plano al Artefacto Vivo
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnOpenWelcome" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/12 hover:bg-white/22 border border-amberme-300/40 text-amberme-100 text-xs font-bold transition" title="Ver instrucciones paso a paso">
+            <span>✨</span>
+            <span>Cómo usar</span>
+          </button>
+
+          <button type="button" id="btnToggleStudio" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 text-xs font-semibold transition" title="Ver o descargar la imagen panorámica 360°">
+            <span>🖼</span>
+            <span id="studioBtnLabel" class="hidden md:inline">Imagen 360°</span>
+          </button>
+
+          <button type="button" id="btnTopRecord" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold transition" title="Ver mi puntaje y avances">
+            <span class="hidden sm:inline text-emerald-100">Puntaje:</span>
+            <strong id="bannerScore" class="text-amberme-300 text-sm">0 / 100</strong>
+          </button>
+
+          <!-- ÚNICA ZONA DE DESCARGA PDF DE TODA LA CÁPSULA -->
+          <button type="button" id="btnDownloadUnifiedPDF" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 text-xs sm:text-sm font-bold shadow-md transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Descargar PDF</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Barra de progreso global (0% a 100%) -->
+    <div class="no-print shrink-0 w-full h-1.5 bg-forest-800">
+      <div id="progressFill" class="h-full w-0 bg-gradient-to-r from-amberme-400 via-amberme-500 to-aurorateal-400 transition-all duration-300"></div>
+    </div>
+
+    <!-- ===============================================================
+         2. FRANJA DUAL COMPACTA (QUÉ APRENDES | QUÉ TE LLEVAS)
+         =============================================================== -->
+    <div id="summaryRibbon" class="no-print shrink-0 bg-white/96 backdrop-blur border-b border-emerald-950/15 px-4 sm:px-6 py-2 z-30">
+      <div class="flex items-start justify-between gap-3">
+        <div id="summaryCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 flex-1">
+          <div class="rounded-xl bg-amberme-50 border border-[#ecdab9] px-3.5 py-1.5">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-amberme-700">Qué aprendes</p>
+            <p class="text-xs text-[#334743] leading-snug">Transformar una lectura pasiva en una micro-experiencia interactiva bajo el enfoque <strong>Aula 2030</strong> (carga cognitiva, UI/UX y PACIE + IA).</p>
+          </div>
+          <div class="rounded-xl bg-forest-50 border border-[#d6e5e0] px-3.5 py-1.5">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-forest-800">Qué te llevas</p>
+            <p class="text-xs text-[#334743] leading-snug">Borrador estructurado de <strong>«Mi primer Artefacto Vivo»</strong> listo para Genially, Moodle/H5P o HTML5, guardado en Mis Laboratorios.</p>
+          </div>
+        </div>
+        <button type="button" id="btnToggleSummary" class="shrink-0 mt-0.5 px-2.5 py-1.5 rounded-lg bg-forest-50 hover:bg-forest-100 border border-[#d6e5e0] text-[11px] font-bold text-forest-900 transition">
+          ▲ Ocultar
+        </button>
+      </div>
+    </div>
+
+    <!-- ===============================================================
+         3A. ESCENARIO PRINCIPAL: VISOR 360° LUMINOSO (EDUCACIÓN + IA)
+         =============================================================== -->
+    <main id="viewerStage" class="relative flex-1 min-h-0 w-full overflow-hidden bg-forest-950">
+
+      <canvas id="viewer360Canvas" aria-label="Recorrido interactivo 360 grados con destellos brillantes"></canvas>
+      <div id="hotspotsLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+
+      <!-- Indicador superior amigable -->
+      <div id="topHintBanner" class="absolute top-3 left-1/2 -translate-x-1/2 z-30 max-w-[92vw] pointer-events-none">
+        <div class="pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-forest-950/78 backdrop-blur-md border border-amberme-300/35 text-white text-xs sm:text-sm shadow-xl">
+          <span class="text-amberme-300">✨</span>
+          <span id="friendlyGuideText" class="font-medium">Toca un destello brillante para abrirlo, o usa las flechas laterales.</span>
+        </div>
+      </div>
+
+      <!-- Flechas grandes laterales -->
+      <button type="button" id="btnPanPrev" class="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-forest-950/80 hover:bg-amberme-500 text-white hover:text-forest-950 border-2 border-white/25 hover:border-amberme-300 flex items-center justify-center shadow-2xl backdrop-blur-md transition transform hover:scale-105" aria-label="Mirar el destello anterior" title="Ir al destello anterior">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+
+      <button type="button" id="btnPanNext" class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-forest-950/80 hover:bg-amberme-500 text-white hover:text-forest-950 border-2 border-white/25 hover:border-amberme-300 flex items-center justify-center shadow-2xl backdrop-blur-md transition transform hover:scale-105" aria-label="Mirar el siguiente destello" title="Ir al siguiente destello">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <!-- Guía inferior intuitiva -->
+      <div id="bottomGuidedNav" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 w-[94vw] max-w-3xl flex flex-col items-center gap-2">
+        <div class="flex flex-wrap items-center justify-center gap-2 px-3.5 py-2 rounded-2xl bg-forest-950/85 backdrop-blur-md border border-amberme-400/40 shadow-2xl">
+          <span class="text-xs text-emerald-100">Enfocado ahora:</span>
+          <strong id="focusedNodeLabel" class="text-xs sm:text-sm text-amberme-300">★ Bienvenida</strong>
+          <button type="button" id="btnOpenFocused" class="px-3.5 py-1.5 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 text-xs font-extrabold shadow transition">
+            Abrir este paso →
+          </button>
+        </div>
+
+        <div id="stepDotsBar" class="flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-2xl bg-forest-950/82 backdrop-blur-md border border-white/15 shadow-xl overflow-x-auto max-w-full" aria-label="Pasos del recorrido"></div>
+      </div>
+
+      <!-- ===============================================================
+           VENTANA EMERGENTE CENTRADA (SIN RECORTE · VISIÓN DIRECTA EN PC)
+           =============================================================== -->
+      <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-forest-950/65 backdrop-blur-[4px] flex items-center justify-center p-2.5 sm:p-4">
+        <section id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="modal-animate w-full max-w-3xl max-h-[92dvh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-amberme-400/35 flex flex-col overflow-hidden">
+
+          <div id="modalHeader" class="shrink-0 bg-gradient-to-r from-forest-900 via-forest-800 to-[#235048] text-white px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                <span id="modalBadge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider bg-amberme-500 text-forest-950">Bienvenida</span>
+                <span id="modalPts" class="text-[11.5px] font-bold text-aurorateal-300">Guía paso a paso</span>
+              </div>
+              <h2 id="modalTitle" class="font-serif text-lg sm:text-xl font-bold leading-tight text-white">¡Bienvenida/o al Taller Exprés!</h2>
+            </div>
+
+            <button type="button" id="btnCloseModal" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-amberme-500 hover:text-forest-950 text-xs font-bold text-white transition" title="Cerrar y ver el espacio 360°">
+              <span>✕</span>
+              <span class="hidden sm:inline">Ver 360°</span>
+            </button>
+          </div>
+
+          <div id="modalBody" class="modal-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 text-[#172926]"></div>
+
+          <div id="modalFooter" class="shrink-0 bg-forest-50 border-t border-[#d6e5e0] px-4 sm:px-5 py-2.5">
+            <!-- Pie fijo de Bienvenida (siempre visible sin scroll) -->
+            <div id="modalWelcomeActions" class="hidden flex flex-col sm:flex-row items-center justify-between gap-2.5">
+              <p class="text-xs text-[#334743] text-center sm:text-left">
+                <strong class="text-forest-900">¿Lista o listo para empezar?</strong> Puedes volver a esta ayuda en <strong>«✨ Cómo usar»</strong>.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
+                <button type="button" id="btnExplore360" class="px-3.5 py-2 rounded-xl bg-white hover:bg-forest-100 border border-[#cdd8d3] text-forest-900 text-xs font-bold transition">
+                  Explorar el 360°
+                </button>
+                <button type="button" id="btnStartStep1" class="px-4 py-2 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 text-xs sm:text-sm font-extrabold shadow transition">
+                  ✨ Empezar por el Paso 1 →
+                </button>
+              </div>
+            </div>
+
+            <!-- Pie fijo de Pasos 1–6 -->
+            <div id="modalStepActions" class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" id="btnModalPrev" class="px-3 py-1.5 rounded-xl bg-white hover:bg-forest-100 border border-[#cdd8d3] text-xs font-bold text-forest-900 transition">
+                ← Anterior
+              </button>
+
+              <button type="button" id="btnModalSeeNext360" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amberme-50 border border-[#ecdab9] text-xs font-bold text-amberme-700 transition">
+                ✨ Ver siguiente en 360°
+              </button>
+
+              <button type="button" id="btnModalNext" class="px-3.5 py-1.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-xs font-bold text-white shadow transition">
+                Siguiente paso →
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===============================================================
+         3B. ESTUDIO DE IMAGEN 360° (2:1) · DESCARGABLE EN 4K
+         =============================================================== -->
+    <section id="equirectStage" class="hidden flex-1 min-h-0 w-full overflow-y-auto bg-[#0f231f] text-white p-4 sm:p-6">
+      <div class="max-w-6xl mx-auto space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 bg-forest-900/90 border border-amberme-400/25 rounded-2xl p-4 sm:p-5">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amberme-500 text-forest-950 mb-1.5">Imagen 360° · Aula 2030</span>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-white">Panorama 360° · Del PDF plano al Artefacto Vivo</h2>
+            <p class="text-xs sm:text-sm text-emerald-100/85 mt-1 max-w-2xl">
+              Atmósfera luminosa de Educación + IA con la paleta de <strong>mariaestherespinoza.com</strong> y los 7 destellos de esta cápsula (costura continua 2:1 descargable en 4K).
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="btnDownload360Png" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 font-bold text-sm shadow-lg transition">
+              ⬇ Descargar Imagen 360° (PNG 4K)
+            </button>
+            <button type="button" id="btnBackToViewer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-aurorateal-500 hover:bg-aurorateal-400 text-forest-950 font-bold text-sm shadow-lg transition">
+              ✨ Volver al Visor 360° →
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-amberme-300 mb-2">Atmósfera visual (Paleta mariaestherespinoza.com)</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-p360="bosque" class="px-2.5 py-2 rounded-lg text-xs font-bold bg-amberme-500 text-forest-950 transition">Bosque Dorado</button>
+              <button type="button" data-p360="aurora" class="px-2.5 py-2 rounded-lg text-xs font-semibold bg-white/10 text-emerald-100 hover:bg-white/20 transition">Aurora Aula</button>
+              <button type="button" data-p360="calido" class="px-2.5 py-2 rounded-lg text-xs font-semibold bg-white/10 text-emerald-100 hover:bg-white/20 transition">Amanecer ME</button>
+            </div>
+          </div>
+
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3.5 flex flex-col justify-center">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-amberme-300 mb-2">Guías sobre la vista plana</span>
+            <label class="inline-flex items-center gap-2 text-xs text-emerald-100 cursor-pointer">
+              <input id="chkShowGuides" type="checkbox" checked class="accent-amberme-500 w-4 h-4 rounded" />
+              Mostrar etiquetas de los destellos en esta vista previa (la descarga 4K sale limpia)
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-black/35 border border-white/15 rounded-2xl p-3 shadow-2xl">
+          <div class="flex items-center justify-between text-xs text-emerald-200/80 mb-2 px-1">
+            <span>Vista panorámica 360° × 180° · Sin costura visible</span>
+            <span class="font-mono text-amberme-300">Relación 2:1 · Exportación 4096×2048 px</span>
+          </div>
+          <div class="relative w-full aspect-[2/1] rounded-xl overflow-hidden border border-amberme-400/30 bg-forest-950">
+            <canvas id="equirectPreviewCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         4. BARRA INFERIOR: NOTA METODOLÓGICA + REINICIO SEGURO
+         =============================================================== -->
+    <footer class="no-print shrink-0 bg-forest-50 border-t border-[#d6e5e0] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#4f635f] z-30">
+      <div class="leading-snug">
+        <strong class="text-forest-900">Nota metodológica:</strong> Pieza P3 · EpartnerLAB (Enfoque Aula 2030 · María Esther Espinoza Juárez; ICAP, Carga Cognitiva, DUA 3.0 y PACIE + IA). Referencias verificadas en estándar <strong>APA 7.ª edición</strong>. <span class="text-forest-900 font-semibold">© 2026 María Esther Espinoza Juárez · EpartnerLAB. Todos los derechos reservados.</span> Prohibida su copia o reproducción sin autorización escrita.
+      </div>
+      <button type="button" id="btnResetProgress" class="px-2.5 py-1 rounded-lg border border-[#cdd8d3] bg-white hover:bg-forest-100 text-[11px] font-semibold text-forest-900 transition shrink-0">
+        Reiniciar taller
+      </button>
+    </footer>
+  </div>
+
+  <!-- Notificación flotante accesible -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-14 right-5 z-[60] bg-forest-900 text-white border border-amberme-400/50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-2xl opacity-0 pointer-events-none translate-y-2 transition-all duration-200"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'epartnerlab_p3_artefacto_vivo_360_v1';
+
+      // =================================================================
+      // 1. LOS 7 DESTELLOS BRILLANTES DE P3 (ESTÁNDAR EPARTNERLAB v3.1)
+      //    ★ Bienvenida + 6 Pasos · Puntaje total: 100 pts
+      // =================================================================
+      const NODES = [
+        { id: 'bienvenida',    num: '★', label: 'Bienvenida',    title: '¡Bienvenida/o: Del PDF plano al Artefacto Vivo!', isWelcome: true,  u: 0 / 7 },
+        { id: 'transformador', num: '1', label: 'Transformador', title: 'Transformador en vivo: PDF plano → Artefacto Vivo', isWelcome: false, u: 1 / 7 },
+        { id: 'claves',        num: '2', label: 'Aula 2030',     title: 'Claves visuales del enfoque Aula 2030',             isWelcome: false, u: 2 / 7 },
+        { id: 'cirugia',       num: '3', label: 'Micro-Reto',    title: 'Micro-Reto: Cirugía al PDF plano',                  isWelcome: false, u: 3 / 7 },
+        { id: 'constructor',   num: '4', label: 'Constructor',   title: 'Construye tu primer Artefacto Vivo',                isWelcome: false, u: 4 / 7 },
+        { id: 'record',        num: '5', label: 'Mi Récord',     title: 'Mi Récord EpartnerLAB · Hito 3/3',                  isWelcome: false, u: 5 / 7 },
+        { id: 'referencias',   num: '6', label: 'Referencias',   title: 'Referencias bibliográficas (APA 7.ª ed.)',          isWelcome: false, u: 6 / 7 }
+      ].map(n => ({
+        ...n,
+        yNorm: 0.495 - 0.032 * Math.sin(n.u * Math.PI * 4)
+      }));
+
+      // =================================================================
+      // 2. LAS 10 REFERENCIAS VERIFICADAS EN APA 7.ª EDICIÓN (A–Z)
+      // =================================================================
+      const APA_REFERENCES = [
+        {
+          segments: [
+            { text: 'Buñay Paguay, M. A., y Quizhpi Arce, E. R. (2025). Efectos de la herramienta digital Genially en la comprensión lectora en educación básica: Un estudio cuasi experimental con enfoque mixto. ', italic: false },
+            { text: 'Ciencia Latina Revista Científica Multidisciplinar', italic: true },
+            { text: ', ', italic: false },
+            { text: '9', italic: true },
+            { text: '(2), 6012–6027. ', italic: false }
+          ],
+          url: 'https://doi.org/10.37811/cl_rcm.v9i2.17346'
+        },
+        {
+          segments: [
+            { text: 'Camacho, P. (2009). ', italic: false },
+            { text: 'Metodología PACIE', italic: true },
+            { text: ' [Documento de trabajo]. Fundación para la Actualización Tecnológica de Latinoamérica (FATLA). ', italic: false }
+          ],
+          url: 'https://www.fatla.org/peter/pacie/correcto/doc/pacie.pdf'
+        },
+        {
+          segments: [
+            { text: 'CAST. (2024). ', italic: false },
+            { text: 'Universal Design for Learning Guidelines version 3.0', italic: true },
+            { text: '. ', italic: false }
+          ],
+          url: 'https://udlguidelines.cast.org/'
+        },
+        {
+          segments: [
+            { text: 'Chi, M. T. H., y Wylie, R. (2014). The ICAP framework: Linking cognitive engagement to active learning outcomes. ', italic: false },
+            { text: 'Educational Psychologist', italic: true },
+            { text: ', ', italic: false },
+            { text: '49', italic: true },
+            { text: '(4), 219–243. ', italic: false }
+          ],
+          url: 'https://doi.org/10.1080/00461520.2014.965823'
+        },
+        {
+          segments: [
+            { text: 'Huff, T., y Tseng, D. C. Y. (2026). Active learning in open digital textbooks: Designing for learner engagement and motivation using H5P. ', italic: false },
+            { text: 'TechTrends', italic: true },
+            { text: ', ', italic: false },
+            { text: '70', italic: true },
+            { text: '(1), 240–252. ', italic: false }
+          ],
+          url: 'https://doi.org/10.1007/s11528-025-01144-3'
+        },
+        {
+          segments: [
+            { text: 'Jainuri, M., Kamid, K., Syaiful, S., y Huda, N. (2025). Microlearning effectiveness in higher education: A systematic review and meta-analysis of student retention and learning outcomes. ', italic: false },
+            { text: 'MATHEMA: Jurnal Pendidikan Matematika', italic: true },
+            { text: ', ', italic: false },
+            { text: '7', italic: true },
+            { text: '(2), 630–642. ', italic: false }
+          ],
+          url: 'https://doi.org/10.33365/jm.v7i2.517'
+        },
+        {
+          segments: [
+            { text: 'Mayer, R. E. (2020). ', italic: false },
+            { text: 'Multimedia learning', italic: true },
+            { text: ' (3.ª ed.). Cambridge University Press. ', italic: false }
+          ],
+          url: 'https://doi.org/10.1017/9781316941355'
+        },
+        {
+          segments: [
+            { text: 'Miao, F., y Cukurova, M. (2024). ', italic: false },
+            { text: 'AI competency framework for teachers', italic: true },
+            { text: '. Organización de las Naciones Unidas para la Educación, la Ciencia y la Cultura (UNESCO). ', italic: false }
+          ],
+          url: 'https://unesdoc.unesco.org/ark:/48223/pf0000391104'
+        },
+        {
+          segments: [
+            { text: 'Sailer, M., Maier, R., Berger, S., Kastorff, T., y Stegmann, K. (2024). Learning activities in technology-enhanced learning: A systematic review of meta-analyses and second-order meta-analysis in higher education. ', italic: false },
+            { text: 'Learning and Individual Differences', italic: true },
+            { text: ', ', italic: false },
+            { text: '112', italic: true },
+            { text: ', Artículo 102446. ', italic: false }
+          ],
+          url: 'https://doi.org/10.1016/j.lindif.2024.102446'
+        },
+        {
+          segments: [
+            { text: 'Sweller, J. (2023). The development of cognitive load theory: Replication crises and incorporation of other theories can lead to theory expansion. ', italic: false },
+            { text: 'Educational Psychology Review', italic: true },
+            { text: ', ', italic: false },
+            { text: '35', italic: true },
+            { text: ', Artículo 95. ', italic: false }
+          ],
+          url: 'https://doi.org/10.1007/s10648-023-09817-2'
+        }
+      ];
+
+      // =================================================================
+      // 3. CONTENIDO PEDAGÓGICO DEL DOSSIER P3
+      // =================================================================
+      const LIVE_WATER_STAGES = [
+        { id: 'evap', icon: '☀️', label: 'Evaporación', text: 'El calor del Sol transforma agua líquida de mares y ríos en vapor invisible que sube al aire.' },
+        { id: 'cond', icon: '☁️', label: 'Condensación', text: 'Al enfriarse en la altura, el vapor forma pequeñas gotitas o cristales que dan origen a las nubes.' },
+        { id: 'prec', icon: '🌧️', label: 'Precipitación', text: 'Cuando las gotas ganan peso, caen por gravedad como lluvia, nieve o granizo y alimentan ríos y suelos.' }
+      ];
+
+      const AULA_CLAVES = [
+        {
+          id: 'k1',
+          icon: '🧭',
+          badge: 'ICAP · Pasivo → Activo',
+          title: 'Por qué falla el PDF plano',
+          kpi: 'Pasivo ≠ Aprendizaje',
+          source: 'Sailer et al. (2024); Chi y Wylie (2014)',
+          body: 'Subir un PDF estático equivale a digitalizar una fotocopia: no mejora por sí solo el aprendizaje cognitivo. El impacto aparece al mover al estudiante de leer pasivamente a explorar, predecir y justificar.'
+        },
+        {
+          id: 'k2',
+          icon: '🧩',
+          badge: 'Carga Cognitiva',
+          title: 'Microaprendizaje y segmentación',
+          kpi: '+87 % retención',
+          source: 'Jainuri et al. (2025); Sweller (2023); Mayer (2020)',
+          body: 'Los muros densos saturan la memoria de trabajo. Segmentar en micro-bloques claros y eliminar ruido (Mayer) eleva un 87 % la probabilidad de retención (OR = 1,87; SMD = 0,74).'
+        },
+        {
+          id: 'k3',
+          icon: '✨',
+          badge: 'UI/UX + DUA 3.0',
+          title: 'Claridad visual = cuidado pedagógico',
+          kpi: '80 % mejora · d = 1,01',
+          source: 'CAST (2024); Huff y Tseng (2026); Buñay Paguay y Quizhpi Arce (2025)',
+          body: 'Una pantalla ordenada cuida la atención e incluye diversos ritmos (DUA 3.0). Con H5P sube la motivación (d = 0,55) y satisfacción (d = 1,01); con Genially el 80 % mejora comprensión lectora.'
+        },
+        {
+          id: 'k4',
+          icon: '🤝',
+          badge: 'PACIE + IA Ética',
+          title: 'Calidad y calidez con criterio humano',
+          kpi: 'Presencia · Alcance · Interacción',
+          source: 'Camacho (2009); Miao y Cukurova (2024, UNESCO)',
+          body: 'PACIE prioriza la calidez humana frente a la frialdad de los repositorios. Siguiendo a la UNESCO (Adquirir → Profundizar → Crear), la IA ayuda a prototipar mientras tú conservas la autoría pedagógica.'
+        }
+      ];
+
+      const CLAVE_QUESTIONS = [
+        {
+          id: 'cq1',
+          q: '1. Según la evidencia ICAP y de H5P/Genially, ¿qué es lo que realmente mejora el aprendizaje?',
+          options: [
+            { id: 'a', text: 'Subir el mismo texto en formato digital con colores llamativos.', ok: false },
+            { id: 'b', text: 'El diseño interactivo con andamiaje, micro-bloques y retroalimentación inmediata.', ok: true }
+          ],
+          fbOk: '¡Exacto! No es la pantalla ni el formato digital, sino el nivel de actividad cognitiva y feedback.',
+          fbErr: 'Solo digitalizar o decorar mantiene al estudiante en modo pasivo (Sailer et al., 2024).'
+        },
+        {
+          id: 'cq2',
+          q: '2. ¿Por qué el diseño UI/UX se considera «cuidado pedagógico» en Aula 2030?',
+          options: [
+            { id: 'a', text: 'Porque reduce la carga cognitiva extrínseca y la ansiedad digital al orientarse.', ok: true },
+            { id: 'b', text: 'Porque reemplaza la necesidad de definir objetivos de aprendizaje.', ok: false }
+          ],
+          fbOk: 'Correcto: una interfaz clara libera energía mental para pensar y aprender (Sweller, 2023; CAST, 2024).',
+          fbErr: 'El diseño visual nunca sustituye al propósito pedagógico; lo vuelve accesible y sereno.'
+        }
+      ];
+
+      const CIRUGIA_CASES = [
+        {
+          id: 's1',
+          title: 'Caso 1 · Muro de 4 páginas seguidas',
+          symptom: 'Un PDF de Historia tiene 4 páginas continuas sin subtítulos ni pausas; los alumnos abandonan en el segundo párrafo.',
+          options: [
+            { id: 'a', text: 'Segmentar en 3 micro-bloques visuales con títulos guía y una pausa activa por bloque.', ok: true },
+            { id: 'b', text: 'Cambiar la tipografía a un tamaño más pequeño para que quepa en 2 páginas.', ok: false }
+          ],
+          fbOk: '¡Cirugía exitosa! Aplicar segmentación y señalización (Mayer, 2020) elimina la sobrecarga.',
+          fbErr: 'Achicar la letra aumenta la fatiga visual y la carga cognitiva extrínseca.'
+        },
+        {
+          id: 's2',
+          title: 'Caso 2 · Pirotecnia sin propósito',
+          symptom: 'Un recurso en Genially tiene 15 botones que giran y suenan, pero ninguno exige pensar o relacionar el tema.',
+          options: [
+            { id: 'a', text: 'Agregar más efectos sonoros para sostener la atención del grupo.', ok: false },
+            { id: 'b', text: 'Aplicar regla P1: definir la pregunta detonadora y dejar solo clics que pidan predecir o decidir.', ok: true }
+          ],
+          fbOk: 'Exacto: la interacción debe tener sentido cognitivo (ICAP), no ser adorno distractivo.',
+          fbErr: 'El exceso de estímulos irrelevantes viola el principio de coherencia multimedia.'
+        },
+        {
+          id: 's3',
+          title: 'Caso 3 · Silencio evaluativo',
+          symptom: 'Una ficha digital incluye 10 preguntas al final, pero el estudiante recién recibe corrección dos semanas después.',
+          options: [
+            { id: 'a', text: 'Integrar micro-verificaciones con pistas breves y feedback inmediato que explique el porqué.', ok: true },
+            { id: 'b', text: 'Agregar 10 preguntas más para asegurar que estudien todo el archivo.', ok: false }
+          ],
+          fbOk: '¡Bien! El feedback inmediato en el momento oportuno dispara la motivación y comprensión (Huff y Tseng, 2026).',
+          fbErr: 'Más preguntas sin devolución oportuna no corrigen errores conceptuales a tiempo.'
+        },
+        {
+          id: 's4',
+          title: 'Caso 4 · Borrador IA sin filtro DSC',
+          symptom: 'Un docente generó un quiz HTML5 con IA y lo publicó directo en Moodle sin comprobar fuentes ni planificar cierre humano.',
+          options: [
+            { id: 'a', text: 'Dejarlo publicado porque el código funciona sin errores visuales.', ok: false },
+            { id: 'b', text: 'Aplicar Consola DSC (P2): auditar datos/sesgos antes de publicar y reservar el debate final humano.', ok: true }
+          ],
+          fbOk: 'Excelente integración P1 + P2: la IA prototipa, pero la curaduría y el cierre son tuyos.',
+          fbErr: 'Que funcione técnicamente no garantiza rigor disciplinar ni pertinencia ética.'
+        }
+      ];
+
+      // =================================================================
+      // 4. PALETAS ORGÁNICAS 360° (MARIAESTHERESPINOZA.COM)
+      // =================================================================
+      const PANORAMA_THEMES = {
+        bosque: {
+          zenith: '#0a1c18', midSky: '#15342e', horizon: '#245248', floor: '#132c27', nadir: '#091614',
+          aurora1: 'rgba(217, 147, 46, 0.24)', aurora2: 'rgba(66, 199, 171, 0.22)', aurora3: 'rgba(253, 248, 238, 0.12)',
+          ribbonMain: '#f2bd62', ribbonSoft: 'rgba(134, 234, 213, 0.42)',
+          flareCore: '#fffdf7', flareGold: '#e8ad4f', flareTeal: '#5ad8bd'
+        },
+        aurora: {
+          zenith: '#081b1c', midSky: '#113a38', horizon: '#226158', floor: '#0f302e', nadir: '#071516',
+          aurora1: 'rgba(66, 199, 171, 0.28)', aurora2: 'rgba(232, 173, 79, 0.22)', aurora3: 'rgba(255, 255, 255, 0.14)',
+          ribbonMain: '#86ead5', ribbonSoft: 'rgba(232, 173, 79, 0.45)',
+          flareCore: '#ffffff', flareGold: '#f5cb7d', flareTeal: '#7de5cf'
+        },
+        calido: {
+          zenith: '#183631', midSky: '#244d45', horizon: '#456b5d', floor: '#1f3f38', nadir: '#112622',
+          aurora1: 'rgba(245, 203, 125, 0.30)', aurora2: 'rgba(253, 248, 238, 0.20)', aurora3: 'rgba(66, 199, 171, 0.16)',
+          ribbonMain: '#fdf0d5', ribbonSoft: 'rgba(217, 147, 46, 0.48)',
+          flareCore: '#ffffff', flareGold: '#f7ca74', flareTeal: '#a7f0df'
+        }
+      };
+
+      function getDefaultState() {
+        return {
+          mode: 'viewer',
+          panoramaTheme: 'bosque',
+          showGuides: true,
+          focusedNodeId: 'bienvenida',
+          welcomeSeen: false,
+          modalOpen: true,
+          modalNodeId: 'bienvenida',
+          participantName: 'Docente EpartnerLAB',
+          participantEmail: 'docente@epartnerlab.org',
+          // Paso 1: Transformador en vivo
+          layers: { micro: false, uiux: false, inter: false, feedback: false },
+          liveStageId: 'evap',
+          liveSunLevel: 2,
+          liveQuizAns: null,
+          // Paso 2: Claves Aula 2030 (estilo Genially)
+          activeClaveId: 'k1',
+          clavesViewed: ['k1'],
+          claveQuizAnswers: {},
+          // Paso 3: Micro-Reto Cirugía al PDF
+          cirugiaAnswers: {},
+          cirugiaAttempts: 1,
+          // Paso 4: Juego Constructor (4 piezas con candados P1 y P2)
+          builderStep: 1,
+          p1LockAns: null,
+          p2Checks: { d: false, s: false, c: false },
+          artifact: {
+            tema: '',
+            nivel: '',
+            proposito: '',
+            bloques: '',
+            mecanica: 'Tarjetas interactivas + mini-verificación con pistas',
+            plataforma: 'Genially',
+            saved: false,
+            date: ''
+          },
+          promptCopied: false,
+          // Historial previo del bloque básico (P1 + P2) para celebrar el hito 3/3
+          prevHistory: [
+            { id: 'P1', title: 'P1 · Tu Rol Docente ante la IA', score: 94 },
+            { id: 'P2', title: 'P2 · La Consola DSC en tu clase', score: 92 }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const p = JSON.parse(raw);
+          const b = getDefaultState();
+          return {
+            ...b, ...p,
+            layers: { ...b.layers, ...(p.layers || {}) },
+            clavesViewed: Array.isArray(p.clavesViewed) ? p.clavesViewed : b.clavesViewed,
+            claveQuizAnswers: { ...(p.claveQuizAnswers || {}) },
+            cirugiaAnswers: { ...(p.cirugiaAnswers || {}) },
+            p2Checks: { ...b.p2Checks, ...(p.p2Checks || {}) },
+            artifact: { ...b.artifact, ...(p.artifact || {}) },
+            prevHistory: Array.isArray(p.prevHistory) && p.prevHistory.length ? p.prevHistory : b.prevHistory
+          };
+        } catch (e) {
+          return getDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+      let resetArmed = false;
+      let resetTimer = null;
+      let glideOpenTimer = null;
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        notifyParentSilently();
+      }
+
+      // =================================================================
+      // 5. CÁLCULO DE PUNTAJE (0 A 100 PTS)
+      //    Transformador (15) + Claves Aula 2030 (20) + Cirugía (25) + Constructor (40)
+      // =================================================================
+      function calculateScores() {
+        const layerCount = ['micro', 'uiux', 'inter', 'feedback'].filter(k => state.layers[k]).length;
+        const transformador = layerCount * 3 + (state.liveQuizAns ? 3 : 0); // máx 15
+
+        const cv = Math.min(state.clavesViewed.length, 4);
+        const clavesViewPts = cv === 4 ? 10 : (cv === 3 ? 8 : (cv === 2 ? 5 : (cv === 1 ? 3 : 0)));
+        let cqOk = 0;
+        CLAVE_QUESTIONS.forEach(q => {
+          const opt = q.options.find(o => o.id === state.claveQuizAnswers[q.id]);
+          if (opt && opt.ok) cqOk++;
+        });
+        const claves = clavesViewPts + cqOk * 5; // máx 20
+
+        let cirugiaOk = 0;
+        CIRUGIA_CASES.forEach(c => {
+          const opt = c.options.find(o => o.id === state.cirugiaAnswers[c.id]);
+          if (opt && opt.ok) cirugiaOk++;
+        });
+        const cirugia = Math.round((cirugiaOk / CIRUGIA_CASES.length) * 25); // máx 25
+
+        const p1Unlocked = state.p1LockAns === 'ok' && state.artifact.proposito.trim().length >= 8;
+        const p2Unlocked = Boolean(state.p2Checks.d && state.p2Checks.s && state.p2Checks.c);
+        const draftReady = state.artifact.tema.trim().length >= 4 && state.artifact.proposito.trim().length >= 8 && state.artifact.bloques.trim().length >= 8;
+        const draftSaved = Boolean(state.artifact.saved && draftReady && p1Unlocked && p2Unlocked);
+
+        const constructor = (p1Unlocked ? 10 : 0) + (p2Unlocked ? 10 : 0) + (draftSaved ? 15 : 0) + (state.promptCopied ? 5 : 0); // máx 40
+
+        const total = Math.min(100, transformador + claves + cirugia + constructor);
+        return {
+          layerCount, transformador,
+          clavesViewPts, cqOk, claves,
+          cirugiaOk, cirugia,
+          p1Unlocked, p2Unlocked, draftReady, draftSaved, constructor,
+          total
+        };
+      }
+
+      function notifyParentSilently() {
+        try {
+          if (window.parent && window.parent !== window) {
+            const s = calculateScores();
+            const prevSum = state.prevHistory.reduce((a, i) => a + i.score, 0);
+            const totalAccum = prevSum + s.total;
+            const avg = Math.round(totalAccum / (state.prevHistory.length + 1));
+            window.parent.postMessage({
+              type: 'EPARTNERLAB_SCORE',
+              payload: {
+                pieceId: 'p3_pdf_a_artefacto_vivo_360',
+                pieceTitle: 'Del PDF plano al Artefacto Vivo',
+                score: s.total,
+                averageScore: avg,
+                accumulatedCredits: totalAccum,
+                breakdown: {
+                  transformador: s.transformador,
+                  claves: s.claves,
+                  cirugia: s.cirugia,
+                  constructor: s.constructor,
+                  draftSaved: s.draftSaved
+                },
+                basicTrackComplete: s.draftSaved || s.total >= 70,
+                artifactDraft: state.artifact,
+                updatedAt: new Date().toISOString()
+              }
+            }, '*');
+          }
+        } catch (e) {}
+      }
+
+      // Prompt estructurado adaptado a la plataforma elegida (Genially, Moodle/H5P o HTML5)
+      function getArtifactExportPrompt() {
+        const a = state.artifact;
+        const tema = ((a.tema || '').trim() || '[tema de la clase]').replace(/\.+$/, '');
+        const nivel = ((a.nivel || '').trim() || '[nivel/edad]').replace(/\.+$/, '');
+        const prop = ((a.proposito || '').trim() || '[propósito y evidencia observable]').replace(/\.+$/, '');
+        const bloq = ((a.bloques || '').trim() || '[3 micro-bloques del contenido]').replace(/\.+$/, '');
+        const mec = (a.mecanica || 'Tarjetas interactivas + mini-verificación con pistas').replace(/\.+$/, '');
+        const plat = a.plataforma || 'Genially';
+
+        let formatInstruction = '';
+        if (plat === 'Genially') {
+          formatInstruction = 'Entrégame el guion pantalla por pantalla para armarlo en Genially (máximo 4 diapositivas limpias): título breve, texto micro-segmentado (máx. 35 palabras por tarjeta), etiqueta de cada botón/ventana emergente, una pregunta interactiva con pista y el texto de retroalimentación inmediata.';
+        } else if (plat === 'Moodle / H5P') {
+          formatInstruction = 'Entrégame la estructura lista para crear en Moodle con H5P (Course Presentation o Interactive Book): 3 diapositivas de micro-bloques claros, 2 micro-verificaciones (Choice/Drag the Words) con retroalimentación formativa para acierto y error, y una consigna breve de cierre en foro.';
+        } else {
+          formatInstruction = 'Genera un único archivo HTML5 autocontenido y responsivo (con Tailwind CSS, sin alert/confirm, paleta cálida y accesible DUA 3.0) que muestre los 3 micro-bloques interactivos, la mecánica elegida y retroalimentación formativa inmediata.';
+        }
+
+        return `Actúa como especialista en Diseño Instruccional (enfoque Aula 2030 · PACIE + DUA 3.0 + Carga Cognitiva) y ayúdame a crear «Mi primer Artefacto Vivo» para ${plat}.
+1) CANDADO P1 (Propósito primero): Tema "${tema}" (${nivel}). Objetivo y evidencia observable: ${prop}.
+2) ANATOMÍA AULA 2030: Segmenta el contenido en estos 3 micro-bloques sin muros de texto: ${bloq}. Mecánica interactiva principal: ${mec}.
+3) FORMATO SOLICITADO (${plat}): ${formatInstruction}
+4) CANDADO P2 (Consola DSC): Recuerda que DELEGO solo este primer borrador (cero datos personales, no inventes fuentes); incluye al final una lista de 3 puntos que debo SUPERVISAR antes de publicarlo y propón una pregunta breve de diálogo presencial que CONSERVARÉ 100 % humana en clase.`;
+      }
+
+      // =================================================================
+      // 6. GENERADOR DE IMAGEN 360° ORGÁNICA (AURORAS + DESTELLOS SUAVES)
+      // =================================================================
+      function drawEquirectangularPanorama(canvas, width, height, withGuides) {
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        const pal = PANORAMA_THEMES[state.panoramaTheme] || PANORAMA_THEMES.bosque;
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+        bgGrad.addColorStop(0.00, pal.zenith);
+        bgGrad.addColorStop(0.30, pal.midSky);
+        bgGrad.addColorStop(0.50, pal.horizon);
+        bgGrad.addColorStop(0.72, pal.floor);
+        bgGrad.addColorStop(1.00, pal.nadir);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        function drawAuroraBand(yBase, amp, freq, phase, thickness, colorStop) {
+          ctx.save();
+          ctx.beginPath();
+          const steps = 160;
+          for (let i = 0; i <= steps; i++) {
+            const u = i / steps;
+            const x = u * width;
+            const y = height * (yBase + amp * Math.sin(u * Math.PI * freq + phase));
+            if (i === 0) ctx.moveTo(x, y - thickness);
+            else ctx.lineTo(x, y - thickness);
+          }
+          for (let i = steps; i >= 0; i--) {
+            const u = i / steps;
+            const x = u * width;
+            const y = height * (yBase + amp * Math.sin(u * Math.PI * freq + phase) + 0.02 * Math.cos(u * Math.PI * 2));
+            ctx.lineTo(x, y + thickness);
+          }
+          ctx.closePath();
+          const g = ctx.createLinearGradient(0, height * yBase - thickness * 1.4, 0, height * yBase + thickness * 1.4);
+          g.addColorStop(0, 'rgba(0,0,0,0)');
+          g.addColorStop(0.5, colorStop);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        drawAuroraBand(0.40, 0.045, 2, 0.3, height * 0.14, pal.aurora2);
+        drawAuroraBand(0.51, 0.038, 4, 1.1, height * 0.12, pal.aurora1);
+        drawAuroraBand(0.58, 0.030, 2, 2.5, height * 0.10, pal.aurora3);
+
+        for (let b = 0; b < 36; b++) {
+          const bx = ((b * 97.3) % 360) / 360 * width;
+          const by = (0.20 + ((b * 41.7) % 60) / 100) * height;
+          const br = width * (0.015 + (b % 4) * 0.012);
+          [-width, 0, width].forEach(offset => {
+            const g = ctx.createRadialGradient(bx + offset, by, 0, bx + offset, by, br);
+            const col = b % 2 === 0 ? 'rgba(245, 203, 125, 0.12)' : 'rgba(134, 234, 213, 0.11)';
+            g.addColorStop(0, col);
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(bx + offset, by, br, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        for (let k = 0; k < 280; k++) {
+          const sx = ((k * 137.508) % 360) / 360 * width;
+          const sy = (0.08 + ((k * 67.19) % 84) / 100) * height;
+          const r = ((k % 3) + 0.8) * (width * 0.00042);
+          ctx.fillStyle = k % 4 === 0 ? 'rgba(253, 248, 238, 0.72)' : 'rgba(245, 203, 125, 0.45)';
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const samples = 240;
+        ctx.save();
+        ctx.strokeStyle = pal.ribbonSoft;
+        ctx.lineWidth = width * 0.0045;
+        ctx.shadowColor = pal.flareTeal;
+        ctx.shadowBlur = width * 0.01;
+        ctx.beginPath();
+        for (let s = 0; s <= samples; s++) {
+          const u = s / samples;
+          const x = u * width;
+          const y = height * (0.495 - 0.032 * Math.sin(u * Math.PI * 4));
+          if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = pal.ribbonMain;
+        ctx.lineWidth = width * 0.0014;
+        ctx.shadowColor = pal.flareGold;
+        ctx.shadowBlur = width * 0.006;
+        ctx.stroke();
+        ctx.restore();
+
+        function drawSoftFlare(cx, cy, radius, isWelcome) {
+          ctx.save();
+          const outerR = radius * (isWelcome ? 2.5 : 2.0);
+          const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, outerR);
+          halo.addColorStop(0.0, 'rgba(255, 253, 245, 0.95)');
+          halo.addColorStop(0.18, isWelcome ? 'rgba(247, 202, 116, 0.72)' : 'rgba(232, 173, 79, 0.52)');
+          halo.addColorStop(0.48, isWelcome ? 'rgba(217, 147, 46, 0.28)' : 'rgba(90, 216, 189, 0.22)');
+          halo.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+          ctx.fill();
+
+          const rayLong = radius * (isWelcome ? 2.1 : 1.55);
+          const rayThick = radius * 0.16;
+
+          const drawRay = (angle, len, thick) => {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angle);
+            const rg = ctx.createLinearGradient(-len, 0, len, 0);
+            rg.addColorStop(0, 'rgba(255, 253, 245, 0)');
+            rg.addColorStop(0.5, 'rgba(255, 253, 245, 0.92)');
+            rg.addColorStop(1, 'rgba(255, 253, 245, 0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, len, thick, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          };
+
+          drawRay(0, rayLong, rayThick);
+          drawRay(Math.PI / 2, rayLong * 0.85, rayThick * 0.9);
+          if (isWelcome) {
+            drawRay(Math.PI / 4, rayLong * 0.55, rayThick * 0.65);
+            drawRay(-Math.PI / 4, rayLong * 0.55, rayThick * 0.65);
+          }
+
+          ctx.fillStyle = pal.flareCore;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius * (isWelcome ? 0.34 : 0.25), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const baseFlareR = width * 0.017;
+        NODES.forEach(node => {
+          const cxBase = node.u * width;
+          const cy = node.yNorm * height;
+          [-width, 0, width].forEach(offset => {
+            const cx = cxBase + offset;
+            if (cx < -baseFlareR * 4 || cx > width + baseFlareR * 4) return;
+            drawSoftFlare(cx, cy, baseFlareR, node.isWelcome);
+
+            if (withGuides) {
+              ctx.save();
+              ctx.fillStyle = 'rgba(11, 29, 25, 0.82)';
+              const tagW = width * 0.098;
+              const tagH = height * 0.036;
+              ctx.fillRect(cx - tagW / 2, cy + baseFlareR * 1.9, tagW, tagH);
+              ctx.strokeStyle = node.isWelcome ? '#f5cb7d' : 'rgba(134, 234, 213, 0.55)';
+              ctx.lineWidth = width * 0.0008;
+              ctx.strokeRect(cx - tagW / 2, cy + baseFlareR * 1.9, tagW, tagH);
+              ctx.fillStyle = '#fdf8ee';
+              ctx.font = `700 ${Math.round(width * 0.0082)}px "Plus Jakarta Sans", sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`${node.num} · ${node.label}`, cx, cy + baseFlareR * 1.9 + tagH / 2);
+              ctx.restore();
+            }
+          });
+        });
+      }
+
+      // =================================================================
+      // 7. MOTOR THREE.JS · VISOR 360° (CON RESPALDO 2D SI NO HAY WEBGL)
+      // =================================================================
+      let scene, camera, renderer, sphereMesh, sphereTexture;
+      let useFallback2D = false;
+      let texCanvas = document.createElement('canvas');
+
+      let currentLon = 0, targetLon = 0;
+      let currentLat = 0, targetLat = 0;
+      let isDragging = false;
+      let dragStartX = 0, dragStartY = 0;
+      let dragStartLon = 0, dragStartLat = 0;
+
+      const SPHERE_RADIUS = 500;
+      const NODE_RADIUS = 440;
+
+      function nodeSphericalToVector3(node, radius) {
+        const phi = node.u * Math.PI * 2;
+        const theta = node.yNorm * Math.PI;
+        return new THREE.Vector3(
+          radius * Math.cos(phi) * Math.sin(theta),
+          radius * Math.cos(theta),
+          radius * Math.sin(phi) * Math.sin(theta)
+        );
+      }
+
+      function bindCanvasDrag(canvas) {
+        canvas.addEventListener('mousedown', e => {
+          if (state.modalOpen) return;
+          isDragging = true;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          dragStartLon = targetLon;
+          dragStartLat = targetLat;
+        });
+
+        window.addEventListener('mousemove', e => {
+          if (!isDragging) return;
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          targetLon = dragStartLon - dx * 0.004;
+          targetLat = clampLat(dragStartLat + dy * 0.0032);
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (isDragging) { isDragging = false; syncFocusedNodeFromCamera(); }
+        });
+
+        canvas.addEventListener('touchstart', e => {
+          if (state.modalOpen || e.touches.length !== 1) return;
+          isDragging = true;
+          dragStartX = e.touches[0].clientX;
+          dragStartY = e.touches[0].clientY;
+          dragStartLon = targetLon;
+          dragStartLat = targetLat;
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', e => {
+          if (!isDragging || e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - dragStartX;
+          const dy = e.touches[0].clientY - dragStartY;
+          targetLon = dragStartLon - dx * 0.0048;
+          targetLat = clampLat(dragStartLat + dy * 0.004);
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', () => {
+          if (isDragging) { isDragging = false; syncFocusedNodeFromCamera(); }
+        });
+
+        window.addEventListener('resize', resizeViewer);
+      }
+
+      function initThreeViewer() {
+        const canvas = document.getElementById('viewer360Canvas');
+        if (!canvas) return;
+
+        drawEquirectangularPanorama(texCanvas, 2048, 1024, false);
+        bindCanvasDrag(canvas);
+
+        try {
+          if (typeof THREE === 'undefined') throw new Error('Three.js no disponible');
+
+          scene = new THREE.Scene();
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const w = Math.max(300, rect.width);
+          const h = Math.max(240, rect.height);
+
+          camera = new THREE.PerspectiveCamera(70, w / h, 1, 1200);
+          camera.position.set(0, 0, 0);
+
+          renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h, false);
+
+          sphereTexture = new THREE.CanvasTexture(texCanvas);
+          sphereTexture.minFilter = THREE.LinearFilter;
+          sphereTexture.magFilter = THREE.LinearFilter;
+
+          const sphereGeo = new THREE.SphereGeometry(SPHERE_RADIUS, 64, 40);
+          sphereGeo.scale(-1, 1, 1);
+          sphereMesh = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ map: sphereTexture }));
+          scene.add(sphereMesh);
+
+          const trailCount = 160;
+          const trailPos = new Float32Array(trailCount * 3);
+          for (let i = 0; i < trailCount; i++) {
+            const u = i / trailCount;
+            const yNorm = 0.495 - 0.032 * Math.sin(u * Math.PI * 4) + (Math.sin(i * 1.7) * 0.008);
+            const phi = u * Math.PI * 2;
+            const theta = yNorm * Math.PI;
+            const r = NODE_RADIUS - 12 + (i % 5) * 4;
+            trailPos[i * 3]     = r * Math.cos(phi) * Math.sin(theta);
+            trailPos[i * 3 + 1] = r * Math.cos(theta);
+            trailPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+          }
+          const trailGeo = new THREE.BufferGeometry();
+          trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+          scene.add(new THREE.Points(trailGeo, new THREE.PointsMaterial({ color: 0xf5cb7d, size: 3.1, transparent: true, opacity: 0.72 })));
+
+          const dustCount = 180;
+          const dustPos = new Float32Array(dustCount * 3);
+          for (let i = 0; i < dustCount; i++) {
+            const r = 190 + Math.random() * 230;
+            const phi = Math.random() * Math.PI * 2;
+            const theta = Math.acos(2 * Math.random() - 1);
+            dustPos[i * 3]     = r * Math.cos(phi) * Math.sin(theta);
+            dustPos[i * 3 + 1] = r * Math.cos(theta);
+            dustPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+          }
+          const dustGeo = new THREE.BufferGeometry();
+          dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+          scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x86ead5, size: 2.2, transparent: true, opacity: 0.45 })));
+        } catch (err) {
+          useFallback2D = true;
+          renderer = null;
+          resizeViewer();
+        }
+      }
+
+      function clampLat(rad) {
+        const lim = (42 * Math.PI) / 180;
+        return Math.max(-lim, Math.min(lim, rad));
+      }
+
+      function resizeViewer() {
+        const stage = document.getElementById('viewerStage');
+        if (!stage || stage.classList.contains('hidden')) return;
+        const rect = stage.getBoundingClientRect();
+        const w = Math.max(300, rect.width);
+        const h = Math.max(240, rect.height);
+
+        if (useFallback2D) {
+          const canvas = document.getElementById('viewer360Canvas');
+          if (canvas) { canvas.width = w; canvas.height = h; }
+          return;
+        }
+        if (!renderer || !camera) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+
+      function refreshPanoramaEverywhere() {
+        drawEquirectangularPanorama(texCanvas, 2048, 1024, false);
+        if (sphereTexture) sphereTexture.needsUpdate = true;
+        const prevCanvas = document.getElementById('equirectPreviewCanvas');
+        if (prevCanvas) drawEquirectangularPanorama(prevCanvas, 1600, 800, state.showGuides);
+      }
+
+      function focusCameraOnNode(nodeId, instant) {
+        const node = NODES.find(n => n.id === nodeId);
+        if (!node) return;
+        state.focusedNodeId = nodeId;
+        const desiredLon = node.u * Math.PI * 2;
+        const desiredLat = (0.5 - node.yNorm) * Math.PI;
+        const diff = ((desiredLon - targetLon + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        targetLon = targetLon + diff;
+        targetLat = clampLat(desiredLat);
+
+        if (instant) { currentLon = targetLon; currentLat = targetLat; }
+        updateGuidedFooter();
+        updateAllVisualStates();
+      }
+
+      function syncFocusedNodeFromCamera() {
+        const normLon = ((targetLon % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        let best = NODES[0];
+        let bestDist = Infinity;
+        NODES.forEach(n => {
+          const nLon = n.u * Math.PI * 2;
+          let d = Math.abs(nLon - normLon);
+          if (d > Math.PI) d = Math.PI * 2 - d;
+          if (d < bestDist) { bestDist = d; best = n; }
+        });
+        state.focusedNodeId = best.id;
+        updateGuidedFooter();
+        updateAllVisualStates();
+      }
+
+      // =================================================================
+      // 8. CONSTRUCCIÓN DE DESTELLOS BRILLANTES CLICABLES
+      // =================================================================
+      function buildFlaresDOM() {
+        const layer = document.getElementById('hotspotsLayer');
+        if (!layer) return;
+
+        layer.innerHTML = NODES.map(node => {
+          const welcomeRing = node.isWelcome ? 'w-20 h-20 sm:w-24 sm:h-24' : 'w-14 h-14 sm:w-16 sm:h-16';
+          return `
+            <button type="button" class="flare-hotspot group focus:outline-none" data-flare="${node.id}" aria-label="Abrir ${node.label}">
+              <div class="flex flex-col items-center">
+                <div class="flare-cta hidden float-hint mb-1.5 px-2.5 py-0.5 rounded-full bg-amberme-500 text-forest-950 text-[10.5px] font-extrabold shadow-lg whitespace-nowrap">
+                  ${node.isWelcome ? '✨ Empieza aquí' : '✨ Toca este destello'}
+                </div>
+
+                <div class="relative ${welcomeRing} flex items-center justify-center">
+                  <span class="flare-ring absolute inset-2 rounded-full border-2 ${node.isWelcome ? 'border-amberme-300' : 'border-aurorateal-300/80'}"></span>
+                  <span class="flare-glow absolute inset-0 rounded-full transition-transform duration-300 group-hover:scale-125" style="background: radial-gradient(circle, rgba(255,253,245,0.95) 0%, ${node.isWelcome ? 'rgba(245,203,125,0.75) 32%, rgba(217,147,46,0.22) 64%' : 'rgba(232,173,79,0.58) 30%, rgba(66,199,171,0.18) 65%'}, rgba(0,0,0,0) 76%);"></span>
+
+                  <svg class="flare-core relative ${node.isWelcome ? 'w-12 h-12 sm:w-14 sm:h-14' : 'w-9 h-9 sm:w-11 sm:h-11'} drop-shadow-[0_0_14px_rgba(255,244,214,0.95)] transition-transform duration-200 group-hover:scale-125" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <path d="M32 2 C34 22, 42 30, 62 32 C42 34, 34 42, 32 62 C30 42, 22 34, 2 32 C22 30, 30 22, 32 2 Z" fill="url(#starGrad_${node.id})"/>
+                    ${node.isWelcome ? '<path d="M32 12 C33 25, 39 31, 52 32 C39 33, 33 39, 32 52 C31 39, 25 33, 12 32 C25 31, 31 25, 32 12 Z" fill="#ffffff" opacity="0.9" transform="rotate(45 32 32)"/>' : ''}
+                    <circle cx="32" cy="32" r="${node.isWelcome ? '6.5' : '5'}" fill="#ffffff"/>
+                    <defs>
+                      <radialGradient id="starGrad_${node.id}" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="55%" stop-color="${node.isWelcome ? '#f7ca74' : '#fde7b4'}"/>
+                        <stop offset="100%" stop-color="${node.isWelcome ? '#d9932e' : '#5ad8bd'}" stop-opacity="0.75"/>
+                      </radialGradient>
+                    </defs>
+                  </svg>
+                </div>
+
+                <div class="flare-pill mt-1 px-3 py-1 rounded-full bg-forest-950/82 backdrop-blur-md border ${node.isWelcome ? 'border-amberme-400/80' : 'border-white/25'} text-center shadow-lg transition group-hover:bg-forest-900 group-hover:border-amberme-300">
+                  <div class="flex items-center gap-1.5 whitespace-nowrap">
+                    <span class="flare-badge-num inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-extrabold ${node.isWelcome ? 'bg-amberme-400 text-forest-950' : 'bg-white/20 text-white'}">${node.num}</span>
+                    <span class="text-xs font-bold text-white">${node.label}</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        layer.querySelectorAll('[data-flare]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            openNodeModal(btn.dataset.flare, true);
+          });
+        });
+      }
+
+      function renderFallback2D() {
+        const canvas = document.getElementById('viewer360Canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const tw = texCanvas.width;
+        const th = texCanvas.height;
+
+        const uCenter = ((currentLon / (Math.PI * 2)) % 1 + 1) % 1;
+        const spanW = tw * 0.34;
+        const startX = (uCenter * tw - spanW / 2 + tw) % tw;
+        const latShift = (currentLat / Math.PI) * th * 0.45;
+        const sy = Math.max(0, Math.min(th * 0.3, th * 0.15 - latShift));
+        const sh = th * 0.7;
+
+        ctx.clearRect(0, 0, w, h);
+        if (startX + spanW <= tw) {
+          ctx.drawImage(texCanvas, startX, sy, spanW, sh, 0, 0, w, h);
+        } else {
+          const firstW = tw - startX;
+          const destFirstW = (firstW / spanW) * w;
+          ctx.drawImage(texCanvas, startX, sy, firstW, sh, 0, 0, destFirstW, h);
+          ctx.drawImage(texCanvas, 0, sy, spanW - firstW, sh, destFirstW, 0, w - destFirstW, h);
+        }
+      }
+
+      function animateLoop() {
+        requestAnimationFrame(animateLoop);
+        const stage = document.getElementById('viewerStage');
+        if (stage && stage.classList.contains('hidden')) return;
+
+        currentLon += (targetLon - currentLon) * 0.085;
+        currentLat += (targetLat - currentLat) * 0.085;
+
+        if (useFallback2D) {
+          renderFallback2D();
+          projectFlares();
+          return;
+        }
+
+        if (!renderer || !scene || !camera) return;
+
+        const lookTarget = new THREE.Vector3(
+          500 * Math.cos(currentLon) * Math.cos(currentLat),
+          500 * Math.sin(currentLat),
+          500 * Math.sin(currentLon) * Math.cos(currentLat)
+        );
+        camera.lookAt(lookTarget);
+
+        renderer.render(scene, camera);
+        projectFlares();
+      }
+
+      function projectFlares() {
+        const stage = document.getElementById('viewerStage');
+        if (!stage) return;
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+
+        if (useFallback2D) {
+          const fovLon = 1.75;
+          NODES.forEach(node => {
+            const el = document.querySelector(`[data-flare="${node.id}"]`);
+            if (!el) return;
+            const nLon = node.u * Math.PI * 2;
+            const nLat = (0.5 - node.yNorm) * Math.PI;
+            const dLon = ((nLon - currentLon + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+            const dLat = nLat - currentLat;
+
+            if (Math.abs(dLon) > fovLon * 0.62) {
+              el.style.opacity = '0';
+              el.style.pointerEvents = 'none';
+              return;
+            }
+            const sx = w * (0.5 + dLon / fovLon);
+            const sy = h * (0.5 - dLat / (fovLon * 0.65));
+            const isFocused = state.focusedNodeId === node.id;
+            const scale = isFocused ? 1.08 : 0.9;
+            el.style.left = `${sx.toFixed(1)}px`;
+            el.style.top = `${sy.toFixed(1)}px`;
+            el.style.opacity = state.modalOpen ? '0.35' : '1';
+            el.style.pointerEvents = state.modalOpen ? 'none' : 'auto';
+            el.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+          });
+          return;
+        }
+
+        if (!camera) return;
+        const camDir = new THREE.Vector3();
+        camera.getWorldDirection(camDir);
+
+        NODES.forEach(node => {
+          const el = document.querySelector(`[data-flare="${node.id}"]`);
+          if (!el) return;
+
+          const worldPos = nodeSphericalToVector3(node, NODE_RADIUS);
+          const dirToNode = worldPos.clone().normalize();
+          const dot = camDir.dot(dirToNode);
+
+          if (dot <= 0.14) {
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            return;
+          }
+
+          const projected = worldPos.project(camera);
+          const sx = (projected.x * 0.5 + 0.5) * w;
+          const sy = (-projected.y * 0.5 + 0.5) * h;
+
+          if (sx < -90 || sx > w + 90 || sy < -90 || sy > h + 90) {
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            return;
+          }
+
+          const isFocused = state.focusedNodeId === node.id;
+          const scale = isFocused ? 1.08 : (0.82 + Math.max(0, dot) * 0.16);
+          el.style.left = `${sx.toFixed(1)}px`;
+          el.style.top = `${sy.toFixed(1)}px`;
+          el.style.opacity = state.modalOpen ? '0.35' : (dot < 0.30 ? ((dot - 0.14) / 0.16).toFixed(2) : '1');
+          el.style.pointerEvents = state.modalOpen ? 'none' : 'auto';
+          el.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+        });
+      }
+
+      // =================================================================
+      // 9. COREOGRAFÍA INTUITIVA ENTRE DESTELLOS
+      // =================================================================
+      function getNextNodeId(currentId) {
+        const idx = NODES.findIndex(n => n.id === currentId);
+        return NODES[(idx + 1) % NODES.length].id;
+      }
+
+      function getPrevNodeId(currentId) {
+        const idx = NODES.findIndex(n => n.id === currentId);
+        return NODES[(idx - 1 + NODES.length) % NODES.length].id;
+      }
+
+      function openNodeModal(nodeId, glideFirst) {
+        clearTimeout(glideOpenTimer);
+        focusCameraOnNode(nodeId, false);
+        if (nodeId === 'bienvenida') state.welcomeSeen = true;
+
+        const showNow = () => {
+          state.modalNodeId = nodeId;
+          state.modalOpen = true;
+          saveState();
+          renderModal();
+          updateAllVisualStates();
+        };
+
+        if (glideFirst && !state.modalOpen) {
+          glideOpenTimer = setTimeout(showNow, 260);
+        } else {
+          showNow();
+        }
+      }
+
+      function closeModalAndOrganizeNext(shouldAdvanceCamera) {
+        clearTimeout(glideOpenTimer);
+        const currentId = state.modalNodeId || state.focusedNodeId;
+        state.modalOpen = false;
+        state.welcomeSeen = true;
+        document.getElementById('modalOverlay').classList.add('hidden');
+
+        if (shouldAdvanceCamera) {
+          const nextId = getNextNodeId(currentId);
+          const nextNode = NODES.find(n => n.id === nextId);
+          focusCameraOnNode(nextId, false);
+          if (nextNode) showToast(`Siguiente destello enfocado: ${nextNode.num}. ${nextNode.label}`);
+        }
+        saveState();
+        updateAllVisualStates();
+      }
+
+      function travelToNodeWithGlide(targetNodeId) {
+        clearTimeout(glideOpenTimer);
+        state.modalOpen = false;
+        document.getElementById('modalOverlay').classList.add('hidden');
+        focusCameraOnNode(targetNodeId, false);
+        updateAllVisualStates();
+
+        glideOpenTimer = setTimeout(() => {
+          state.modalNodeId = targetNodeId;
+          state.modalOpen = true;
+          saveState();
+          renderModal();
+          updateAllVisualStates();
+        }, 500);
+      }
+
+      function getNodeProgressInfo(nodeId) {
+        const s = calculateScores();
+        switch (nodeId) {
+          case 'bienvenida':    return { badge: 'Guía paso a paso', done: state.welcomeSeen };
+          case 'transformador': return { badge: `${s.transformador}/15 pts`, done: s.transformador >= 15 };
+          case 'claves':        return { badge: `${s.claves}/20 pts`, done: s.claves >= 20 };
+          case 'cirugia':       return { badge: `${s.cirugiaOk}/4 aciertos · ${s.cirugia}/25 pts`, done: s.cirugiaOk >= 4 };
+          case 'constructor':   return { badge: `${s.constructor}/40 pts`, done: s.constructor >= 35 };
+          case 'record':        return { badge: `${s.total}/100 pts`, done: s.total >= 80 };
+          case 'referencias':   return { badge: 'Estándar APA 7', done: true };
+          default:              return { badge: '', done: false };
+        }
+      }
+
+      // =================================================================
+      // 10. RENDERIZADO INTERACTIVO DE LOS 7 DESTELLOS DE P3
+      // =================================================================
+      function renderWaterCycleSvg(isInteractive, activeStageId, sunLevel) {
+        const lvl = Number(sunLevel) || 2;
+        const vaporDur = lvl === 3 ? '1.35s' : (lvl === 2 ? '2.1s' : '3.3s');
+        const rainDur  = lvl === 3 ? '0.95s' : (lvl === 2 ? '1.45s' : '2.2s');
+        const sunRadius = lvl === 3 ? 20 : (lvl === 2 ? 16 : 13);
+        const haloRadius = lvl === 3 ? 31 : (lvl === 2 ? 25 : 20);
+        const cloudColor = lvl === 3 ? '#c6d9df' : (lvl === 2 ? '#e2eef1' : '#f4f8f9');
+        const evapActive = activeStageId === 'evap';
+        const condActive = activeStageId === 'cond';
+        const precActive = activeStageId === 'prec';
+
+        return `
+          <svg viewBox="0 0 360 154" class="w-full h-auto block rounded-xl border ${isInteractive ? 'border-[#a7d7ca] shadow-inner' : 'border-[#d6e5e0]'}" aria-label="Simulador gráfico del Ciclo del Agua">
+            <defs>
+              <linearGradient id="skyGradP3" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="${lvl === 3 ? '#fff3d6' : '#e6f5f1'}"/>
+                <stop offset="100%" stop-color="#f9fcfb"/>
+              </linearGradient>
+              <linearGradient id="seaGradP3" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#1b7d8c"/>
+                <stop offset="100%" stop-color="#2b9c84"/>
+              </linearGradient>
+              <linearGradient id="hillGradP3" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#2b6b5d"/>
+                <stop offset="100%" stop-color="#183631"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Cielo -->
+            <rect x="0" y="0" width="360" height="154" fill="url(#skyGradP3)" rx="10"/>
+
+            <!-- Montaña y suelo -->
+            <path d="M180 120 Q235 66 290 96 Q328 74 360 105 L360 154 L160 154 Z" fill="url(#hillGradP3)"/>
+            <!-- Río hacia el mar -->
+            <path d="M268 104 Q236 122 190 128 L190 138 Q242 132 280 112 Z" fill="#42c7ab" opacity="0.72"/>
+            <!-- Mar / Lago -->
+            <path d="M0 116 Q50 110 100 117 Q150 124 202 118 L202 154 L0 154 Z" fill="url(#seaGradP3)"/>
+
+            <!-- ZONA 1: SOL + EVAPORACIÓN -->
+            <g data-sim-stage="evap" class="${isInteractive ? 'sim-hotspot' : ''}">
+              <circle cx="52" cy="36" r="${haloRadius}" fill="#f5cb7d" class="${isInteractive ? 'sim-sun-halo' : ''}" opacity="${isInteractive ? '0.52' : '0.32'}"/>
+              <circle cx="52" cy="36" r="${sunRadius}" fill="#d9932e" stroke="${evapActive && isInteractive ? '#183631' : '#fff5df'}" stroke-width="${evapActive && isInteractive ? '2.5' : '1.5'}"/>
+              ${isInteractive ? `
+                <g style="--vapor-dur:${vaporDur}">
+                  <path d="M50 112 Q45 96 52 82" stroke="#d9932e" stroke-width="2.2" fill="none" stroke-linecap="round" class="sim-vapor-line"/>
+                  <path d="M78 114 Q73 96 80 80" stroke="#2b9c84" stroke-width="2.2" fill="none" stroke-linecap="round" class="sim-vapor-line" style="animation-delay:0.45s"/>
+                  <path d="M106 112 Q101 94 108 78" stroke="#d9932e" stroke-width="2.2" fill="none" stroke-linecap="round" class="sim-vapor-line" style="animation-delay:0.9s"/>
+                  ${lvl === 3 ? '<path d="M132 115 Q127 96 134 80" stroke="#b87419" stroke-width="2.2" fill="none" stroke-linecap="round" class="sim-vapor-line" style="animation-delay:0.25s"/>' : ''}
+                </g>
+              ` : `
+                <path d="M68 108 L68 82" stroke="#d9932e" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round"/>
+                <path d="M98 110 L98 84" stroke="#2b9c84" stroke-width="1.8" stroke-dasharray="3 3" stroke-linecap="round"/>
+              `}
+              <rect x="22" y="128" width="96" height="19" rx="9.5" fill="${evapActive && isInteractive ? '#d9932e' : 'rgba(24,54,49,0.86)'}"/>
+              <text x="70" y="140.5" text-anchor="middle" font-size="9" font-weight="700" fill="${evapActive && isInteractive ? '#0b1d19' : '#ffffff'}">☀️ 1. Evaporación</text>
+            </g>
+
+            <!-- Flecha curva Evaporación -> Condensación -->
+            <path d="M114 66 Q142 36 174 36" fill="none" stroke="#2b9c84" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.75"/>
+
+            <!-- ZONA 2: NUBE + CONDENSACIÓN -->
+            <g data-sim-stage="cond" class="${isInteractive ? 'sim-hotspot sim-cloud-group' : ''}">
+              <g transform="translate(166, 22)">
+                <circle cx="24" cy="24" r="16" fill="${cloudColor}"/>
+                <circle cx="44" cy="18" r="20" fill="${cloudColor}"/>
+                <circle cx="68" cy="22" r="17" fill="${cloudColor}"/>
+                <circle cx="84" cy="28" r="13" fill="${cloudColor}"/>
+                <rect x="22" y="24" width="64" height="17" rx="8" fill="${cloudColor}"/>
+                ${condActive && isInteractive ? '<rect x="6" y="-2" width="94" height="46" rx="22" fill="none" stroke="#d9932e" stroke-width="2" stroke-dasharray="4 3"/>' : ''}
+              </g>
+              <rect x="164" y="4" width="106" height="18" rx="9" fill="${condActive && isInteractive ? '#d9932e' : 'rgba(24,54,49,0.86)'}"/>
+              <text x="217" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="${condActive && isInteractive ? '#0b1d19' : '#ffffff'}">☁️ 2. Condensación</text>
+            </g>
+
+            <!-- ZONA 3: LLUVIA + PRECIPITACIÓN -->
+            <g data-sim-stage="prec" class="${isInteractive ? 'sim-hotspot' : ''}">
+              ${isInteractive ? `
+                <g style="--rain-dur:${rainDur}">
+                  <line x1="252" y1="64" x2="248" y2="76" stroke="#1b7d8c" stroke-width="2.2" stroke-linecap="round" class="sim-rain-drop"/>
+                  <line x1="270" y1="62" x2="266" y2="75" stroke="#2b9c84" stroke-width="2.2" stroke-linecap="round" class="sim-rain-drop" style="animation-delay:0.35s"/>
+                  <line x1="288" y1="65" x2="284" y2="77" stroke="#1b7d8c" stroke-width="2.2" stroke-linecap="round" class="sim-rain-drop" style="animation-delay:0.7s"/>
+                  ${lvl >= 2 ? '<line x1="305" y1="66" x2="301" y2="78" stroke="#183631" stroke-width="2.2" stroke-linecap="round" class="sim-rain-drop" style="animation-delay:0.2s"/>' : ''}
+                  ${lvl === 3 ? '<line x1="261" y1="68" x2="257" y2="80" stroke="#1b7d8c" stroke-width="2.2" stroke-linecap="round" class="sim-rain-drop" style="animation-delay:0.55s"/>' : ''}
+                </g>
+              ` : `
+                <line x1="262" y1="66" x2="259" y2="78" stroke="#1b7d8c" stroke-width="1.8" stroke-dasharray="2 3" stroke-linecap="round"/>
+                <line x1="284" y1="66" x2="281" y2="78" stroke="#1b7d8c" stroke-width="1.8" stroke-dasharray="2 3" stroke-linecap="round"/>
+              `}
+              <rect x="242" y="128" width="106" height="19" rx="9.5" fill="${precActive && isInteractive ? '#d9932e' : 'rgba(24,54,49,0.86)'}"/>
+              <text x="295" y="140.5" text-anchor="middle" font-size="9" font-weight="700" fill="${precActive && isInteractive ? '#0b1d19' : '#ffffff'}">🌧️ 3. Precipitación</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      function renderModal() {
+        const overlay = document.getElementById('modalOverlay');
+        const body = document.getElementById('modalBody');
+        const welcomeActions = document.getElementById('modalWelcomeActions');
+        const stepActions = document.getElementById('modalStepActions');
+        if (!overlay || !body) return;
+
+        if (!state.modalOpen) {
+          overlay.classList.add('hidden');
+          return;
+        }
+
+        overlay.classList.remove('hidden');
+        body.scrollTop = 0;
+
+        const nodeIdx = NODES.findIndex(n => n.id === state.modalNodeId);
+        const node = NODES[nodeIdx] || NODES[0];
+        const nextNode = NODES[(nodeIdx + 1) % NODES.length];
+        const info = getNodeProgressInfo(node.id);
+
+        document.getElementById('modalBadge').textContent = node.isWelcome ? '★ Bienvenida · Cómo usar' : `Paso ${node.num} de 6`;
+        document.getElementById('modalTitle').textContent = node.title;
+        document.getElementById('modalPts').textContent = info.badge;
+
+        const btnPrev = document.getElementById('btnModalPrev');
+        const btnSeeNext = document.getElementById('btnModalSeeNext360');
+        const btnNext = document.getElementById('btnModalNext');
+
+        if (node.isWelcome) {
+          welcomeActions.classList.remove('hidden');
+          stepActions.classList.add('hidden');
+        } else {
+          welcomeActions.classList.add('hidden');
+          stepActions.classList.remove('hidden');
+          btnPrev.style.visibility = nodeIdx <= 1 ? 'hidden' : 'visible';
+          btnSeeNext.textContent = `✨ Ver "${nextNode.label}" en 360°`;
+          btnNext.textContent = nodeIdx === NODES.length - 1 ? 'Volver al Paso 1 →' : `Siguiente: ${nextNode.label} →`;
+        }
+
+        // ---------- ★ BIENVENIDA (VISIÓN DIRECTA SIN SCROLL EN PC) ----------
+        if (node.id === 'bienvenida') {
+          body.innerHTML = `
+            <div class="space-y-3">
+              <p class="text-xs sm:text-sm text-[#334743] leading-snug">
+                Esta cápsula 360° cierra tu <strong>bloque básico (3/3)</strong> en EpartnerLAB y te enseña a transformar una lectura estática en un <strong>Artefacto Vivo</strong> en 3 pasos simples:
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="rounded-2xl bg-amberme-50 border border-[#ecdab9] p-3 flex flex-col gap-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-full bg-amberme-500 text-forest-950 font-extrabold flex items-center justify-center text-xs shrink-0">1</span>
+                    <h3 class="font-bold text-forest-900 text-xs sm:text-sm">Mira el cambio en vivo</h3>
+                  </div>
+                  <p class="text-xs text-[#4f635f] leading-snug">En el Paso 1 enciende cada capa para ver cómo un PDF plano se vuelve un simulador vivo.</p>
+                </div>
+                <div class="rounded-2xl bg-forest-50 border border-[#d6e5e0] p-3 flex flex-col gap-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-full bg-forest-900 text-white font-extrabold flex items-center justify-center text-xs shrink-0">2</span>
+                    <h3 class="font-bold text-forest-900 text-xs sm:text-sm">Integra P1 + P2</h3>
+                  </div>
+                  <p class="text-xs text-[#4f635f] leading-snug">Aplica tu criterio docente y la Consola DSC en el micro-reto y en el Constructor de tu artefacto.</p>
+                </div>
+                <div class="rounded-2xl bg-amberme-50 border border-[#ecdab9] p-3 flex flex-col gap-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-full bg-aurorateal-500 text-white font-extrabold flex items-center justify-center text-xs shrink-0">3</span>
+                    <h3 class="font-bold text-forest-900 text-xs sm:text-sm">Suma y descarga</h3>
+                  </div>
+                  <p class="text-xs text-[#4f635f] leading-snug">Suma hasta <strong>100 pts</strong>, completa tus <strong>3/3 piezas</strong> y descarga el <strong>PDF con normas APA 7</strong> arriba.</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // ---------- PASO 1: TRANSFORMADOR EN VIVO + SIMULADOR GRÁFICO (15 PTS) ----------
+        else if (node.id === 'transformador') {
+          const L = state.layers;
+          const activeCount = ['micro', 'uiux', 'inter', 'feedback'].filter(k => L[k]).length;
+          const activeStage = LIVE_WATER_STAGES.find(st => st.id === state.liveStageId) || LIVE_WATER_STAGES[0];
+          const sunLvl = Number(state.liveSunLevel) || 2;
+          const sunText = sunLvl === 3
+            ? 'Sol intenso: aumenta la evaporación, se cargan las nubes y llueve con mayor fuerza.'
+            : (sunLvl === 2
+              ? 'Sol moderado: evaporación constante, condensación estable y lluvia equilibrada.'
+              : 'Sol suave: evaporación lenta, nubes livianas y llovizna ligera.');
+
+          body.innerHTML = `
+            <div class="space-y-2.5">
+              <!-- Interruptores de capas Aula 2030 -->
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-forest-50 border border-[#d6e5e0] rounded-xl px-3 py-2">
+                <span class="text-xs font-bold text-forest-900">Enciende las 4 capas (+3 pts c/u):</span>
+                <div class="flex flex-wrap gap-1.5">
+                  ${[
+                    ['micro', '1. Micro-bloques'],
+                    ['uiux', '2. Jerarquía UI/UX'],
+                    ['inter', '3. Interacción ICAP'],
+                    ['feedback', '4. Feedback vivo']
+                  ].map(([k, lbl]) => `
+                    <button type="button" data-layer="${k}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${L[k] ? 'bg-forest-900 text-amberme-300 border-forest-900 shadow-sm' : 'bg-white text-[#4f635f] border-[#cdd8d3] hover:bg-amberme-50'}">
+                      ${L[k] ? '✓ ' : ''}${lbl}
+                    </button>
+                  `).join('')}
+                  <button type="button" id="btnAllLayers" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-amberme-500 hover:bg-amberme-400 text-forest-950 transition">
+                    ${activeCount === 4 ? 'Ver PDF plano' : '✨ Activar todo'}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Escenario vivo: PDF Plano -> Simulador Gráfico -->
+              <div class="live-stage-card rounded-2xl border ${activeCount === 0 ? 'bg-[#f4f4f2] border-[#d4d4d0] p-3.5' : 'bg-white border-forest-700/35 p-3 shadow-sm'}">
+                ${activeCount === 0 ? `
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10.5px] font-mono uppercase tracking-wider text-neutral-500">📄 lectura_ciclo_agua_pagina_14.pdf · Modo Pasivo</span>
+                      <span class="text-[10.5px] px-2 py-0.5 rounded bg-neutral-200 text-neutral-700 font-semibold">Alta carga cognitiva</span>
+                    </div>
+                    <p class="text-[11.5px] leading-relaxed text-neutral-700 font-serif text-justify bg-white border border-neutral-300 p-3 rounded">
+                      El ciclo hidrológico o ciclo del agua es el proceso continuo de circulación del agua entre los distintos compartimentos de la hidrosfera. Se inicia cuando la radiación solar calienta las superficies de mares, ríos y lagos provocando la evaporación del agua líquida hacia la atmósfera en forma de vapor invisible; posteriormente dicho vapor asciende, se enfría y se condensa alrededor de partículas microscópicas originando las nubes (condensación), hasta que el incremento del peso de las gotitas supera las corrientes ascendentes y cae hacia la superficie terrestre en forma de lluvia, nieve o granizo (precipitación), retornando por escorrentía superficial o infiltración subterránea. Lea el texto completo y responda el cuestionario al final del trimestre.
+                    </p>
+                    <p class="text-[11px] text-amberme-700 font-semibold">👆 Activa las capas de arriba (empezando por 1 y 2) para ver cómo este muro de texto cobra vida.</p>
+                  </div>
+                ` : `
+                  <div class="space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amberme-500 text-forest-950">Artefacto Vivo · ${activeCount}/4 capas</span>
+                        <strong class="text-xs sm:text-sm text-forest-900">💧 El Ciclo del Agua en acción</strong>
+                      </div>
+                      <span class="text-[11px] text-[#4f635f] font-semibold">${L.inter ? 'Toca el gráfico o mueve el Sol' : (L.uiux ? 'Escena visual UI/UX lista · Activa capa 3' : 'Texto segmentado en 3 micro-bloques')}</span>
+                    </div>
+
+                    ${L.uiux ? `
+                      <!-- Simulador gráfico visual (estático en capa 2; animado e interactivo en capa 3) -->
+                      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
+                        <div class="md:col-span-7 flex flex-col gap-2">
+                          ${renderWaterCycleSvg(L.inter, state.liveStageId, sunLvl)}
+                          ${L.inter ? `
+                            <div class="rounded-xl bg-amberme-50 border border-[#ecdab9] px-3 py-1.5 flex items-center gap-2.5">
+                              <span class="text-[11px] font-extrabold text-amberme-700 whitespace-nowrap">☀️ Energía del Sol:</span>
+                              <input id="simSunSlider" type="range" min="1" max="3" step="1" value="${sunLvl}" class="flex-1 accent-amberme-500 cursor-pointer" />
+                              <span class="text-[11px] font-bold text-forest-900 min-w-[44px] text-right">${sunLvl === 3 ? 'Alta' : (sunLvl === 2 ? 'Media' : 'Baja')}</span>
+                            </div>
+                          ` : ''}
+                        </div>
+
+                        <div class="md:col-span-5 flex flex-col justify-between gap-2">
+                          <div class="rounded-xl bg-forest-50 border border-[#d6e5e0] p-2.5 space-y-1.5">
+                            <div class="flex gap-1">
+                              ${LIVE_WATER_STAGES.map(st => `
+                                <button type="button" data-sim-stage="${st.id}" class="flex-1 py-1 px-1.5 rounded-lg text-[10.5px] font-bold border transition ${state.liveStageId === st.id ? 'bg-forest-900 text-white border-forest-900' : 'bg-white text-forest-900 border-[#cdd8d3] hover:bg-forest-100'}">${st.icon} ${st.label.slice(0, 5)}.</button>
+                              `).join('')}
+                            </div>
+                            <div class="text-xs text-[#172926] leading-snug pt-0.5">
+                              <strong class="text-forest-900">${activeStage.icon} ${activeStage.label}:</strong> ${activeStage.text}
+                            </div>
+                            ${L.inter ? `<p class="text-[11px] text-amberme-700 font-semibold leading-snug border-t border-[#d6e5e0] pt-1">${sunText}</p>` : ''}
+                          </div>
+
+                          ${L.feedback ? `
+                            <div class="rounded-xl bg-amberme-50 border border-[#ecdab9] p-2.5 space-y-1.5">
+                              <p class="text-[11px] font-bold text-forest-900">Mini-predicción (+3 pts): Si sube la energía del Sol, ¿qué ocurre con la evaporación?</p>
+                              <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" data-liveq="ok" class="py-1.5 px-2 rounded-lg text-[11px] font-bold border transition ${state.liveQuizAns === 'ok' ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-white border-[#cdd8d3] hover:bg-forest-50'}">Aumenta</button>
+                                <button type="button" data-liveq="err" class="py-1.5 px-2 rounded-lg text-[11px] font-bold border transition ${state.liveQuizAns === 'err' ? 'bg-red-50 border-red-300 text-red-900' : 'bg-white border-[#cdd8d3] hover:bg-forest-50'}">Se detiene</button>
+                              </div>
+                              ${state.liveQuizAns ? `<div class="text-[11px] leading-snug font-medium ${state.liveQuizAns === 'ok' ? 'text-emerald-800' : 'text-red-800'}">${state.liveQuizAns === 'ok' ? '✓ ¡Exacto! Más calor solar acelera el paso a vapor (+3 pts).' : 'Pista: mueve el deslizador del Sol a Alta y observa el vapor ascendente.'}</div>` : ''}
+                            </div>
+                          ` : `
+                            <div class="rounded-xl bg-forest-50/70 border border-dashed border-[#c5d8d2] p-2.5 text-[11px] text-[#4f635f]">
+                              Activa la capa <strong>4. Feedback vivo</strong> para sumar una micro-verificación con respuesta inmediata.
+                            </div>
+                          `}
+                        </div>
+                      </div>
+                    ` : `
+                      <!-- Solo capa 1 (Micro-bloques) o capas sin UI/UX -->
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        ${LIVE_WATER_STAGES.map(st => `
+                          <div class="rounded-xl bg-forest-50 border border-[#d6e5e0] p-2.5">
+                            <div class="text-xs font-bold text-forest-900 mb-1">${st.icon} ${st.label}</div>
+                            <p class="text-[11.5px] text-[#334743] leading-snug">${st.text}</p>
+                          </div>
+                        `).join('')}
+                      </div>
+                      <p class="text-[11px] text-amberme-700 font-semibold">✨ Ahora enciende <strong>2. Jerarquía UI/UX</strong> y <strong>3. Interacción ICAP</strong> para activar el simulador gráfico.</p>
+                    `}
+                  </div>
+                `}
+              </div>
+            </div>
+          `;
+
+          body.querySelectorAll('[data-layer]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const k = btn.dataset.layer;
+              state.layers[k] = !state.layers[k];
+              if (k === 'inter' && state.layers.inter) {
+                state.layers.micro = true;
+                state.layers.uiux = true;
+              }
+              if (k === 'feedback' && state.layers.feedback) {
+                state.layers.micro = true;
+                state.layers.uiux = true;
+              }
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+            });
+          });
+
+          const btnAll = document.getElementById('btnAllLayers');
+          if (btnAll) {
+            btnAll.addEventListener('click', () => {
+              const turnOn = activeCount < 4;
+              state.layers = { micro: turnOn, uiux: turnOn, inter: turnOn, feedback: turnOn };
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+            });
+          }
+
+          body.querySelectorAll('[data-sim-stage]').forEach(el => {
+            el.addEventListener('click', () => {
+              state.liveStageId = el.dataset.simStage;
+              saveState();
+              renderModal();
+            });
+          });
+
+          const sunSlider = document.getElementById('simSunSlider');
+          if (sunSlider) {
+            sunSlider.addEventListener('input', () => {
+              state.liveSunLevel = Number(sunSlider.value);
+              saveState();
+              renderModal();
+            });
+          }
+
+          body.querySelectorAll('[data-liveq]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.liveQuizAns = btn.dataset.liveq;
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+            });
+          });
+        }
+
+        // ---------- PASO 2: CLAVES AULA 2030 (MICROAPRENDIZAJE ESTILO GENIALLY · 20 PTS) ----------
+        else if (node.id === 'claves') {
+          const activeK = AULA_CLAVES.find(k => k.id === state.activeClaveId) || AULA_CLAVES[0];
+          body.innerHTML = `
+            <div class="space-y-3">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${AULA_CLAVES.map((k, idx) => {
+                  const isAct = k.id === activeK.id;
+                  const seen = state.clavesViewed.includes(k.id);
+                  return `
+                    <button type="button" data-clave-card="${k.id}" class="rounded-2xl p-2.5 border text-left transition ${isAct ? 'bg-forest-900 text-white border-forest-900 shadow-md' : 'bg-white border-[#cdd8d3] text-forest-950 hover:bg-forest-50'}">
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-base">${k.icon}</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${seen ? (isAct ? 'bg-amberme-500 text-forest-950' : 'bg-emerald-100 text-emerald-800') : 'bg-forest-50 text-[#6c807c]'}">${seen ? '✓' : idx + 1}</span>
+                      </div>
+                      <div class="text-[11px] font-extrabold leading-tight">${k.title}</div>
+                      <div class="text-[10px] mt-0.5 ${isAct ? 'text-amberme-300' : 'text-amberme-700'} font-bold">${k.kpi}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="rounded-2xl bg-gradient-to-br from-forest-50 to-amberme-50/70 border border-[#d6e5e0] p-3.5 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-forest-900 text-amberme-300">${activeK.icon} ${activeK.badge}</span>
+                  <span class="text-[11px] font-semibold text-[#4f635f]">${activeK.source}</span>
+                </div>
+                <h3 class="font-serif text-base font-bold text-forest-900">${activeK.title}</h3>
+                <p class="text-xs sm:text-sm text-[#172926] leading-snug">${activeK.body}</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${CLAVE_QUESTIONS.map(q => {
+                  const chosen = state.claveQuizAnswers[q.id];
+                  const ok = q.options.find(o => o.id === chosen)?.ok;
+                  return `
+                    <div class="rounded-2xl bg-white border border-[#cdd8d3] p-3 space-y-1.5">
+                      <p class="text-xs font-bold text-forest-900 leading-snug">${q.q}</p>
+                      <div class="space-y-1.5">
+                        ${q.options.map(o => {
+                          let st = 'bg-white border-[#cdd8d3] text-[#334743] hover:bg-forest-50';
+                          if (chosen === o.id) st = o.ok ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold' : 'bg-red-50 border-red-300 text-red-900';
+                          return `<button type="button" data-cq="${q.id}" data-opt="${o.id}" class="w-full text-left text-[11.5px] p-2 rounded-xl border transition leading-snug ${st}"><strong>${o.id.toUpperCase()}.</strong> ${o.text}</button>`;
+                        }).join('')}
+                      </div>
+                      ${chosen ? `<div class="text-[11px] p-2 rounded-lg leading-snug ${ok ? 'bg-emerald-50 text-emerald-900' : 'bg-red-50 text-red-900'}">${ok ? q.fbOk : q.fbErr}</div>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+
+          body.querySelectorAll('[data-clave-card]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.activeClaveId = btn.dataset.claveCard;
+              if (!state.clavesViewed.includes(state.activeClaveId)) state.clavesViewed.push(state.activeClaveId);
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+            });
+          });
+
+          body.querySelectorAll('[data-cq]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.claveQuizAnswers[btn.dataset.cq] = btn.dataset.opt;
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+            });
+          });
+        }
+
+        // ---------- PASO 3: MICRO-RETO · CIRUGÍA AL PDF PLANO (25 PTS) ----------
+        else if (node.id === 'cirugia') {
+          const s = calculateScores();
+          body.innerHTML = `
+            <div class="flex items-center justify-between bg-forest-50 border border-[#d6e5e0] rounded-xl px-3.5 py-2 mb-3 text-xs">
+              <span>Diagnósticos resueltos: <strong class="text-forest-900">${s.cirugiaOk} / 4</strong> · Intento <strong>#${state.cirugiaAttempts}</strong></span>
+              <button type="button" id="btnRetryCirugia" class="px-2.5 py-1 rounded-lg bg-white border border-[#cdd8d3] text-xs font-bold text-forest-900 hover:bg-forest-100">Reintentar</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${CIRUGIA_CASES.map(c => {
+                const ch = state.cirugiaAnswers[c.id];
+                const ok = c.options.find(o => o.id === ch)?.ok;
+                return `
+                  <div class="rounded-2xl border border-[#e2e8e5] p-3 bg-white flex flex-col justify-between gap-2">
+                    <div>
+                      <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-amberme-700">${c.title}</span>
+                      <p class="text-xs font-semibold text-forest-950 leading-snug mt-0.5">${c.symptom}</p>
+                    </div>
+                    <div class="space-y-1.5">
+                      ${c.options.map(o => {
+                        let st = 'bg-white border-[#cdd8d3] text-[#334743] hover:bg-forest-50';
+                        if (ch === o.id) st = o.ok ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold' : 'bg-red-50 border-red-300 text-red-900';
+                        return `<button type="button" data-cir="${c.id}" data-opt="${o.id}" class="w-full text-left p-2 rounded-xl border text-[11px] leading-snug transition ${st}"><strong>${o.id.toUpperCase()}.</strong> ${o.text}</button>`;
+                      }).join('')}
+                    </div>
+                    ${ch ? `<div class="text-[11px] p-2 rounded-lg leading-snug ${ok ? 'bg-emerald-50 text-emerald-900' : 'bg-red-50 text-red-900'}">${ok ? c.fbOk : c.fbErr}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+
+          body.querySelectorAll('[data-cir]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.cirugiaAnswers[btn.dataset.cir] = btn.dataset.opt;
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+            });
+          });
+
+          document.getElementById('btnRetryCirugia').addEventListener('click', () => {
+            state.cirugiaAnswers = {};
+            state.cirugiaAttempts += 1;
+            saveState();
+            renderModal();
+            updateAllVisualStates();
+            showToast(`Micro-reto reiniciado · Intento #${state.cirugiaAttempts}`);
+          });
+        }
+
+        // ---------- PASO 4: JUEGO CONSTRUCTOR CON CANDADOS P1 + P2 (40 PTS) ----------
+        else if (node.id === 'constructor') {
+          const s = calculateScores();
+          const a = state.artifact;
+          const step = state.builderStep || 1;
+
+          body.innerHTML = `
+            <div class="space-y-3">
+              <!-- Navegador de las 4 piezas del Constructor -->
+              <div class="grid grid-cols-4 gap-1.5">
+                ${[
+                  [1, '1. Candado P1', s.p1Unlocked],
+                  [2, '2. Anatomía', a.tema.trim().length >= 4 && a.bloques.trim().length >= 8],
+                  [3, '3. Candado P2', s.p2Unlocked],
+                  [4, '4. Destino', s.draftSaved]
+                ].map(([n, lbl, ok]) => `
+                  <button type="button" data-bstep="${n}" class="py-2 px-2 rounded-xl border text-[11px] font-bold transition text-center ${step === n ? 'bg-forest-900 text-amberme-300 border-forest-900 shadow-sm' : (ok ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : 'bg-white text-[#4f635f] border-[#cdd8d3] hover:bg-forest-50')}">
+                    ${ok ? '✓ ' : ''}${lbl}
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Contenido de la pieza activa del Constructor -->
+              <div class="rounded-2xl bg-amberme-50 border border-[#ecdab9] p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-amberme-700">
+                    ${step === 1 ? 'Pieza 1 · Candado P1 (Rol Docente: Propósito primero · +10 pts)' : (step === 2 ? 'Pieza 2 · Anatomía Aula 2030 (3 Micro-bloques + Mecánica)' : (step === 3 ? 'Pieza 3 · Candado P2 (Consola DSC · +10 pts)' : 'Pieza 4 · Elige plataforma y guarda tu borrador (+15 pts)'))}
+                  </span>
+                  <button type="button" id="btnLoadArtifactEx" class="px-2.5 py-1 rounded-lg bg-white border border-[#ecdab9] text-[11px] font-bold text-forest-900 hover:bg-amberme-100">
+                    Cargar ejemplo completo
+                  </button>
+                </div>
+
+                ${step === 1 ? `
+                  <div class="space-y-2">
+                    <p class="text-xs font-bold text-forest-900">Verificación P1: Antes de abrir Genially, Moodle o una IA, ¿qué defines primero?</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <button type="button" data-p1lock="ok" class="text-left p-2.5 rounded-xl border text-xs transition ${state.p1LockAns === 'ok' ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold' : 'bg-white border-[#cdd8d3] hover:bg-forest-50'}">
+                        <strong>A.</strong> La pregunta detonadora y la evidencia observable de aprendizaje.
+                      </button>
+                      <button type="button" data-p1lock="err" class="text-left p-2.5 rounded-xl border text-xs transition ${state.p1LockAns === 'err' ? 'bg-red-50 border-red-300 text-red-900' : 'bg-white border-[#cdd8d3] hover:bg-forest-50'}">
+                        <strong>B.</strong> Los colores, efectos de animación y la plantilla más llamativa.
+                      </button>
+                    </div>
+                    ${state.p1LockAns === 'err' ? `<div class="text-[11.5px] text-red-800 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5">Recuerda la Regla de Oro de P1: primero el propósito pedagógico, después la herramienta.</div>` : ''}
+                    <div>
+                      <label for="artProp" class="block text-[11px] font-bold text-forest-900 mb-1">Propósito y evidencia observable de tu Artefacto Vivo:</label>
+                      <textarea id="artProp" rows="2" placeholder="Ej. Diferenciar factores bióticos y abióticos justificando relaciones en un ecosistema local." class="w-full rounded-xl border border-[#cdd8d3] p-2.5 text-xs bg-white focus:outline-none focus:border-forest-700">${escapeHtml(a.proposito)}</textarea>
+                    </div>
+                  </div>
+                ` : (step === 2 ? `
+                  <div class="space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label for="artTema" class="block text-[11px] font-bold text-forest-900 mb-1">Tema del PDF que vas a transformar:</label>
+                        <input id="artTema" value="${escapeHtml(a.tema)}" placeholder="Ej. Exploradores de Ecosistemas" class="w-full rounded-xl border border-[#cdd8d3] px-3 py-1.5 text-xs bg-white" />
+                      </div>
+                      <div>
+                        <label for="artNivel" class="block text-[11px] font-bold text-forest-900 mb-1">Nivel / Edad:</label>
+                        <input id="artNivel" value="${escapeHtml(a.nivel)}" placeholder="Ej. 4.º Primaria (9-10 años)" class="w-full rounded-xl border border-[#cdd8d3] px-3 py-1.5 text-xs bg-white" />
+                      </div>
+                    </div>
+                    <div>
+                      <label for="artBloques" class="block text-[11px] font-bold text-forest-900 mb-1">Segmenta tu PDF en 3 micro-bloques claros:</label>
+                      <input id="artBloques" value="${escapeHtml(a.bloques)}" placeholder="Ej. 1) Qué habita un ecosistema · 2) Cadenas alimentarias · 3) Mini-desafío ecológico" class="w-full rounded-xl border border-[#cdd8d3] px-3 py-1.5 text-xs bg-white" />
+                    </div>
+                    <div>
+                      <label for="artMec" class="block text-[11px] font-bold text-forest-900 mb-1">Mecánica interactiva principal (ICAP):</label>
+                      <select id="artMec" class="w-full rounded-xl border border-[#cdd8d3] px-3 py-1.5 text-xs bg-white">
+                        ${[
+                          'Tarjetas interactivas + mini-verificación con pistas',
+                          'Simulador gráfico o deslizador causa-efecto',
+                          'Arrastrar y soltar (clasificador de conceptos)',
+                          'Escenario con toma de decisiones y feedback inmediato'
+                        ].map(opt => `<option value="${escapeHtml(opt)}" ${a.mecanica === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                ` : (step === 3 ? `
+                  <div class="space-y-2">
+                    <p class="text-xs text-[#334743]">Activa los <strong>3 candados de la Consola DSC (P2)</strong> para habilitar la creación ética con IA:</p>
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#ecdab9] cursor-pointer text-xs">
+                      <input type="checkbox" data-p2chk="d" ${state.p2Checks.d ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-amberme-500" />
+                      <span><strong class="text-amberme-700">⚡ DELEGAR:</strong> Usaré la IA solo para estructurar el primer borrador interactivo, sin ingresar datos personales de estudiantes.</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#c8dcd6] cursor-pointer text-xs">
+                      <input type="checkbox" data-p2chk="s" ${state.p2Checks.s ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-forest-900" />
+                      <span><strong class="text-forest-800">🔍 SUPERVISAR:</strong> Auditaré precisión disciplinar, sesgos, fuentes y legibilidad DUA 3.0 antes de publicar.</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-emerald-200 cursor-pointer text-xs">
+                      <input type="checkbox" data-p2chk="c" ${state.p2Checks.c ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-emerald-700" />
+                      <span><strong class="text-emerald-800">💚 CONSERVAR HUMANO:</strong> Reservaré el cierre dialogado en clase, el acompañamiento afectivo y el juicio evaluativo final.</span>
+                    </label>
+                  </div>
+                ` : `
+                  <div class="space-y-2.5">
+                    <p class="text-xs font-bold text-forest-900">¿Dónde publicarás «Mi primer Artefacto Vivo»?</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      ${[
+                        ['Genially', '🎨 Plantilla visual interactiva'],
+                        ['Moodle / H5P', '🎓 Course Presentation / Book'],
+                        ['HTML5 interactivo', '⚡ Archivo único con IA']
+                      ].map(([plat, sub]) => `
+                        <button type="button" data-plat="${plat}" class="p-2.5 rounded-xl border text-left transition ${a.plataforma === plat ? 'bg-forest-900 text-white border-forest-900 shadow' : 'bg-white text-forest-950 border-[#cdd8d3] hover:bg-forest-50'}">
+                          <strong class="block text-xs">${plat}</strong>
+                          <span class="text-[10.5px] ${a.plataforma === plat ? 'text-amberme-200' : 'text-[#6c807c]'}">${sub}</span>
+                        </button>
+                      `).join('')}
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <span class="text-[11px] font-semibold ${s.p1Unlocked && s.p2Unlocked && s.draftReady ? 'text-emerald-800' : 'text-amberme-700'}">
+                        ${s.p1Unlocked && s.p2Unlocked && s.draftReady ? '✓ Candados P1 + P2 y anatomía listos para guardar' : 'Completa Piezas 1, 2 y 3 (o pulsa «Cargar ejemplo completo»).'}
+                      </span>
+                      <button type="button" id="btnSaveArtifact" class="px-4 py-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-xs font-bold shadow transition">
+                        ${s.draftSaved ? '✓ Borrador guardado (+15 pts)' : 'Guardar Mi Artefacto Vivo (+15 pts)'}
+                      </button>
+                    </div>
+                  </div>
+                `))}
+
+                <div class="flex items-center justify-between pt-1 border-t border-[#ecdab9]/80">
+                  <button type="button" id="btnBPrev" class="px-3 py-1 rounded-lg bg-white border border-[#cdd8d3] text-[11px] font-bold text-forest-900 ${step <= 1 ? 'opacity-40 pointer-events-none' : ''}">← Pieza anterior</button>
+                  <span class="text-[11px] font-bold text-[#6c807c]">Pieza ${step} de 4</span>
+                  <button type="button" id="btnBNext" class="px-3 py-1 rounded-lg bg-forest-900 text-white text-[11px] font-bold ${step >= 4 ? 'opacity-40 pointer-events-none' : ''}">Siguiente pieza →</button>
+                </div>
+              </div>
+
+              <!-- Tarjeta oscura de confirmación (Patrón Opción B aprobado en P2) -->
+              ${s.draftSaved ? `
+                <div class="rounded-2xl bg-forest-900 text-white p-3.5 space-y-2.5 shadow-md">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="space-y-0.5 min-w-0">
+                      <span class="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amberme-500 text-forest-950">
+                        Borrador guardado en Mis Laboratorios · ${escapeHtml(a.plataforma)}
+                      </span>
+                      <p class="text-xs text-emerald-50 leading-snug">
+                        <strong>${escapeHtml(a.tema)}</strong> (${escapeHtml(a.nivel || 'Tu curso')}) — ${escapeHtml(a.proposito)}
+                      </p>
+                    </div>
+                    <button type="button" id="btnCopyDraftTxt" class="shrink-0 px-3 py-1.5 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 text-xs font-bold">
+                      Copiar Borrador
+                    </button>
+                  </div>
+                  <div class="pt-2 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <p class="text-[11.5px] text-emerald-100/90 leading-snug">
+                      <strong class="text-amberme-300">¿Listo para prototiparlo?</strong> Copia el prompt adaptado a <strong>${escapeHtml(a.plataforma)}</strong> y pégalo en <strong>Gemini, ChatGPT o Claude</strong>.
+                    </p>
+                    <button type="button" id="btnCopyArtPrompt" class="shrink-0 px-3.5 py-1.5 rounded-xl border transition text-xs font-bold ${state.promptCopied ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200' : 'bg-white/10 hover:bg-white/20 border-amberme-300/50 text-amberme-200'}">
+                      ${state.promptCopied ? '✓ Prompt copiado (+5 pts)' : '✨ Llevar mi borrador a Gemini/ChatGPT (+5 pts)'}
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+
+          body.querySelectorAll('[data-bstep]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.builderStep = Number(btn.dataset.bstep);
+              saveState();
+              renderModal();
+            });
+          });
+          document.getElementById('btnBPrev').addEventListener('click', () => {
+            if (state.builderStep > 1) { state.builderStep--; saveState(); renderModal(); }
+          });
+          document.getElementById('btnBNext').addEventListener('click', () => {
+            if (state.builderStep < 4) { state.builderStep++; saveState(); renderModal(); }
+          });
+
+          document.getElementById('btnLoadArtifactEx').addEventListener('click', () => {
+            state.p1LockAns = 'ok';
+            state.p2Checks = { d: true, s: true, c: true };
+            state.artifact = {
+              tema: 'Exploradores de Ecosistemas',
+              nivel: '4.º Primaria (9-10 años)',
+              proposito: 'Diferenciar factores bióticos y abióticos justificando relaciones en un ecosistema local.',
+              bloques: '1) Qué habita un ecosistema · 2) Cadenas alimentarias simples · 3) Mini-desafío de desequilibrio ecológico',
+              mecanica: 'Tarjetas interactivas + mini-verificación con pistas',
+              plataforma: state.artifact.plataforma || 'Genially',
+              saved: false,
+              date: ''
+            };
+            state.builderStep = 4;
+            saveState();
+            renderModal();
+            updateAllVisualStates();
+            showToast('Ejemplo Aula 2030 cargado · Pulsa «Guardar Mi Artefacto Vivo»');
+          });
+
+          body.querySelectorAll('[data-p1lock]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.p1LockAns = btn.dataset.p1lock;
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+            });
+          });
+
+          const bindField = (id, key) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('input', () => {
+              state.artifact[key] = el.value;
+              saveState();
+              updateAllVisualStates();
+            });
+          };
+          bindField('artProp', 'proposito');
+          bindField('artTema', 'tema');
+          bindField('artNivel', 'nivel');
+          bindField('artBloques', 'bloques');
+
+          const mecSel = document.getElementById('artMec');
+          if (mecSel) {
+            mecSel.addEventListener('change', e => {
+              state.artifact.mecanica = e.target.value;
+              saveState();
+            });
+          }
+
+          body.querySelectorAll('[data-p2chk]').forEach(chk => {
+            chk.addEventListener('change', () => {
+              state.p2Checks[chk.dataset.p2chk] = chk.checked;
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+            });
+          });
+
+          body.querySelectorAll('[data-plat]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.artifact.plataforma = btn.dataset.plat;
+              saveState();
+              renderModal();
+            });
+          });
+
+          const btnSave = document.getElementById('btnSaveArtifact');
+          if (btnSave) {
+            btnSave.addEventListener('click', () => {
+              const sc = calculateScores();
+              if (!sc.p1Unlocked) {
+                showToast('Completa primero la Pieza 1 (Candado P1 + propósito).');
+                state.builderStep = 1; renderModal(); return;
+              }
+              if (!sc.draftReady) {
+                showToast('Completa el tema y los 3 micro-bloques en la Pieza 2.');
+                state.builderStep = 2; renderModal(); return;
+              }
+              if (!sc.p2Unlocked) {
+                showToast('Activa los 3 candados DSC en la Pieza 3.');
+                state.builderStep = 3; renderModal(); return;
+              }
+              state.artifact.saved = true;
+              state.artifact.date = new Date().toLocaleDateString('es-AR');
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+              showToast('¡Borrador de «Mi primer Artefacto Vivo» guardado! (+15 pts)');
+            });
+          }
+
+          const btnCopyDraft = document.getElementById('btnCopyDraftTxt');
+          if (btnCopyDraft) {
+            btnCopyDraft.addEventListener('click', () => {
+              const txt = `Mi primer Artefacto Vivo (EpartnerLAB · Aula 2030)\nTema: ${state.artifact.tema} (${state.artifact.nivel})\nDestino: ${state.artifact.plataforma}\nPropósito (P1): ${state.artifact.proposito}\n3 Micro-bloques: ${state.artifact.bloques}\nMecánica: ${state.artifact.mecanica}`;
+              copyTextSafe(txt, 'Borrador copiado al portapapeles');
+            });
+          }
+
+          const btnCopyP = document.getElementById('btnCopyArtPrompt');
+          if (btnCopyP) {
+            btnCopyP.addEventListener('click', () => {
+              state.promptCopied = true;
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+              copyTextSafe(getArtifactExportPrompt(), `Prompt para ${state.artifact.plataforma} copiado (+5 pts). Pégalo en Gemini, ChatGPT o Claude.`);
+            });
+          }
+        }
+
+        // ---------- PASO 5: MI RÉCORD EPARTNERLAB + HITO 3/3 ----------
+        else if (node.id === 'record') {
+          const s = calculateScores();
+          const prevSum = state.prevHistory.reduce((acc, i) => acc + i.score, 0);
+          const credits = prevSum + s.total;
+          const avg = Math.round(credits / (state.prevHistory.length + 1));
+          const offset = (314.16 - (314.16 * s.total) / 100).toFixed(2);
+          const unlockedTrack = s.draftSaved || s.total >= 70;
+
+          body.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex flex-col sm:flex-row items-center gap-4 rounded-2xl bg-forest-900 text-white p-4">
+                <div class="relative w-24 h-24 shrink-0">
+                  <svg viewBox="0 0 120 120" class="w-24 h-24 -rotate-90">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="10"/>
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#d9932e" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="${offset}"/>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <strong class="font-serif text-2xl leading-none">${s.total}</strong>
+                    <span class="text-[10px] text-emerald-200">/ 100 pts</span>
+                  </div>
+                </div>
+                <div class="text-center sm:text-left text-xs space-y-1 flex-1">
+                  <div class="text-amberme-300 font-bold text-sm">Promedio EpartnerLAB: ${avg} / 100 · Créditos: ${credits} pts</div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1 text-[11px]">
+                    <span class="bg-white/10 rounded-lg px-2 py-1">Transform.: ${s.transformador}/15</span>
+                    <span class="bg-white/10 rounded-lg px-2 py-1">Aula 2030: ${s.claves}/20</span>
+                    <span class="bg-white/10 rounded-lg px-2 py-1">Cirugía: ${s.cirugia}/25</span>
+                    <span class="bg-white/10 rounded-lg px-2 py-1">Constructor: ${s.constructor}/40</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hito 3/3 piezas básicas -->
+              <div class="rounded-2xl border p-3 flex flex-wrap items-center justify-between gap-2 ${unlockedTrack ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-forest-50 border-[#d6e5e0] text-[#334743]'}">
+                <div class="text-xs">
+                  <strong>${unlockedTrack ? '🎉 ¡Hito 3/3 completado! Línea Rol Docente Básica lista' : '🔒 Hito 3/3 (P1 + P2 + P3):'}</strong>
+                  <span class="block text-[11px]">${unlockedTrack ? 'Ya habilitaste tu Constancia A4 y el 50 % OFF en la Ruta Intermedia de EpartnerLAB.' : 'Guarda tu borrador en el Paso 4 o supera los 70 pts para completar las 3 piezas básicas.'}</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${unlockedTrack ? 'bg-emerald-600 text-white' : 'bg-white border border-[#cdd8d3] text-forest-900'}">${unlockedTrack ? '3 / 3 ✓' : '2 / 3'}</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#4f635f] mb-1">Tu nombre (para PDF / Constancia A4)</label>
+                  <input id="inpPName" value="${escapeHtml(state.participantName)}" class="w-full rounded-xl border border-[#cdd8d3] px-3 py-1.5" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#4f635f] mb-1">Correo / ID de participante</label>
+                  <input id="inpPEmail" value="${escapeHtml(state.participantEmail)}" class="w-full rounded-xl border border-[#cdd8d3] px-3 py-1.5" />
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-amberme-50 border border-[#ecdab9] p-3 space-y-1.5">
+                <div class="flex justify-between text-xs font-bold text-forest-900">
+                  <span>Créditos acumulados (P1 + P2 + P3)</span>
+                  <span class="text-amberme-700">${credits} / 500 pts</span>
+                </div>
+                <div class="h-2 rounded-full bg-[#ebdfc9] overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-amberme-500 to-forest-700" style="width:${Math.min(100, Math.round(credits / 5))}%"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-[11px]">
+                  <div class="rounded-xl p-1.5 border ${credits >= 150 ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-white border-[#ecdab9]'}"><strong>150 pts</strong> · 10% dto.</div>
+                  <div class="rounded-xl p-1.5 border ${credits >= 300 ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-white border-[#ecdab9]'}"><strong>300 pts</strong> · 20% dto.</div>
+                  <div class="rounded-xl p-1.5 border ${credits >= 500 ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-white border-[#ecdab9]'}"><strong>500 pts</strong> · Bonificado</div>
+                </div>
+              </div>
+            </div>
+          `;
+          document.getElementById('inpPName').addEventListener('input', e => { state.participantName = e.target.value; saveState(); });
+          document.getElementById('inpPEmail').addEventListener('input', e => { state.participantEmail = e.target.value; saveState(); });
+        }
+
+        // ---------- PASO 6: REFERENCIAS APA 7.ª EDICIÓN ----------
+        else if (node.id === 'referencias') {
+          body.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs sm:text-sm text-[#4f635f]">10 fuentes verificadas (2009–2026) ordenadas A–Z con sangría francesa.</span>
+              <button type="button" id="btnCopyApa" class="px-3 py-1.5 rounded-xl border border-[#cdd8d3] bg-forest-50 hover:bg-forest-100 text-xs font-bold text-forest-900">Copiar referencias (APA 7)</button>
+            </div>
+            <ul class="space-y-2.5 text-xs sm:text-sm leading-relaxed text-[#172926]">
+              ${APA_REFERENCES.map(r => `
+                <li class="apa-item">${r.segments.map(seg => seg.italic ? `<em>${escapeHtml(seg.text)}</em>` : escapeHtml(seg.text)).join('')}<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="text-forest-800 underline hover:text-amberme-700">${escapeHtml(r.url)}</a></li>
+              `).join('')}
+            </ul>
+          `;
+          document.getElementById('btnCopyApa').addEventListener('click', () => {
+            const plain = APA_REFERENCES.map(r => `${r.segments.map(s => s.text).join('')}${r.url}`).join('\n\n');
+            copyTextSafe(plain, 'Referencias en formato APA 7 copiadas');
+          });
+        }
+      }
+
+      // =================================================================
+      // 11. GUÍA INFERIOR Y ESTADOS VISUALES
+      // =================================================================
+      function updateGuidedFooter() {
+        const node = NODES.find(n => n.id === state.focusedNodeId) || NODES[0];
+        const lbl = document.getElementById('focusedNodeLabel');
+        const btn = document.getElementById('btnOpenFocused');
+        const guideTxt = document.getElementById('friendlyGuideText');
+
+        if (lbl) lbl.textContent = node.isWelcome ? '★ Bienvenida (Cómo usar)' : `Paso ${node.num} · ${node.label}`;
+        if (btn) btn.textContent = node.isWelcome ? 'Abrir bienvenida →' : `Abrir Paso ${node.num} →`;
+        if (guideTxt) {
+          guideTxt.textContent = node.isWelcome
+            ? 'Toca el destello dorado para ver cómo usar la guía, o pulsa la flecha ▶ para ir al Paso 1.'
+            : `Estás frente al Paso ${node.num} (${node.label}). Toca el destello brillante o pulsa «Abrir Paso ${node.num}».`;
+        }
+      }
+
+      function renderStepDotsBar() {
+        const bar = document.getElementById('stepDotsBar');
+        if (!bar) return;
+        bar.innerHTML = NODES.map(n => {
+          const info = getNodeProgressInfo(n.id);
+          const isFocused = state.focusedNodeId === n.id;
+          let cls = 'text-emerald-100/85 hover:bg-white/10';
+          if (isFocused) cls = 'bg-amberme-500 text-forest-950 shadow-md scale-105';
+          else if (n.isWelcome) cls = 'bg-amberme-500/20 text-amberme-200 border border-amberme-400/40 hover:bg-amberme-500/35';
+          else if (info.done) cls = 'bg-emerald-500/25 text-emerald-200 hover:bg-emerald-500/35';
+
+          return `
+            <button type="button" data-stepbar="${n.id}" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition ${cls}">
+              <span>${info.done && !n.isWelcome ? '✓' : n.num}</span>
+              <span class="${isFocused || n.isWelcome ? 'inline' : 'hidden sm:inline'}">${n.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        bar.querySelectorAll('[data-stepbar]').forEach(btn => {
+          btn.addEventListener('click', () => openNodeModal(btn.dataset.stepbar, true));
+        });
+      }
+
+      function updateAllVisualStates() {
+        const s = calculateScores();
+        document.getElementById('bannerScore').textContent = `${s.total} / 100`;
+        document.getElementById('progressFill').style.width = `${s.total}%`;
+
+        NODES.forEach(node => {
+          const el = document.querySelector(`[data-flare="${node.id}"]`);
+          if (!el) return;
+          const info = getNodeProgressInfo(node.id);
+          const isFocused = state.focusedNodeId === node.id;
+
+          const cta = el.querySelector('.flare-cta');
+          const badgeNum = el.querySelector('.flare-badge-num');
+          const pill = el.querySelector('.flare-pill');
+
+          if (cta) cta.classList.toggle('hidden', !(isFocused && !state.modalOpen));
+          if (badgeNum && !node.isWelcome) {
+            badgeNum.textContent = info.done ? '✓' : node.num;
+            badgeNum.className = `flare-badge-num inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-extrabold ${info.done ? 'bg-emerald-400 text-forest-950' : (isFocused ? 'bg-amberme-400 text-forest-950' : 'bg-white/20 text-white')}`;
+          }
+          if (pill && !node.isWelcome) {
+            pill.style.borderColor = isFocused ? '#f5cb7d' : (info.done ? 'rgba(52,211,153,0.7)' : 'rgba(255,255,255,0.25)');
+          }
+        });
+
+        updateGuidedFooter();
+        renderStepDotsBar();
+      }
+
+      // =================================================================
+      // 12. DESCARGA PDF ÚNICO · TIPOGRAFÍA UNIFICADA (PLUS JAKARTA SANS),
+      //     PALETA MARIAESTHERESPINOZA.COM Y ESTÁNDAR APA 7.ª EDICIÓN
+      // =================================================================
+      const PDF_FONT_CACHE = { loaded: false, failed: false, regular: null, bold: null, italic: null };
+
+      function arrayBufferToBase64(buffer) {
+        const bytes = new Uint8Array(buffer);
+        const chunk = 0x8000;
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+
+      // Carga estática (con caché y timeout seguro) de Plus Jakarta Sans TTF para jsPDF
+      async function ensureBrandPdfFonts(doc) {
+        if (!PDF_FONT_CACHE.loaded && !PDF_FONT_CACHE.failed) {
+          const base = 'https://cdn.jsdelivr.net/gh/tokotype/PlusJakartaSans@master/fonts/ttf/';
+          const fetchTtf = async (file) => {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 3500);
+            try {
+              const res = await fetch(base + file, { signal: ctrl.signal });
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return arrayBufferToBase64(await res.arrayBuffer());
+            } finally {
+              clearTimeout(timer);
+            }
+          };
+          try {
+            const [reg, bold, ital] = await Promise.all([
+              fetchTtf('PlusJakartaSans-Regular.ttf'),
+              fetchTtf('PlusJakartaSans-Bold.ttf'),
+              fetchTtf('PlusJakartaSans-Italic.ttf')
+            ]);
+            PDF_FONT_CACHE.regular = reg;
+            PDF_FONT_CACHE.bold = bold;
+            PDF_FONT_CACHE.italic = ital;
+            PDF_FONT_CACHE.loaded = true;
+          } catch (e) {
+            PDF_FONT_CACHE.failed = true;
+          }
+        }
+
+        if (PDF_FONT_CACHE.loaded) {
+          try {
+            doc.addFileToVFS('PlusJakartaSans-Regular.ttf', PDF_FONT_CACHE.regular);
+            doc.addFont('PlusJakartaSans-Regular.ttf', 'PlusJakartaSans', 'normal');
+            doc.addFileToVFS('PlusJakartaSans-Bold.ttf', PDF_FONT_CACHE.bold);
+            doc.addFont('PlusJakartaSans-Bold.ttf', 'PlusJakartaSans', 'bold');
+            doc.addFileToVFS('PlusJakartaSans-Italic.ttf', PDF_FONT_CACHE.italic);
+            doc.addFont('PlusJakartaSans-Italic.ttf', 'PlusJakartaSans', 'italic');
+            return { family: 'PlusJakartaSans', isUnicode: true };
+          } catch (e) {
+            PDF_FONT_CACHE.failed = true;
+          }
+        }
+        return { family: 'helvetica', isUnicode: false };
+      }
+
+      // Sanitiza símbolos que rompen el espaciado en jsPDF (evita huecos, "!'", saltos corruptos)
+      function cleanPdfText(raw, isUnicode) {
+        let txt = String(raw || '')
+          .replace(/≠/g, 'no equivale a')
+          .replace(/→/g, 'a')
+          .replace(/->/g, 'a')
+          .replace(/…/g, '...')
+          .replace(/[“”]/g, '"')
+          .replace(/[‘’]/g, "'")
+          .replace(/\u00A0/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (!isUnicode) {
+          // WinAnsi seguro para respaldo helvetica: reemplaza guiones largos y cualquier char > 255
+          txt = txt
+            .replace(/[–—]/g, '-')
+            .replace(/·/g, '|')
+            .replace(/[^\x20-\xFF]/g, '');
+        }
+        return txt;
+      }
+
+      async function downloadUnifiedPDF() {
+        try {
+          if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
+          showToast('Preparando PDF con identidad EpartnerLAB y APA 7...');
+
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+          const fontInfo = await ensureBrandPdfFonts(doc);
+          const F = fontInfo.family;
+          const U = fontInfo.isUnicode;
+          const clean = (t) => cleanPdfText(t, U);
+
+          const pageW = doc.internal.pageSize.getWidth();
+          const pageH = doc.internal.pageSize.getHeight();
+          const margin = 16;
+          const contentW = pageW - margin * 2;
+          const footerLimit = pageH - 18;
+          let y = 41;
+
+          // Paleta oficial mariaestherespinoza.com + EpartnerLAB
+          const C = {
+            forest900: [24, 54, 49],
+            forest800: [33, 71, 64],
+            forest50:  [243, 247, 245],
+            mintLine:  [214, 229, 224],
+            amber500:  [217, 147, 46],
+            amber700:  [143, 88, 17],
+            amber50:   [253, 248, 238],
+            amberLine: [236, 218, 185],
+            tealLink:  [28, 107, 92],
+            ink900:    [23, 41, 38],
+            ink700:    [51, 71, 67],
+            ink500:    [108, 128, 124],
+            white:     [255, 255, 255]
+          };
+
+          const setFont = (style, size, color) => {
+            doc.setFont(F, style);
+            doc.setFontSize(size);
+            if (color) doc.setTextColor(color[0], color[1], color[2]);
+          };
+
+          const ensureSpace = (need) => {
+            if (y + need > footerLimit) {
+              doc.addPage();
+              y = 18;
+            }
+          };
+
+          // ---------- 1. BANNER EDITORIAL PRINCIPAL ----------
+          doc.setFillColor(...C.forest900);
+          doc.rect(0, 0, pageW, 33, 'F');
+          doc.setFillColor(...C.amber500);
+          doc.rect(0, 33, pageW, 1.3, 'F');
+
+          // Emblema circular ME
+          doc.setDrawColor(...C.amber500);
+          doc.setLineWidth(0.5);
+          doc.setFillColor(33, 71, 64);
+          doc.circle(margin + 6, 16.5, 6, 'FD');
+          setFont('bold', 10, [245, 203, 125]);
+          doc.text('ME', margin + 6, 17.8, { align: 'center' });
+
+          // Píldora y título unificado
+          const headX = margin + 15.5;
+          doc.setFillColor(...C.amber500);
+          doc.roundedRect(headX, 6.2, 46, 5.2, 2.4, 2.4, 'F');
+          setFont('bold', 7.2, C.forest900);
+          doc.text(clean('DOCENTE · P3 AULA 2030'), headX + 23, 9.8, { align: 'center' });
+
+          setFont('bold', 16.5, C.white);
+          doc.text(clean('Del PDF plano al Artefacto Vivo'), headX, 20.5);
+
+          setFont('normal', 8.6, [215, 232, 227]);
+          const participantStr = clean(state.participantName || 'Docente EpartnerLAB');
+          doc.text(clean(`EpartnerLAB  |  ${participantStr}  |  ${new Date().toLocaleDateString('es-AR')}`), headX, 27.2);
+
+          // ---------- 2. FRANJA DUAL (QUÉ APRENDES | QUÉ TE LLEVAS) ----------
+          const colGap = 4;
+          const colW = (contentW - colGap) / 2;
+          const boxY = 39;
+          const boxH = 18.5;
+
+          doc.setFillColor(...C.amber50);
+          doc.setDrawColor(...C.amberLine);
+          doc.setLineWidth(0.35);
+          doc.roundedRect(margin, boxY, colW, boxH, 2.2, 2.2, 'FD');
+          setFont('bold', 7.4, C.amber700);
+          doc.text(clean('QUÉ APRENDES'), margin + 3.2, boxY + 4.8);
+          setFont('normal', 8.2, C.ink700);
+          const learnLines = doc.splitTextToSize(clean('Transformar una lectura pasiva en una micro-experiencia interactiva bajo el enfoque Aula 2030.'), colW - 6.4);
+          learnLines.forEach((ln, i) => doc.text(ln, margin + 3.2, boxY + 9.4 + i * 3.9));
+
+          const rightX = margin + colW + colGap;
+          doc.setFillColor(...C.forest50);
+          doc.setDrawColor(...C.mintLine);
+          doc.roundedRect(rightX, boxY, colW, boxH, 2.2, 2.2, 'FD');
+          setFont('bold', 7.4, C.forest800);
+          doc.text(clean('QUÉ TE LLEVAS'), rightX + 3.2, boxY + 4.8);
+          setFont('normal', 8.2, C.ink700);
+          const takeLines = doc.splitTextToSize(clean('Borrador estructurado de «Mi primer Artefacto Vivo» listo para Genially, Moodle/H5P o HTML5.'), colW - 6.4);
+          takeLines.forEach((ln, i) => doc.text(ln, rightX + 3.2, boxY + 9.4 + i * 3.9));
+
+          y = boxY + boxH + 6.5;
+
+          // Helper: Encabezado de sección unificado
+          const addSec = (title) => {
+            ensureSpace(14);
+            doc.setFillColor(...C.forest50);
+            doc.setDrawColor(...C.mintLine);
+            doc.setLineWidth(0.3);
+            doc.roundedRect(margin, y, contentW, 7.6, 1.8, 1.8, 'FD');
+            doc.setFillColor(...C.amber500);
+            doc.rect(margin, y, 1.8, 7.6, 'F');
+            setFont('bold', 10.2, C.forest900);
+            doc.text(clean(title), margin + 4.5, y + 5.1);
+            y += 11.2;
+          };
+
+          // Helper: Párrafo con control línea por línea (nunca corta palabras ni deja huecos)
+          const addLinesBlock = (text, opts = {}) => {
+            const {
+              indent = 0,
+              style = 'normal',
+              size = 9,
+              color = C.ink700,
+              lineH = 4.6,
+              gapAfter = 2.2,
+              labelPrefix = ''
+            } = opts;
+
+            const maxW = contentW - indent;
+            if (labelPrefix) {
+              setFont('bold', size, C.forest900);
+              const prefixClean = clean(labelPrefix) + ' ';
+              const prefixW = doc.getTextWidth(prefixClean);
+              const bodyClean = clean(text);
+              setFont(style, size, color);
+              const firstLineMax = Math.max(20, maxW - prefixW);
+              const firstSplit = doc.splitTextToSize(bodyClean, firstLineMax);
+              const firstLine = firstSplit[0] || '';
+              const restText = bodyClean.slice(firstLine.length).trim();
+              const restLines = restText ? doc.splitTextToSize(restText, maxW) : [];
+
+              ensureSpace(lineH * (1 + restLines.length) + gapAfter);
+              setFont('bold', size, C.forest900);
+              doc.text(prefixClean, margin + indent, y);
+              setFont(style, size, color);
+              doc.text(firstLine, margin + indent + prefixW, y);
+              y += lineH;
+              restLines.forEach(ln => {
+                ensureSpace(lineH + 1);
+                setFont(style, size, color);
+                doc.text(ln, margin + indent, y);
+                y += lineH;
+              });
+              y += gapAfter;
+              return;
+            }
+
+            setFont(style, size, color);
+            const lines = doc.splitTextToSize(clean(text), maxW);
+            lines.forEach(ln => {
+              ensureSpace(lineH + 1);
+              setFont(style, size, color);
+              doc.text(ln, margin + indent, y);
+              y += lineH;
+            });
+            y += gapAfter;
+          };
+
+          // ---------- SECCIÓN 1: LOS 4 PILARES AULA 2030 (TARJETAS PROLIJAS) ----------
+          addSec('1. Los 4 pilares del enfoque Aula 2030 (PDF plano a Artefacto Vivo)');
+
+          AULA_CLAVES.forEach((k, idx) => {
+            const titleStr = clean(`${idx + 1}. ${k.title}`);
+            const metaStr = clean(`${k.kpi}  |  ${k.source}`);
+            const bodyStr = clean(k.body);
+
+            setFont('normal', 8.8, C.ink700);
+            const bLines = doc.splitTextToSize(bodyStr, contentW - 8);
+            const cardH = 12.2 + bLines.length * 4.4 + 2.4;
+            ensureSpace(cardH + 2.5);
+
+            doc.setFillColor(...C.white);
+            doc.setDrawColor(...C.mintLine);
+            doc.setLineWidth(0.32);
+            doc.roundedRect(margin, y, contentW, cardH, 2.2, 2.2, 'FD');
+
+            setFont('bold', 9.4, C.forest900);
+            doc.text(titleStr, margin + 4, y + 5.2);
+
+            setFont('italic', 8, C.amber700);
+            doc.text(metaStr, margin + 4, y + 9.4);
+
+            setFont('normal', 8.8, C.ink700);
+            bLines.forEach((ln, i) => {
+              doc.text(ln, margin + 4, y + 14 + i * 4.4);
+            });
+
+            y += cardH + 2.8;
+          });
+
+          y += 1.5;
+
+          // ---------- SECCIÓN 2: LOS 5 INGREDIENTES MÍNIMOS (LISTA LIMPIA) ----------
+          addSec('2. Los 5 ingredientes mínimos de todo Artefacto Vivo');
+
+          const ingredients = [
+            ['1. Propósito y pregunta detonadora (Candado P1):', 'Define primero qué comprenderá el estudiante y cuál será su evidencia observable antes de elegir la herramienta.'],
+            ['2. Micro-bloques con jerarquía visual:', 'Dosifica el contenido en bloques breves y escaneables para reducir la carga cognitiva extrínseca.'],
+            ['3. Interacción con sentido cognitivo (ICAP):', 'Cada clic, tarjeta o simulador invita a explorar, predecir o decidir, evitando pirotecnia sin propósito.'],
+            ['4. Retroalimentación formativa inmediata:', 'Ofrece pistas y devoluciones cálidas en el momento oportuno para explicar el porqué de cada respuesta.'],
+            ['5. Supervisión y cierre humano (Candado P2):', 'Aplica la Consola DSC: delega borradores sin datos personales, supervisa rigor y conserva humano el cierre en clase.']
+          ];
+
+          ingredients.forEach(([lbl, desc]) => {
+            addLinesBlock(desc, { indent: 2, labelPrefix: lbl, size: 8.8, lineH: 4.4, gapAfter: 1.8 });
+          });
+
+          y += 1.5;
+
+          // ---------- SECCIÓN 3: BORRADOR Y RÉCORD EPARTNERLAB ----------
+          const s = calculateScores();
+          const a = state.artifact;
+
+          addSec('3. Tu borrador de «Mi primer Artefacto Vivo» y Récord EpartnerLAB');
+
+          // Franja destacada de calificación P3
+          ensureSpace(12);
+          doc.setFillColor(...C.forest900);
+          doc.roundedRect(margin, y, contentW, 9.5, 2, 2, 'F');
+          setFont('bold', 9.2, [245, 203, 125]);
+          doc.text(clean(`Calificación P3: ${s.total} / 100 pts`), margin + 4, y + 6.1);
+          setFont('normal', 8.2, [226, 240, 236]);
+          doc.text(
+            clean(`Transformador ${s.transformador}/15  |  Aula 2030 ${s.claves}/20  |  Cirugía ${s.cirugia}/25  |  Constructor ${s.constructor}/40`),
+            pageW - margin - 4,
+            y + 6.1,
+            { align: 'right' }
+          );
+          y += 13;
+
+          addLinesBlock(`${a.tema || 'Pendiente de completar'} (${a.nivel || 'Nivel sin especificar'})  |  Destino elegido: ${a.plataforma}`, {
+            indent: 2, labelPrefix: 'Tema y Nivel:', size: 8.9, lineH: 4.5, gapAfter: 1.8
+          });
+          addLinesBlock(a.proposito || 'Pendiente de completar en el Paso 4.', {
+            indent: 2, labelPrefix: 'Propósito (Candado P1):', size: 8.9, lineH: 4.5, gapAfter: 1.8
+          });
+          addLinesBlock(a.bloques || 'Pendiente de completar en el Paso 4.', {
+            indent: 2, labelPrefix: '3 Micro-bloques:', size: 8.9, lineH: 4.5, gapAfter: 1.8
+          });
+          addLinesBlock(a.mecanica, {
+            indent: 2, labelPrefix: 'Mecánica interactiva:', size: 8.9, lineH: 4.5, gapAfter: 3
+          });
+
+          // Caja visual del Prompt listo para copiar (párrafo por punto, sin espacios desiguales)
+          const promptParas = getArtifactExportPrompt().split('\n').map(p => clean(p)).filter(Boolean);
+          setFont('bold', 9, C.forest900);
+          ensureSpace(14);
+          doc.text(clean(`Prompt listo para ${a.plataforma} (copiar en Gemini, ChatGPT o Claude):`), margin, y);
+          y += 4.5;
+
+          const promptBoxPadX = 4.5;
+          const promptInnerW = contentW - promptBoxPadX * 2;
+          setFont('normal', 8.5, C.ink700);
+          const promptWrappedGroups = promptParas.map(p => doc.splitTextToSize(p, promptInnerW));
+          const totalPromptLines = promptWrappedGroups.reduce((acc, grp) => acc + grp.length, 0);
+          const promptBoxH = totalPromptLines * 4.3 + (promptWrappedGroups.length - 1) * 2.1 + 7;
+
+          if (y + promptBoxH <= footerLimit) {
+            doc.setFillColor(...C.amber50);
+            doc.setDrawColor(...C.amberLine);
+            doc.setLineWidth(0.32);
+            doc.roundedRect(margin, y, contentW, promptBoxH, 2.2, 2.2, 'FD');
+            doc.setFillColor(...C.amber500);
+            doc.rect(margin, y, 1.8, promptBoxH, 'F');
+
+            let py = y + 5.2;
+            setFont('normal', 8.5, C.ink700);
+            promptWrappedGroups.forEach((grp) => {
+              grp.forEach(ln => {
+                doc.text(ln, margin + promptBoxPadX, py);
+                py += 4.3;
+              });
+              py += 2.1;
+            });
+            y += promptBoxH + 5;
+          } else {
+            // Si el prompt es muy largo para el resto de página, fluye limpio respetando saltos
+            promptWrappedGroups.forEach((grp) => {
+              grp.forEach(ln => {
+                ensureSpace(5);
+                setFont('normal', 8.5, C.ink700);
+                doc.text(ln, margin + 3, y);
+                y += 4.3;
+              });
+              y += 2;
+            });
+            y += 3;
+          }
+
+          // ---------- SECCIÓN 4: REFERENCIAS (APA 7.ª EDICIÓN · SANGRÍA FRANCESA 12.7 MM) ----------
+          if (y > pageH - 55) {
+            doc.addPage();
+            y = 18;
+          }
+          addSec('Referencias (APA 7.ª edición)');
+
+          const hang = 12.7; // 0.5 pulgadas exactas
+          const apaFontSize = 9.1;
+          const apaLineH = 5.0;
+
+          APA_REFERENCES.forEach(ref => {
+            const tokens = [];
+            ref.segments.forEach(seg => {
+              // Preserva espacios internos exactos y sanitiza solo caracteres problemáticos
+              const rawText = U
+                ? String(seg.text || '').replace(/\u00A0/g, ' ')
+                : String(seg.text || '').replace(/[–—]/g, '-').replace(/[^\x20-\xFF]/g, '');
+              rawText.split(/(\s+)/).filter(Boolean).forEach(piece => {
+                tokens.push({ text: piece, style: seg.italic ? 'italic' : 'normal', isUrl: false });
+              });
+            });
+
+            // Divide URLs largas en segmentos naturales (sin cortar de forma brusca)
+            const urlParts = ref.url.match(/.{1,42}/g) || [ref.url];
+            urlParts.forEach(ch => {
+              tokens.push({ text: ch, style: 'normal', isUrl: true, url: ref.url });
+            });
+
+            // Agrupa tokens en líneas respetando sangría francesa exacta
+            const lines = [];
+            let cur = [];
+            let curW = 0;
+
+            tokens.forEach(tok => {
+              doc.setFont(F, tok.style);
+              doc.setFontSize(apaFontSize);
+              const tw = doc.getTextWidth(tok.text);
+              const maxW = lines.length === 0 ? contentW : (contentW - hang);
+
+              if (curW + tw > maxW && cur.length > 0) {
+                // Evitar dejar espacio colgante al final de la línea
+                while (cur.length > 0 && /^\s+$/.test(cur[cur.length - 1].text)) {
+                  cur.pop();
+                }
+                lines.push(cur);
+                cur = [];
+                curW = 0;
+                if (/^\s+$/.test(tok.text)) return;
+              }
+              cur.push({ ...tok, tw });
+              curW += tw;
+            });
+            if (cur.length) lines.push(cur);
+
+            ensureSpace(lines.length * apaLineH + 2.8);
+            lines.forEach((lineTokens, idx) => {
+              let x = idx === 0 ? margin : (margin + hang);
+              lineTokens.forEach(tok => {
+                doc.setFont(F, tok.style);
+                doc.setFontSize(apaFontSize);
+                if (tok.isUrl) {
+                  doc.setTextColor(...C.tealLink);
+                  doc.textWithLink(tok.text, x, y, { url: tok.url });
+                } else {
+                  doc.setTextColor(...C.ink900);
+                  doc.text(tok.text, x, y);
+                }
+                x += tok.tw;
+              });
+              y += apaLineH;
+            });
+            y += 2.6;
+          });
+
+          // ---------- PIE DE PÁGINA UNIFICADO EN TODAS LAS PÁGINAS ----------
+          const pages = doc.internal.getNumberOfPages();
+          for (let i = 1; i <= pages; i++) {
+            doc.setPage(i);
+            doc.setDrawColor(...C.mintLine);
+            doc.setLineWidth(0.3);
+            doc.line(margin, pageH - 12, pageW - margin, pageH - 12);
+            setFont('normal', 7.8, C.ink500);
+            doc.text(clean('© 2026 María Esther Espinoza Juárez  |  EpartnerLAB  |  Todos los derechos reservados (P3)'), margin, pageH - 7.5);
+            doc.text(clean(`Página ${i} de ${pages}`), pageW - margin, pageH - 7.5, { align: 'right' });
+          }
+
+          doc.save('Taller_Expres_Artefacto_Vivo_360_EpartnerLAB.pdf');
+          showToast('PDF descargado con tipografía unificada y Referencias APA 7.');
+        } catch (err) {
+          console.error(err);
+          window.print();
+        }
+      }
+
+      function download360ImagePNG() {
+        try {
+          showToast('Generando imagen 360° luminosa (4096×2048 px)...');
+          const exportCanvas = document.createElement('canvas');
+          drawEquirectangularPanorama(exportCanvas, 4096, 2048, false);
+          const link = document.createElement('a');
+          link.download = `Artefacto_Vivo_360_${state.panoramaTheme}_EpartnerLAB_4K.png`;
+          link.href = exportCanvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('¡Imagen 360° descargada en 4K!');
+        } catch (err) {
+          showToast('No se pudo exportar la imagen 4K en este navegador.');
+        }
+      }
+
+      // =================================================================
+      // 13. UTILIDADES Y EVENTOS GLOBALES
+      // =================================================================
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.remove('opacity-0', 'translate-y-2');
+        t.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          t.classList.add('opacity-0', 'translate-y-2');
+          t.classList.remove('opacity-100', 'translate-y-0');
+        }, 3000);
+      }
+
+      function copyTextSafe(text, msg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(msg || 'Copiado al portapapeles');
+        } catch (e) {
+          showToast('Selecciona y copia manualmente el texto.');
+        }
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        saveState();
+        const vStage = document.getElementById('viewerStage');
+        const eStage = document.getElementById('equirectStage');
+        const lbl = document.getElementById('studioBtnLabel');
+
+        if (mode === 'equirect') {
+          vStage.classList.add('hidden');
+          eStage.classList.remove('hidden');
+          if (lbl) lbl.textContent = 'Volver al 360°';
+          refreshPanoramaEverywhere();
+        } else {
+          eStage.classList.add('hidden');
+          vStage.classList.remove('hidden');
+          if (lbl) lbl.textContent = 'Imagen 360°';
+          resizeViewer();
+        }
+      }
+
+      function bindGlobalEvents() {
+        document.getElementById('btnOpenWelcome').addEventListener('click', () => {
+          setMode('viewer');
+          openNodeModal('bienvenida', false);
+        });
+        document.getElementById('btnToggleStudio').addEventListener('click', () => {
+          setMode(state.mode === 'viewer' ? 'equirect' : 'viewer');
+        });
+        document.getElementById('btnBackToViewer').addEventListener('click', () => setMode('viewer'));
+        document.getElementById('btnDownload360Png').addEventListener('click', download360ImagePNG);
+        document.getElementById('btnDownloadUnifiedPDF').addEventListener('click', downloadUnifiedPDF);
+        document.getElementById('btnTopRecord').addEventListener('click', () => {
+          setMode('viewer');
+          openNodeModal('record', true);
+        });
+
+        let summaryVisible = true;
+        document.getElementById('btnToggleSummary').addEventListener('click', () => {
+          summaryVisible = !summaryVisible;
+          document.getElementById('summaryCardsGrid').classList.toggle('hidden', !summaryVisible);
+          document.getElementById('btnToggleSummary').textContent = summaryVisible ? '▲ Ocultar' : '▼ Qué aprendes / Qué te llevas';
+          setTimeout(resizeViewer, 60);
+        });
+
+        document.getElementById('btnPanPrev').addEventListener('click', () => focusCameraOnNode(getPrevNodeId(state.focusedNodeId), false));
+        document.getElementById('btnPanNext').addEventListener('click', () => focusCameraOnNode(getNextNodeId(state.focusedNodeId), false));
+        document.getElementById('btnOpenFocused').addEventListener('click', () => openNodeModal(state.focusedNodeId, false));
+
+        document.getElementById('btnStartStep1').addEventListener('click', () => {
+          state.welcomeSeen = true;
+          travelToNodeWithGlide('transformador');
+        });
+        document.getElementById('btnExplore360').addEventListener('click', () => closeModalAndOrganizeNext(true));
+        document.getElementById('btnCloseModal').addEventListener('click', () => closeModalAndOrganizeNext(true));
+        document.getElementById('modalOverlay').addEventListener('click', e => {
+          if (e.target.id === 'modalOverlay') closeModalAndOrganizeNext(true);
+        });
+        document.getElementById('btnModalSeeNext360').addEventListener('click', () => closeModalAndOrganizeNext(true));
+        document.getElementById('btnModalPrev').addEventListener('click', () => {
+          const prevId = getPrevNodeId(state.modalNodeId);
+          travelToNodeWithGlide(prevId === 'bienvenida' ? 'transformador' : prevId);
+        });
+        document.getElementById('btnModalNext').addEventListener('click', () => {
+          const nextId = getNextNodeId(state.modalNodeId);
+          travelToNodeWithGlide(nextId === 'bienvenida' ? 'transformador' : nextId);
+        });
+
+        window.addEventListener('keydown', e => {
+          if (state.mode !== 'viewer') return;
+          if (e.key === 'Escape' && state.modalOpen) closeModalAndOrganizeNext(true);
+          else if (!state.modalOpen && e.key === 'ArrowRight') focusCameraOnNode(getNextNodeId(state.focusedNodeId), false);
+          else if (!state.modalOpen && e.key === 'ArrowLeft') focusCameraOnNode(getPrevNodeId(state.focusedNodeId), false);
+        });
+
+        document.querySelectorAll('[data-p360]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.panoramaTheme = btn.dataset.p360;
+            saveState();
+            document.querySelectorAll('[data-p360]').forEach(b => {
+              const act = b.dataset.p360 === state.panoramaTheme;
+              b.className = act
+                ? 'px-2.5 py-2 rounded-lg text-xs font-bold bg-amberme-500 text-forest-950 transition'
+                : 'px-2.5 py-2 rounded-lg text-xs font-semibold bg-white/10 text-emerald-100 hover:bg-white/20 transition';
+            });
+            refreshPanoramaEverywhere();
+            showToast('Atmósfera 360° actualizada');
+          });
+        });
+
+        const guideChk = document.getElementById('chkShowGuides');
+        if (guideChk) {
+          guideChk.checked = state.showGuides;
+          guideChk.addEventListener('change', () => {
+            state.showGuides = guideChk.checked;
+            saveState();
+            refreshPanoramaEverywhere();
+          });
+        }
+
+        const btnReset = document.getElementById('btnResetProgress');
+        btnReset.addEventListener('click', () => {
+          if (!resetArmed) {
+            resetArmed = true;
+            btnReset.textContent = '¿Confirmar reinicio?';
+            btnReset.classList.add('bg-red-50', 'text-red-800', 'border-red-300');
+            resetTimer = setTimeout(() => {
+              resetArmed = false;
+              btnReset.textContent = 'Reiniciar taller';
+              btnReset.classList.remove('bg-red-50', 'text-red-800', 'border-red-300');
+            }, 3500);
+            return;
+          }
+          clearTimeout(resetTimer);
+          resetArmed = false;
+          btnReset.textContent = 'Reiniciar taller';
+          btnReset.classList.remove('bg-red-50', 'text-red-800', 'border-red-300');
+          localStorage.removeItem(STORAGE_KEY);
+          state = getDefaultState();
+          refreshPanoramaEverywhere();
+          focusCameraOnNode('bienvenida', true);
+          renderModal();
+          updateAllVisualStates();
+          showToast('Taller reiniciado · Volviendo a la Bienvenida');
+        });
+      }
+
+      function startApp() {
+        try {
+          initThreeViewer();
+          buildFlaresDOM();
+          bindGlobalEvents();
+          refreshPanoramaEverywhere();
+          setMode(state.mode || 'viewer');
+          focusCameraOnNode(state.modalOpen ? state.modalNodeId : state.focusedNodeId, true);
+          renderModal();
+          updateAllVisualStates();
+          animateLoop();
+
+          window.addEventListener('message', function (e) {
+            if (!e.data || e.data.type !== 'EPARTNERLAB_INIT' || !e.data.payload) return;
+            const p = e.data.payload;
+            let changed = false;
+            if (p.name && (!state.participantName || state.participantName === 'Docente EpartnerLAB')) {
+              state.participantName = String(p.name).trim();
+              changed = true;
+            }
+            if (p.email && (!state.participantEmail || state.participantEmail === 'docente@epartnerlab.org')) {
+              state.participantEmail = String(p.email).trim();
+              changed = true;
+            }
+            if (changed) {
+              saveState();
+              if (state.modalOpen && state.modalNodeId === 'record') renderModal();
+            }
+          });
+        } catch (err) {
+          console.error('Error iniciando Recorrido 360° P3:', err);
+        }
+      }
+
+      if (document.readyState === 'complete') {
+        startApp();
+      } else {
+        window.onload = startApp;
+      }
+    })();
+  </script>
+  <script src="../assets/content-guard.js"></script>
+</body>
+</html>

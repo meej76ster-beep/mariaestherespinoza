@@ -1946,8 +1946,9 @@
         format: 'Taller exprés',
         duration: '12 min',
         title: 'Del PDF plano al Artefacto Vivo',
+        interactiveUrl: 'epartnerlab-piezas/p3-pdf-artefacto-vivo.html',
         learns: 'Transformar una lectura pasiva en una micro-experiencia interactiva bajo el enfoque Aula 2030.',
-        takesAway: 'Borrador estructurado de «Mi primer Artefacto Vivo».',
+        takesAway: 'Borrador estructurado de «Mi primer Artefacto Vivo», prompt adaptado a Genially/Moodle/HTML5 y tu puntaje guardado en Mis Laboratorios.',
         contentPoints: [
           'Un aula sobrecargada de PDFs largos genera lectura superficial; un artefacto vivo propone una decisión en cada pantalla.',
           'Fórmula en 3 pasos: 1 reto contextualizado + 1 interacción manipulable (simulador o quiz) + 1 pregunta de transferencia.',
@@ -2924,6 +2925,18 @@
         const asigLine = asigText ? `Asignatura / Curso: ${asigText}\n` : '';
         const metaLine = metaText ? `${metaText}\n` : '';
         richContent = `${asigLine}${metaLine}D (Delegar): ${delText}\nS (Supervisar): ${supText}\nC (Conservar humano): ${conText}\n(Puntaje P2: ${payload.score}/100 pts)`;
+      } else if (payload.pieceId === 'p3_pdf_a_artefacto_vivo_360') {
+        const a = payload.artifactDraft || {};
+        const tema = String(a.tema || '').trim();
+        const nivel = String(a.nivel || '').trim();
+        const proposito = String(a.proposito || '').trim();
+        const bloques = String(a.bloques || '').trim();
+        const mecanica = String(a.mecanica || '').trim();
+        const plataforma = String(a.plataforma || 'Genially').trim();
+        if (!a.saved || tema.length < 4 || proposito.length < 8 || bloques.length < 8) return;
+        pieceId = 'doc-3';
+        sig = `${payload.score}|${tema}|${nivel}|${plataforma}|${proposito}|${bloques}|${mecanica}`;
+        richContent = `Tema: ${tema}${nivel ? ' (' + nivel + ')' : ''}\nDestino: ${plataforma}\nPropósito (P1): ${proposito}\n3 Micro-bloques: ${bloques}${mecanica ? '\nMecánica: ' + mecanica : ''}\n(Puntaje P3: ${payload.score}/100 pts)`;
       } else {
         return;
       }
