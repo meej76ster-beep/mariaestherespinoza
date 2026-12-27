@@ -117,12 +117,50 @@
     });
   });
 
+  // 5b. Bloqueo de selección directa de texto fuera de campos editables
+  document.addEventListener('selectstart', function (e) {
+    if (window.__EP_ALLOW_COPY__ || isEditableTarget(e.target)) return;
+    e.preventDefault();
+  });
+
   // 6. Bloqueo de arrastre de imágenes y contenido protegido
   document.addEventListener('dragstart', function (e) {
     if (e.target && (e.target.tagName === 'IMG' || !isEditableTarget(e.target))) {
       e.preventDefault();
     }
   });
+
+  // 6b. Franja visible automática de derechos de autor en páginas sin aviso propio
+  function ensureCopyrightBar() {
+    try {
+      if (!document.body || document.getElementById('epAutoCopyrightBar')) return;
+      const bodyText = document.body.innerText || document.body.textContent || '';
+      if (/todos los derechos reservados/i.test(bodyText)) return;
+      const bar = document.createElement('div');
+      bar.id = 'epAutoCopyrightBar';
+      bar.setAttribute('role', 'contentinfo');
+      bar.style.cssText = [
+        'width:100%',
+        'background:#1F3D3A',
+        'color:#F7F4EC',
+        'border-top:2px solid #E6A23C',
+        'padding:10px 16px',
+        'text-align:center',
+        'font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif',
+        'font-size:11.5px',
+        'line-height:1.45',
+        'letter-spacing:0.01em',
+        'box-sizing:border-box'
+      ].join(';');
+      bar.textContent = '© 2026 María Esther Espinoza Juárez · EpartnerLAB. Todos los derechos reservados. Prohibida su copia, extracción o reproducción sin autorización escrita.';
+      document.body.appendChild(bar);
+    } catch (err) {}
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ensureCopyrightBar);
+  } else {
+    ensureCopyrightBar();
+  }
 
   // 7. Aviso en consola de desarrollador
   try {

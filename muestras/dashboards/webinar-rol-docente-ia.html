@@ -41,6 +41,9 @@ textarea,input[type=text]{width:100%;background:rgba(4,14,29,.55);border:1px sol
 @media(max-width:430px){.grid.four{grid-template-columns:1fr 1fr}.hero{padding:24px 20px}.phase-list{grid-template-columns:1fr}.pill{font-size:10px}}
 @media print{body{background:#fff;color:#111}.sidebar,.topbar,.footer-nav,.btn,.small-btn{display:none!important}.app{display:block}.main{max-width:none;padding:0}.screen{display:block!important;page-break-after:always}.hero,.card,.era,.phase-detail{background:#fff;color:#111;box-shadow:none;border:1px solid #ccc}.hero .sub,.card p,.era p,.phase-detail p,.source-list li{color:#333}.hero h1,.card h3,.era b{color:#111}.notes{display:block}.notes p,.notes ul{color:#333}}
 </style>
+  <meta name="author" content="María Esther Espinoza Juárez" />
+  <meta name="copyright" content="© 2026 María Esther Espinoza Juárez · EpartnerLAB. Todos los derechos reservados." />
+  <meta name="robots" content="noarchive" />
 </head>
 <body>
 <div class="app">
@@ -408,5 +411,6 @@ textarea,input[type=text]{width:100%;background:rgba(4,14,29,.55);border:1px sol
   document.getElementById('copyCommitment').addEventListener('click',()=>{const t=document.getElementById('commitment').value.trim();if(t)copyText(t);else notify('Escribe primero tu compromiso')});
 })();
 </script>
+  <script src="../../assets/content-guard.js"></script>
 </body>
 </html>
