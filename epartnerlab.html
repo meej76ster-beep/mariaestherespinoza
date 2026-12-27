@@ -1926,8 +1926,9 @@
         format: 'Tip + Micro-reto',
         duration: '10 min',
         title: 'La Consola DSC en tu clase',
+        interactiveUrl: 'epartnerlab-piezas/p2-consola-dsc.html',
         learns: 'Aplicar la matriz Delegar · Supervisar · Conservar humano para recuperar horas sin perder calidad.',
-        takesAway: 'Tu primera matriz DSC aplicada a una semana real de clases.',
+        takesAway: 'Tu primera matriz DSC aplicada a una semana real de clases, tu Prompt Maestro DSC y tu puntaje guardado en Mis Laboratorios.',
         contentPoints: [
           'DELEGAR: tareas mecánicas repetitivas (tablas de rubros, lluvia de ejemplos base, variaciones de ejercicios).',
           'SUPERVISAR: adaptación a tu contexto local, rigor conceptual, sesgos y nivel cognitivo real de tus estudiantes.',
@@ -2894,20 +2895,42 @@
       }
     }
 
-    let lastSyncedP1Sig = '';
+    const lastSyncedPieceSigs = {};
     window.addEventListener('message', async (e) => {
       if (!e.data || e.data.type !== 'EPARTNERLAB_SCORE' || !e.data.payload) return;
       const payload = e.data.payload;
-      if (payload.pieceId !== 'p1_rol_docente_ia' && payload.pieceId !== 'p1_rol_docente_ia_360') return;
-      if (!payload.breakdown || Number(payload.breakdown.validacion) < 25) return;
-      const declText = String(payload.declaration || '').trim();
-      if (declText.length < 20) return;
 
-      const sig = `${payload.score}|${declText}|${payload.nextStep || ''}`;
-      if (sig === lastSyncedP1Sig) return;
-      lastSyncedP1Sig = sig;
+      let pieceId = '';
+      let sig = '';
+      let richContent = '';
 
-      const pieceId = 'doc-1';
+      if (payload.pieceId === 'p1_rol_docente_ia' || payload.pieceId === 'p1_rol_docente_ia_360') {
+        if (!payload.breakdown || Number(payload.breakdown.validacion) < 25) return;
+        const declText = String(payload.declaration || '').trim();
+        if (declText.length < 20) return;
+        pieceId = 'doc-1';
+        sig = `${payload.score}|${declText}|${payload.nextStep || ''}`;
+        richContent = `${declText}${payload.nextStep ? '\n\nPróximo paso: ' + payload.nextStep : ''}\n(Puntaje P1: ${payload.score}/100 pts)`;
+      } else if (payload.pieceId === 'p2_consola_dsc_360') {
+        const m = payload.matrixDSC || {};
+        const delText = String(m.delegar || '').trim();
+        const supText = String(m.supervisar || '').trim();
+        const conText = String(m.conservar || '').trim();
+        if (!m.saved || delText.length < 8 || supText.length < 8 || conText.length < 8) return;
+        pieceId = 'doc-2';
+        const asigText = String(m.asignatura || '').trim();
+        const metaText = String(m.horasMeta || '').trim();
+        sig = `${payload.score}|${asigText}|${metaText}|${delText}|${supText}|${conText}`;
+        const asigLine = asigText ? `Asignatura / Curso: ${asigText}\n` : '';
+        const metaLine = metaText ? `${metaText}\n` : '';
+        richContent = `${asigLine}${metaLine}D (Delegar): ${delText}\nS (Supervisar): ${supText}\nC (Conservar humano): ${conText}\n(Puntaje P2: ${payload.score}/100 pts)`;
+      } else {
+        return;
+      }
+
+      if (sig === lastSyncedPieceSigs[pieceId]) return;
+      lastSyncedPieceSigs[pieceId] = sig;
+
       const piece = FREE_PIECES.find(p => p.id === pieceId);
       if (!piece) return;
 
@@ -2916,7 +2939,6 @@
         state.completedPieceIds.push(pieceId);
       }
 
-      const richContent = `${declText}${payload.nextStep ? '\n\nPróximo paso: ' + payload.nextStep : ''}\n(Puntaje P1: ${payload.score}/100 pts)`;
       const existingIdx = state.artifacts.findIndex(a => a.pieceId === pieceId);
       const artifactObj = {
         id: existingIdx >= 0 ? state.artifacts[existingIdx].id : piece.id,

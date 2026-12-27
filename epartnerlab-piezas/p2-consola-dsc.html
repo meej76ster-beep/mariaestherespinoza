@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Consola DSC en tu clase · EpartnerLAB</title>
+
+  <!-- Tipografías editoriales oficiales EpartnerLAB / mariaestherespinoza.com -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS para diseño adaptativo y accesible -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 para el Visor Esférico 360° -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- jsPDF para descarga real de PDF único con estándar APA 7.ª edición -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    /* Paleta oficial mariaestherespinoza.com + EpartnerLAB */
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              forest: {
+                950: '#0b1d19',
+                900: '#183631',
+                800: '#214740',
+                700: '#2b5a51',
+                100: '#eaf2ef',
+                50:  '#f3f7f5'
+              },
+              amberme: {
+                700: '#8f5811',
+                600: '#b87419',
+                500: '#d9932e',
+                400: '#e8ad4f',
+                300: '#f5cb7d',
+                100: '#fcf3e1',
+                50:  '#fdf8ee'
+              },
+              aurorateal: {
+                500: '#2b9c84',
+                400: '#42c7ab',
+                300: '#86ead5'
+              }
+            },
+            fontFamily: {
+              serif: ['Fraunces', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    /* =================================================================
+       ESTILOS PARA DESTELLOS BRILLANTES 360°, DRAG & DROP, MODAL Y APA 7
+       ================================================================= */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b1d19;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    #viewer360Canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #viewer360Canvas:active {
+      cursor: grabbing;
+    }
+
+    .flare-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      pointer-events: auto;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+      will-change: transform, left, top;
+    }
+
+    .flare-hotspot:hover {
+      z-index: 35;
+    }
+
+    @keyframes flareBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.88; }
+      50%      { transform: scale(1.16); opacity: 1; }
+    }
+
+    @keyframes haloExpand {
+      0%   { transform: scale(0.78); opacity: 0.72; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+
+    @keyframes floatPrompt {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-4px); }
+    }
+
+    .flare-core { animation: flareBreathe 2.8s ease-in-out infinite; }
+    .flare-ring { animation: haloExpand 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .float-hint { animation: floatPrompt 2s ease-in-out infinite; }
+
+    /* Estilos Drag & Drop (Paso 3 · Micro-Reto DSC) */
+    .drag-task {
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .drag-task:active { cursor: grabbing; }
+    .drag-task.is-selected {
+      box-shadow: 0 0 0 2.5px #d9932e;
+      border-color: #d9932e;
+      transform: translateY(-1px);
+    }
+    .drop-zone {
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+    .drop-zone.drag-over {
+      transform: scale(1.015);
+      border-style: solid !important;
+      box-shadow: 0 0 0 2px rgba(217, 147, 46, 0.45);
+    }
+
+    /* Sangría francesa exacta para referencias APA 7 en pantalla */
+    .apa-item {
+      padding-left: 2rem;
+      text-indent: -2rem;
+      word-break: break-word;
+    }
+
+    .modal-scroll::-webkit-scrollbar { width: 7px; }
+    .modal-scroll::-webkit-scrollbar-track { background: #f3f7f5; }
+    .modal-scroll::-webkit-scrollbar-thumb { background: #b9cdc6; border-radius: 999px; }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate { animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @media print {
+      body { overflow: visible; height: auto; background: #fff; }
+      #viewerStage, #equirectStage, .no-print { display: none !important; }
+      .apa-item { padding-left: 1.27cm; text-indent: -1.27cm; }
+    }
+  </style>
+  <meta name="author" content="María Esther Espinoza Juárez" />
+  <meta name="copyright" content="© 2026 María Esther Espinoza Juárez · EpartnerLAB. Todos los derechos reservados." />
+  <meta name="robots" content="noarchive" />
+</head>
+<body class="text-[#172926] antialiased select-none">
+
+  <!-- CONTENEDOR PRINCIPAL FULL-BLEED PARA VENTANA EMERGENTE -->
+  <div class="flex flex-col w-full h-screen overflow-hidden bg-forest-950">
+
+    <!-- ===============================================================
+         1. BANNER PRINCIPAL · IDENTIDAD EPARTNERLAB + ÚNICA DESCARGA PDF
+         =============================================================== -->
+    <header class="no-print shrink-0 bg-gradient-to-r from-[#102622] via-forest-900 to-[#1f4840] text-white px-4 sm:px-6 py-2.5 sm:py-3 border-b border-white/10 z-40">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amberme-400/25 to-aurorateal-400/20 border border-amberme-400/50 flex items-center justify-center shrink-0 shadow-md" title="EpartnerLAB · María Esther Espinoza">
+            <span class="font-serif font-bold text-sm text-amberme-300 tracking-tight">ME</span>
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amberme-500 text-forest-950">Docente</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-emerald-50 border border-white/15">P2 · Tip + Micro-reto · 10 min</span>
+              <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amberme-500/20 text-amberme-100 border border-amberme-500/40">EpartnerLAB</span>
+            </div>
+            <h1 class="font-serif text-base sm:text-xl font-bold leading-tight truncate text-white">
+              La Consola DSC en tu clase
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnOpenWelcome" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/12 hover:bg-white/22 border border-amberme-300/40 text-amberme-100 text-xs font-bold transition" title="Ver instrucciones paso a paso">
+            <span>✨</span>
+            <span>Cómo usar</span>
+          </button>
+
+          <button type="button" id="btnToggleStudio" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 text-xs font-semibold transition" title="Ver o descargar la imagen panorámica 360°">
+            <span>🖼</span>
+            <span id="studioBtnLabel" class="hidden md:inline">Imagen 360°</span>
+          </button>
+
+          <button type="button" id="btnTopRecord" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold transition" title="Ver mi puntaje y avances">
+            <span class="hidden sm:inline text-emerald-100">Puntaje:</span>
+            <strong id="bannerScore" class="text-amberme-300 text-sm">0 / 100</strong>
+          </button>
+
+          <!-- ÚNICA ZONA DE DESCARGA PDF -->
+          <button type="button" id="btnDownloadUnifiedPDF" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 text-xs sm:text-sm font-bold shadow-md transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Descargar PDF</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Barra de progreso global (0% a 100%) -->
+    <div class="no-print shrink-0 w-full h-1.5 bg-forest-800">
+      <div id="progressFill" class="h-full w-0 bg-gradient-to-r from-amberme-400 via-amberme-500 to-aurorateal-400 transition-all duration-300"></div>
+    </div>
+
+    <!-- ===============================================================
+         2. FRANJA DUAL COMPACTA (QUÉ APRENDES | QUÉ TE LLEVAS)
+         =============================================================== -->
+    <div id="summaryRibbon" class="no-print shrink-0 bg-white/96 backdrop-blur border-b border-emerald-950/15 px-4 sm:px-6 py-2 z-30">
+      <div class="flex items-start justify-between gap-3">
+        <div id="summaryCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 flex-1">
+          <div class="rounded-xl bg-amberme-50 border border-[#ecdab9] px-3.5 py-1.5">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-amberme-700">Qué aprendes</p>
+            <p class="text-xs text-[#334743] leading-snug">Aplicar la matriz <strong>Delegar · Supervisar · Conservar humano</strong> para recuperar horas sin perder calidad.</p>
+          </div>
+          <div class="rounded-xl bg-forest-50 border border-[#d6e5e0] px-3.5 py-1.5">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-forest-800">Qué te llevas</p>
+            <p class="text-xs text-[#334743] leading-snug">Tu primera <strong>Matriz DSC</strong> aplicada a una semana real de clases y tu puntaje guardado en Mis Laboratorios.</p>
+          </div>
+        </div>
+        <button type="button" id="btnToggleSummary" class="shrink-0 mt-0.5 px-2.5 py-1.5 rounded-lg bg-forest-50 hover:bg-forest-100 border border-[#d6e5e0] text-[11px] font-bold text-forest-900 transition">
+          ▲ Ocultar
+        </button>
+      </div>
+    </div>
+
+    <!-- ===============================================================
+         3A. ESCENARIO PRINCIPAL: VISOR 360° LUMINOSO (EDUCACIÓN + IA)
+         =============================================================== -->
+    <main id="viewerStage" class="relative flex-1 min-h-0 w-full overflow-hidden bg-forest-950">
+
+      <canvas id="viewer360Canvas" aria-label="Recorrido interactivo 360 grados con destellos brillantes"></canvas>
+      <div id="hotspotsLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
+
+      <!-- Indicador superior amigable -->
+      <div id="topHintBanner" class="absolute top-3 left-1/2 -translate-x-1/2 z-30 max-w-[92vw] pointer-events-none">
+        <div class="pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-forest-950/78 backdrop-blur-md border border-amberme-300/35 text-white text-xs sm:text-sm shadow-xl">
+          <span class="text-amberme-300">✨</span>
+          <span id="friendlyGuideText" class="font-medium">Toca un destello brillante para abrirlo, o usa las flechas laterales.</span>
+        </div>
+      </div>
+
+      <!-- Flechas grandes laterales -->
+      <button type="button" id="btnPanPrev" class="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-forest-950/80 hover:bg-amberme-500 text-white hover:text-forest-950 border-2 border-white/25 hover:border-amberme-300 flex items-center justify-center shadow-2xl backdrop-blur-md transition transform hover:scale-105" aria-label="Mirar el destello anterior" title="Ir al destello anterior">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+
+      <button type="button" id="btnPanNext" class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-forest-950/80 hover:bg-amberme-500 text-white hover:text-forest-950 border-2 border-white/25 hover:border-amberme-300 flex items-center justify-center shadow-2xl backdrop-blur-md transition transform hover:scale-105" aria-label="Mirar el siguiente destello" title="Ir al siguiente destello">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <!-- Guía inferior intuitiva -->
+      <div id="bottomGuidedNav" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 w-[94vw] max-w-3xl flex flex-col items-center gap-2">
+        <div class="flex flex-wrap items-center justify-center gap-2 px-3.5 py-2 rounded-2xl bg-forest-950/85 backdrop-blur-md border border-amberme-400/40 shadow-2xl">
+          <span class="text-xs text-emerald-100">Enfocado ahora:</span>
+          <strong id="focusedNodeLabel" class="text-xs sm:text-sm text-amberme-300">★ Bienvenida</strong>
+          <button type="button" id="btnOpenFocused" class="px-3.5 py-1.5 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 text-xs font-extrabold shadow transition">
+            Abrir este paso →
+          </button>
+        </div>
+
+        <div id="stepDotsBar" class="flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-2xl bg-forest-950/82 backdrop-blur-md border border-white/15 shadow-xl overflow-x-auto max-w-full" aria-label="Pasos del recorrido"></div>
+      </div>
+
+      <!-- ===============================================================
+           VENTANA EMERGENTE CENTRADA (SIN RECORTE · VISIÓN DIRECTA EN PC)
+           =============================================================== -->
+      <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-forest-950/65 backdrop-blur-[4px] flex items-center justify-center p-2.5 sm:p-4">
+        <section id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="modal-animate w-full max-w-3xl max-h-[92dvh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-amberme-400/35 flex flex-col overflow-hidden">
+
+          <div id="modalHeader" class="shrink-0 bg-gradient-to-r from-forest-900 via-forest-800 to-[#235048] text-white px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                <span id="modalBadge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider bg-amberme-500 text-forest-950">Bienvenida</span>
+                <span id="modalPts" class="text-[11.5px] font-bold text-aurorateal-300">Guía paso a paso</span>
+              </div>
+              <h2 id="modalTitle" class="font-serif text-lg sm:text-xl font-bold leading-tight text-white">¡Te damos la bienvenida!</h2>
+            </div>
+
+            <button type="button" id="btnCloseModal" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-amberme-500 hover:text-forest-950 text-xs font-bold text-white transition" title="Cerrar y ver el espacio 360°">
+              <span>✕</span>
+              <span class="hidden sm:inline">Ver 360°</span>
+            </button>
+          </div>
+
+          <div id="modalBody" class="modal-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 text-[#172926]"></div>
+
+          <div id="modalFooter" class="shrink-0 bg-forest-50 border-t border-[#d6e5e0] px-4 sm:px-5 py-2.5">
+            <div id="modalWelcomeActions" class="hidden flex flex-col sm:flex-row items-center justify-between gap-2.5">
+              <p class="text-xs text-[#334743] text-center sm:text-left">
+                <strong class="text-forest-900">¿Lista o listo para empezar?</strong> Puedes volver a esta ayuda en <strong>«✨ Cómo usar»</strong>.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
+                <button type="button" id="btnExplore360" class="px-3.5 py-2 rounded-xl bg-white hover:bg-forest-100 border border-[#cdd8d3] text-forest-900 text-xs font-bold transition">
+                  Explorar el 360°
+                </button>
+                <button type="button" id="btnStartStep1" class="px-4 py-2 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 text-xs sm:text-sm font-extrabold shadow transition">
+                  ✨ Empezar por el Paso 1 →
+                </button>
+              </div>
+            </div>
+
+            <div id="modalStepActions" class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" id="btnModalPrev" class="px-3 py-1.5 rounded-xl bg-white hover:bg-forest-100 border border-[#cdd8d3] text-xs font-bold text-forest-900 transition">
+                ← Anterior
+              </button>
+
+              <button type="button" id="btnModalSeeNext360" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amberme-50 border border-[#ecdab9] text-xs font-bold text-amberme-700 transition">
+                ✨ Ver siguiente en 360°
+              </button>
+
+              <button type="button" id="btnModalNext" class="px-3.5 py-1.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-xs font-bold text-white shadow transition">
+                Siguiente paso →
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===============================================================
+         3B. ESTUDIO DE IMAGEN 360° (2:1) · DESCARGABLE EN 4K
+         =============================================================== -->
+    <section id="equirectStage" class="hidden flex-1 min-h-0 w-full overflow-y-auto bg-[#0f231f] text-white p-4 sm:p-6">
+      <div class="max-w-6xl mx-auto space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 bg-forest-900/90 border border-amberme-400/25 rounded-2xl p-4 sm:p-5">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amberme-500 text-forest-950 mb-1.5">Imagen 360° · Consola DSC</span>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-white">Panorama 360° de Destellos Luminosos</h2>
+            <p class="text-xs sm:text-sm text-emerald-100/85 mt-1 max-w-2xl">
+              Atmósfera cálida de Educación + IA con la paleta oficial de <strong>mariaestherespinoza.com</strong> y los 7 destellos de esta cápsula (costura continua 2:1 lista para 4K).
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="btnDownload360Png" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 font-bold text-sm shadow-lg transition">
+              ⬇ Descargar Imagen 360° (PNG 4K)
+            </button>
+            <button type="button" id="btnBackToViewer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-aurorateal-500 hover:bg-aurorateal-400 text-forest-950 font-bold text-sm shadow-lg transition">
+              ✨ Volver al Visor 360° →
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-amberme-300 mb-2">Atmósfera visual (Paleta mariaestherespinoza.com)</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-p360="bosque" class="px-2.5 py-2 rounded-lg text-xs font-bold bg-amberme-500 text-forest-950 transition">Bosque Dorado</button>
+              <button type="button" data-p360="aurora" class="px-2.5 py-2 rounded-lg text-xs font-semibold bg-white/10 text-emerald-100 hover:bg-white/20 transition">Aurora Aula</button>
+              <button type="button" data-p360="calido" class="px-2.5 py-2 rounded-lg text-xs font-semibold bg-white/10 text-emerald-100 hover:bg-white/20 transition">Amanecer ME</button>
+            </div>
+          </div>
+
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3.5 flex flex-col justify-center">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-amberme-300 mb-2">Guías sobre la vista plana</span>
+            <label class="inline-flex items-center gap-2 text-xs text-emerald-100 cursor-pointer">
+              <input id="chkShowGuides" type="checkbox" checked class="accent-amberme-500 w-4 h-4 rounded" />
+              Mostrar etiquetas de los destellos en esta vista previa (la descarga 4K sale limpia)
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-black/35 border border-white/15 rounded-2xl p-3 shadow-2xl">
+          <div class="flex items-center justify-between text-xs text-emerald-200/80 mb-2 px-1">
+            <span>Vista panorámica 360° × 180° · Sin costura visible</span>
+            <span class="font-mono text-amberme-300">Relación 2:1 · Exportación 4096×2048 px</span>
+          </div>
+          <div class="relative w-full aspect-[2/1] rounded-xl overflow-hidden border border-amberme-400/30 bg-forest-950">
+            <canvas id="equirectPreviewCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         4. BARRA INFERIOR: NOTA METODOLÓGICA + REINICIO SEGURO
+         =============================================================== -->
+    <footer class="no-print shrink-0 bg-forest-50 border-t border-[#d6e5e0] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#4f635f] z-30">
+      <div class="leading-snug">
+        <strong class="text-forest-900">Nota metodológica:</strong> Pieza P2 · EpartnerLAB (Consola DSC · María Esther Espinoza Juárez; marco Anthropic 4D, UNESCO, INTEF y OCDE). Referencias verificadas en estándar <strong>APA 7.ª edición</strong> (2024–2026). <span class="text-forest-900 font-semibold">© 2026 María Esther Espinoza Juárez · EpartnerLAB. Todos los derechos reservados.</span> Prohibida su copia o reproducción sin autorización escrita.
+      </div>
+      <button type="button" id="btnResetProgress" class="px-2.5 py-1 rounded-lg border border-[#cdd8d3] bg-white hover:bg-forest-100 text-[11px] font-semibold text-forest-900 transition shrink-0">
+        Reiniciar guía
+      </button>
+    </footer>
+  </div>
+
+  <!-- Notificación flotante accesible -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-14 right-5 z-[60] bg-forest-900 text-white border border-amberme-400/50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-2xl opacity-0 pointer-events-none translate-y-2 transition-all duration-200"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'epartnerlab_p2_consola_dsc_360_v2';
+
+      // =================================================================
+      // 1. LOS 7 DESTELLOS BRILLANTES DE P2 (ESTÁNDAR FLEXIBLE v3.1)
+      //    ★ Bienvenida + 6 Pasos con mecánicas variadas
+      // =================================================================
+      const NODES = [
+        { id: 'bienvenida',  num: '★', label: 'Bienvenida',  title: '¡Bienvenida/o a La Consola DSC en tu clase!', isWelcome: true,  u: 0 / 7 },
+        { id: 'evidencia',   num: '1', label: 'Evidencia',   title: '¿Por qué necesitamos una Consola DSC?',       isWelcome: false, u: 1 / 7 },
+        { id: 'pilares',     num: '2', label: 'Pilares DSC', title: 'Delegar · Supervisar · Conservar humano',     isWelcome: false, u: 2 / 7 },
+        { id: 'microreto',   num: '3', label: 'Micro-Reto',  title: 'Arrastra y clasifica tu semana docente',      isWelcome: false, u: 3 / 7 },
+        { id: 'matriz',      num: '4', label: 'Tu Matriz',   title: 'Construye tu primera Matriz DSC semanal',     isWelcome: false, u: 4 / 7 },
+        { id: 'record',      num: '5', label: 'Mi Récord',   title: 'Mi Récord en EpartnerLAB',                    isWelcome: false, u: 5 / 7 },
+        { id: 'referencias', num: '6', label: 'Referencias', title: 'Referencias bibliográficas (APA 7.ª ed.)',    isWelcome: false, u: 6 / 7 }
+      ].map(n => ({
+        ...n,
+        yNorm: 0.495 - 0.032 * Math.sin(n.u * Math.PI * 4)
+      }));
+
+      // =================================================================
+      // 2. REFERENCIAS VERIFICADAS EN APA 7.ª EDICIÓN (EN ESPAÑOL, A–Z)
+      // =================================================================
+      const APA_REFERENCES = [
+        {
+          segments: [
+            { text: 'Álvarez-Rubio, M. N. (2026, 26 de octubre). What a teacher cannot delegate: A pedagogy-first framework for integrating conversational AI agents across the simulation cycle. ', italic: false },
+            { text: 'Frontiers in Education', italic: true },
+            { text: ', ', italic: false },
+            { text: '11', italic: true },
+            { text: ', Artículo 1961346. ', italic: false }
+          ],
+          url: 'https://doi.org/10.3389/feduc.2026.1961346'
+        },
+        {
+          segments: [
+            { text: 'Dakan, R., Feller, J., y Anthropic PBC. (2025). ', italic: false },
+            { text: 'AI fluency for educators: Applying the 4D framework (Delegation, Description, Discernment, and Diligence)', italic: true },
+            { text: '. Anthropic Academy. ', italic: false }
+          ],
+          url: 'https://aifluencyframework.org/'
+        },
+        {
+          segments: [
+            { text: 'Farooq, M. S., Khan, M. A., y Raza, M. J. (2026, 20 de noviembre). ', italic: false },
+            { text: 'Standard-anchored delegation in teachers\' use of generative AI', italic: true },
+            { text: ' [Preimpresión]. arXiv. ', italic: false }
+          ],
+          url: 'https://doi.org/10.48550/arXiv.2611.27533'
+        },
+        {
+          segments: [
+            { text: 'Gallup y Walton Family Foundation. (2025, 24 de junio). ', italic: false },
+            { text: 'Three in 10 teachers use AI weekly, saving six weeks a year', italic: true },
+            { text: '. Gallup News. ', italic: false }
+          ],
+          url: 'https://news.gallup.com/poll/691967/three-teachers-weekly-saving-six-weeks-year.aspx'
+        },
+        {
+          segments: [
+            { text: 'Instituto Nacional de Tecnologías Educativas y de Formación del Profesorado. (2026a, septiembre). ', italic: false },
+            { text: 'Guía sobre el uso de la inteligencia artificial en el ámbito educativo', italic: true },
+            { text: ' (v. 2.0). Ministerio de Educación, Formación Profesional y Deportes. ', italic: false }
+          ],
+          url: 'https://code.intef.es/wp-content/uploads/2026/09/ACTUALIZACI%C3%93N-GU%C3%8DA-DE-LA-IA-DEF-1-SEPT-2026-Publicable-v5.pdf'
+        },
+        {
+          segments: [
+            { text: 'Instituto Nacional de Tecnologías Educativas y de Formación del Profesorado. (2026b, noviembre). ', italic: false },
+            { text: 'Orientaciones para la integración de la inteligencia artificial en los centros educativos', italic: true },
+            { text: '. Ministerio de Educación, Formación Profesional y Deportes. ', italic: false }
+          ],
+          url: 'https://intef.es/wp-content/uploads/2026/11/Orientaciones_para_la_integracion_de_la_inteligenc-1.pdf'
+        },
+        {
+          segments: [
+            { text: 'Miao, F., y Cukurova, M. (2024). ', italic: false },
+            { text: 'AI competency framework for teachers', italic: true },
+            { text: '. Organización de las Naciones Unidas para la Educación, la Ciencia y la Cultura (UNESCO). ', italic: false }
+          ],
+          url: 'https://unesdoc.unesco.org/ark:/48223/pf0000391104'
+        },
+        {
+          segments: [
+            { text: 'Microsoft Learn e ISTE+ASCD. (2025). ', italic: false },
+            { text: 'Manage AI thoughtfully', italic: true },
+            { text: '. Microsoft Training. ', italic: false }
+          ],
+          url: 'https://learn.microsoft.com/en-us/training/modules/manage-ai-thoughtfully/'
+        },
+        {
+          segments: [
+            { text: 'Organización para la Cooperación y el Desarrollo Económicos. (2026, 19 de enero). ', italic: false },
+            { text: 'OECD digital education outlook 2026: Exploring effective uses of generative AI in education', italic: true },
+            { text: '. OECD Publishing. ', italic: false }
+          ],
+          url: 'https://doi.org/10.1787/062a7394-en'
+        }
+      ];
+
+      // =================================================================
+      // 3. CONTENIDO DEL DOSSIER DE INVESTIGACIÓN · LA CONSOLA DSC (P2)
+      // =================================================================
+      const EVIDENCE_CARDS = [
+        {
+          id: 'ev1',
+          kpi: '5,9 h/sem',
+          title: 'El dividendo de tiempo docente',
+          source: 'Gallup y Walton Family Foundation (2025)',
+          detail: 'Los docentes que integran IA cada semana recuperan en promedio 5,9 horas semanales (~6 semanas por año lectivo) para reinvertir en retroalimentación cercana y bienestar.'
+        },
+        {
+          id: 'ev2',
+          kpi: '84% · 83% · 81%',
+          title: 'Dónde ocurre el ahorro real',
+          source: 'Gallup y Walton Family Foundation (2025)',
+          detail: 'Los mayores ahorros se concentran en hojas de trabajo (84 %), evaluaciones o tickets de salida (83 %), gestión administrativa (81 %) y preparación de clases (80 %).'
+        },
+        {
+          id: 'ev3',
+          kpi: '51,41 %',
+          title: 'Reducción con IA supervisada',
+          source: 'Práctica EpartnerLAB · +50 aulas y +450 objetos',
+          detail: 'En producción tecnopedagógica real, estructurar flujos con supervisión humana reduce más de la mitad el esfuerzo operativo sin bajar la calidad instruccional.'
+        },
+        {
+          id: 'ev4',
+          kpi: '4D + HITL',
+          title: 'Convergencia de marcos éticos',
+          source: 'Anthropic (2025), UNESCO (2024), INTEF y OCDE (2026)',
+          detail: 'La Consola DSC traduce al aula la fluidez 4D (Delegation, Description, Discernment, Diligence) y el principio Human-in-the-Loop que protege la agencia humana.'
+        }
+      ];
+
+      const PILLARS = [
+        {
+          id: 'D',
+          code: 'D',
+          icon: '⚡',
+          name: 'Delegar',
+          tagline: 'Ejecución estructurada anclada al estándar',
+          accent: 'amber',
+          summary: 'Transfiere a la IA borradores, variaciones de lectura, bancos iniciales de preguntas y logística repetitiva, siempre con tus criterios curriculares y cero datos personales.',
+          research: 'Farooq et al. (2026) proponen la «delegación anclada al estándar»: la IA redacta la primera versión, pero la arquitectura curricular sigue anclada al objetivo del docente.',
+          examples: ['Borradores de 3 niveles lectores', 'Tickets de salida de 3 preguntas', 'Estructura inicial de consignas y glosarios'],
+          question: '¿Qué condición vuelve segura la delegación en el aula?',
+          options: [
+            { id: 'a', text: 'Anclar el pedido a tu estándar curricular y no ingresar datos personales de estudiantes.', ok: true },
+            { id: 'b', text: 'Pedir la clase completa y llevarla directamente al aula sin tocarla.', ok: false }
+          ],
+          fbOk: 'Exacto: delegas el borrador estructurado con candados curriculares y de privacidad.',
+          fbErr: 'Delegar sin estándar ni filtro expone al grupo a errores y falta de pertinencia.'
+        },
+        {
+          id: 'S',
+          code: 'S',
+          icon: '🔍',
+          name: 'Supervisar',
+          tagline: 'Human-in-the-Loop y auditoría crítica',
+          accent: 'forest',
+          summary: 'Revisa, contrasta fuentes, elimina sesgos culturales y ajusta lenguaje y tiempos reales antes de que cualquier material generado por IA llegue a tus estudiantes.',
+          research: 'El INTEF (2026a, 2026b) advierte que la supervisión humana activa evita la «ilusión de competencia», el «sedentarismo cognitivo» y la reproducción de alucinaciones.',
+          examples: ['Verificar datos, fechas y citas reales', 'Ajustar descriptores de rúbricas a tu grupo', 'Revisar sesgos e inclusión (DUA)'],
+          question: 'Según el INTEF (2026), ¿qué riesgos previene la supervisión humana constante?',
+          options: [
+            { id: 'a', text: 'La ilusión de competencia, el sedentarismo cognitivo y las alucinaciones.', ok: true },
+            { id: 'b', text: 'Que la IA responda demasiado lento en horas pico.', ok: false }
+          ],
+          fbOk: 'Correcto: tu ojo crítico asegura rigor disciplinar y pensamiento activo.',
+          fbErr: 'El foco de Human-in-the-Loop es pedagógico y ético: evitar errores, sesgos y pasividad.'
+        },
+        {
+          id: 'C',
+          code: 'C',
+          icon: '💚',
+          name: 'Conservar humano',
+          tagline: 'Lo constitutivamente indelegable',
+          accent: 'teal',
+          summary: 'Resguarda como 100 % humano el vínculo afectivo, la lectura emocional del aula, la contención ante la frustración, los acuerdos con familias y el juicio evaluativo final.',
+          research: 'Álvarez-Rubio (2026) demuestra en Frontiers in Education que el compromiso pedagógico exige responsabilidad personal real («answerability»): ninguna máquina puede responder éticamente por un estudiante.',
+          examples: ['Escucha empática y clima emocional', 'Devolución oral motivadora', 'Juicio evaluativo y calificación definitiva'],
+          question: '¿Por qué el juicio evaluativo y el vínculo emocional son constitutivamente indelegables?',
+          options: [
+            { id: 'a', text: 'Porque solo la tecnología más cara podría hacerlo bien.', ok: false },
+            { id: 'b', text: 'Porque exigen presencia humana, ética y responsabilidad real ante cada estudiante.', ok: true }
+          ],
+          fbOk: '¡Brillante! La agencia y la responsabilidad pedagógica (UNESCO / OCDE) son insustituibles.',
+          fbErr: 'No es un límite técnico temporal: es el corazón ético y relacional de educar.'
+        }
+      ];
+
+      const DRAG_TASKS = [
+        {
+          id: 't1',
+          text: 'Generar 3 versiones de una lectura de Ciencias (básica, intermedia y avanzada) sin nombres de alumnos.',
+          correct: 'D',
+          fb: 'Delegar (D): borrador de diferenciación estructurado, ideal para recuperar tiempo bajo tu estándar.'
+        },
+        {
+          id: 't2',
+          text: 'Verificar si las fuentes históricas y ejemplos culturales de una guía generada por IA son veraces y sin sesgos.',
+          correct: 'S',
+          fb: 'Supervisar (S): auditoría Human-in-the-Loop obligatoria para evitar alucinaciones y sesgos (INTEF, 2026).'
+        },
+        {
+          id: 't3',
+          text: 'Conversar con un estudiante que se bloqueó por frustración en medio de una actividad y acompañarlo.',
+          correct: 'C',
+          fb: 'Conservar humano (C): la contención afectiva y seguridad psicológica son constitutivamente indelegables (Álvarez-Rubio, 2026).'
+        },
+        {
+          id: 't4',
+          text: 'Crear un borrador inicial de 5 preguntas de ticket de salida alineadas al objetivo de la semana.',
+          correct: 'D',
+          fb: 'Delegar (D): el 83 % del ahorro docente proviene de redactar borradores de evaluaciones formativas (Gallup, 2025).'
+        },
+        {
+          id: 't5',
+          text: 'Ajustar los descriptores y tiempos de una rúbrica generada por IA para que refleje los ritmos reales de tu curso.',
+          correct: 'S',
+          fb: 'Supervisar (S): curaduría pedagógica que transforma un borrador genérico en un instrumento contextualizado.'
+        },
+        {
+          id: 't6',
+          text: 'Emitir la calificación final del trimestre y liderar la reunión de devolución con la familia.',
+          correct: 'C',
+          fb: 'Conservar humano (C): el juicio evaluativo definitivo y el vínculo con familias exigen responsabilidad docente directa.'
+        }
+      ];
+
+      // =================================================================
+      // 4. PALETAS ORGÁNICAS 360° (MARIAESTHERESPINOZA.COM)
+      // =================================================================
+      const PANORAMA_THEMES = {
+        bosque: {
+          zenith: '#0a1c18', midSky: '#15342e', horizon: '#245248', floor: '#132c27', nadir: '#091614',
+          aurora1: 'rgba(217, 147, 46, 0.24)', aurora2: 'rgba(66, 199, 171, 0.22)', aurora3: 'rgba(253, 248, 238, 0.12)',
+          ribbonMain: '#f2bd62', ribbonSoft: 'rgba(134, 234, 213, 0.42)',
+          flareCore: '#fffdf7', flareGold: '#e8ad4f', flareTeal: '#5ad8bd'
+        },
+        aurora: {
+          zenith: '#081b1c', midSky: '#113a38', horizon: '#226158', floor: '#0f302e', nadir: '#071516',
+          aurora1: 'rgba(66, 199, 171, 0.28)', aurora2: 'rgba(232, 173, 79, 0.22)', aurora3: 'rgba(255, 255, 255, 0.14)',
+          ribbonMain: '#86ead5', ribbonSoft: 'rgba(232, 173, 79, 0.45)',
+          flareCore: '#ffffff', flareGold: '#f5cb7d', flareTeal: '#7de5cf'
+        },
+        calido: {
+          zenith: '#183631', midSky: '#244d45', horizon: '#456b5d', floor: '#1f3f38', nadir: '#112622',
+          aurora1: 'rgba(245, 203, 125, 0.30)', aurora2: 'rgba(253, 248, 238, 0.20)', aurora3: 'rgba(66, 199, 171, 0.16)',
+          ribbonMain: '#fdf0d5', ribbonSoft: 'rgba(217, 147, 46, 0.48)',
+          flareCore: '#ffffff', flareGold: '#f7ca74', flareTeal: '#a7f0df'
+        }
+      };
+
+      function getDefaultState() {
+        return {
+          mode: 'viewer',
+          panoramaTheme: 'bosque',
+          showGuides: true,
+          focusedNodeId: 'bienvenida',
+          welcomeSeen: false,
+          modalOpen: true,
+          modalNodeId: 'bienvenida',
+          participantName: 'Docente EpartnerLAB',
+          participantEmail: 'docente@epartnerlab.org',
+          evidenceOpened: ['ev1'],
+          calcHours: 8,
+          calcUsed: false,
+          activePillar: 'D',
+          pillarsViewed: ['D'],
+          pillarAnswers: {},
+          dragPlacements: {},
+          dragSelectedTask: null,
+          dragAttempts: 1,
+          matrixDSC: {
+            asignatura: '',
+            delegar: '',
+            supervisar: '',
+            conservar: '',
+            horasMeta: 'Meta: recuperar 3 a 5 h/semana',
+            saved: false,
+            date: ''
+          },
+          promptCopied: false,
+          prevHistory: [
+            { id: 'P1', title: 'P1 · Tu Rol Docente ante la IA', score: 94 }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const p = JSON.parse(raw);
+          const b = getDefaultState();
+          return {
+            ...b, ...p,
+            evidenceOpened: Array.isArray(p.evidenceOpened) ? p.evidenceOpened : b.evidenceOpened,
+            pillarsViewed: Array.isArray(p.pillarsViewed) ? p.pillarsViewed : b.pillarsViewed,
+            pillarAnswers: { ...(p.pillarAnswers || {}) },
+            dragPlacements: { ...(p.dragPlacements || {}) },
+            matrixDSC: { ...b.matrixDSC, ...(p.matrixDSC || {}) },
+            prevHistory: Array.isArray(p.prevHistory) && p.prevHistory.length ? p.prevHistory : b.prevHistory
+          };
+        } catch (e) {
+          return getDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+      let resetArmed = false;
+      let resetTimer = null;
+      let glideOpenTimer = null;
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        notifyParentSilently();
+      }
+
+      // =================================================================
+      // 5. CÁLCULO DE PUNTAJE (0 A 100 PTS)
+      //    Evidencia (15) + Pilares (20) + Micro-Reto Drag&Drop (30) + Matriz DSC (35)
+      // =================================================================
+      function calculateScores() {
+        const evCardPts = Math.min(state.evidenceOpened.length, 4) * 3; // hasta 12
+        const evCalcPts = state.calcUsed ? 3 : 0; // 3
+        const evidencia = evCardPts + evCalcPts; // máx 15
+
+        const pv = Math.min(state.pillarsViewed.length, 3);
+        const pillarViewPts = pv === 3 ? 5 : (pv === 2 ? 3 : (pv === 1 ? 2 : 0)); // hasta 5
+        let pillarCorrect = 0;
+        PILLARS.forEach(p => {
+          const chosen = state.pillarAnswers[p.id];
+          const opt = p.options.find(o => o.id === chosen);
+          if (opt && opt.ok) pillarCorrect++;
+        });
+        const pilares = pillarViewPts + pillarCorrect * 5; // máx 20
+
+        let dragCorrect = 0;
+        let dragPlacedCount = 0;
+        DRAG_TASKS.forEach(t => {
+          const z = state.dragPlacements[t.id];
+          if (z) {
+            dragPlacedCount++;
+            if (z === t.correct) dragCorrect++;
+          }
+        });
+        const microreto = dragCorrect * 5; // 6 x 5 = 30
+
+        const m = state.matrixDSC;
+        const matrixComplete = m.saved && m.delegar.trim().length >= 8 && m.supervisar.trim().length >= 8 && m.conservar.trim().length >= 8;
+        const matrixSavePts = matrixComplete ? 25 : 0;
+        const matrixPromptPts = state.promptCopied ? 10 : 0;
+        const matriz = matrixSavePts + matrixPromptPts; // máx 35
+
+        const total = Math.min(100, evidencia + pilares + microreto + matriz);
+        return {
+          evidencia, pilares, pillarCorrect, microreto, dragCorrect, dragPlacedCount,
+          matriz, matrixSavePts, matrixPromptPts, total
+        };
+      }
+
+      function notifyParentSilently() {
+        try {
+          if (window.parent && window.parent !== window) {
+            const s = calculateScores();
+            const prevSum = state.prevHistory.reduce((a, i) => a + i.score, 0);
+            const totalAccum = prevSum + s.total;
+            const avg = Math.round(totalAccum / (state.prevHistory.length + 1));
+            window.parent.postMessage({
+              type: 'EPARTNERLAB_SCORE',
+              payload: {
+                pieceId: 'p2_consola_dsc_360',
+                pieceTitle: 'La Consola DSC en tu clase',
+                score: s.total,
+                averageScore: avg,
+                accumulatedCredits: totalAccum,
+                breakdown: {
+                  evidencia: s.evidencia,
+                  pilares: s.pilares,
+                  microreto: s.microreto,
+                  matriz: s.matriz,
+                  matrixSavePts: s.matrixSavePts
+                },
+                matrixDSC: state.matrixDSC,
+                updatedAt: new Date().toISOString()
+              }
+            }, '*');
+          }
+        } catch (e) {}
+      }
+
+      function getPromptMasterDSC() {
+        const m = state.matrixDSC;
+        const asig = (m.asignatura || '').trim() || '[tu asignatura y nivel]';
+        const del  = (m.delegar || '').trim() || '[tareas que decidiste delegar en tu Matriz DSC]';
+        const sup  = (m.supervisar || '').trim() || '[criterios de verificación curricular y revisión]';
+        const con  = (m.conservar || '').trim() || '[decisiones humanas que nunca delegarás]';
+        return `Actúa como diseñador/a instruccional aliado/a para ${asig} bajo el marco Consola DSC (EpartnerLAB) y fluidez 4D. 1) DELEGAR: Genera únicamente un primer borrador estructurado para: ${del}. No incluyas datos personales ni inventes fuentes. 2) SUPERVISAR: Al final entrega una lista breve de verificación Human-in-the-Loop para ayudarme a auditar: ${sup}. 3) CONSERVAR HUMANO: Respeta estrictamente que las siguientes decisiones quedan fuera de tu alcance porque son 100 % docentes: ${con}.`;
+      }
+
+      // =================================================================
+      // 6. GENERADOR DE IMAGEN 360° ORGÁNICA (AURORAS + DESTELLOS SUAVES)
+      // =================================================================
+      function drawEquirectangularPanorama(canvas, width, height, withGuides) {
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        const pal = PANORAMA_THEMES[state.panoramaTheme] || PANORAMA_THEMES.bosque;
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+        bgGrad.addColorStop(0.00, pal.zenith);
+        bgGrad.addColorStop(0.30, pal.midSky);
+        bgGrad.addColorStop(0.50, pal.horizon);
+        bgGrad.addColorStop(0.72, pal.floor);
+        bgGrad.addColorStop(1.00, pal.nadir);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        function drawAuroraBand(yBase, amp, freq, phase, thickness, colorStop) {
+          ctx.save();
+          ctx.beginPath();
+          const steps = 160;
+          for (let i = 0; i <= steps; i++) {
+            const u = i / steps;
+            const x = u * width;
+            const y = height * (yBase + amp * Math.sin(u * Math.PI * freq + phase));
+            if (i === 0) ctx.moveTo(x, y - thickness);
+            else ctx.lineTo(x, y - thickness);
+          }
+          for (let i = steps; i >= 0; i--) {
+            const u = i / steps;
+            const x = u * width;
+            const y = height * (yBase + amp * Math.sin(u * Math.PI * freq + phase) + 0.02 * Math.cos(u * Math.PI * 2));
+            ctx.lineTo(x, y + thickness);
+          }
+          ctx.closePath();
+          const g = ctx.createLinearGradient(0, height * yBase - thickness * 1.4, 0, height * yBase + thickness * 1.4);
+          g.addColorStop(0, 'rgba(0,0,0,0)');
+          g.addColorStop(0.5, colorStop);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        drawAuroraBand(0.40, 0.045, 2, 0.3, height * 0.14, pal.aurora2);
+        drawAuroraBand(0.51, 0.038, 4, 1.1, height * 0.12, pal.aurora1);
+        drawAuroraBand(0.58, 0.030, 2, 2.5, height * 0.10, pal.aurora3);
+
+        for (let b = 0; b < 36; b++) {
+          const bx = ((b * 97.3) % 360) / 360 * width;
+          const by = (0.20 + ((b * 41.7) % 60) / 100) * height;
+          const br = width * (0.015 + (b % 4) * 0.012);
+          [-width, 0, width].forEach(offset => {
+            const g = ctx.createRadialGradient(bx + offset, by, 0, bx + offset, by, br);
+            const col = b % 2 === 0 ? 'rgba(245, 203, 125, 0.12)' : 'rgba(134, 234, 213, 0.11)';
+            g.addColorStop(0, col);
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(bx + offset, by, br, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        for (let k = 0; k < 280; k++) {
+          const sx = ((k * 137.508) % 360) / 360 * width;
+          const sy = (0.08 + ((k * 67.19) % 84) / 100) * height;
+          const r = ((k % 3) + 0.8) * (width * 0.00042);
+          ctx.fillStyle = k % 4 === 0 ? 'rgba(253, 248, 238, 0.72)' : 'rgba(245, 203, 125, 0.45)';
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const samples = 240;
+        ctx.save();
+        ctx.strokeStyle = pal.ribbonSoft;
+        ctx.lineWidth = width * 0.0045;
+        ctx.shadowColor = pal.flareTeal;
+        ctx.shadowBlur = width * 0.01;
+        ctx.beginPath();
+        for (let s = 0; s <= samples; s++) {
+          const u = s / samples;
+          const x = u * width;
+          const y = height * (0.495 - 0.032 * Math.sin(u * Math.PI * 4));
+          if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = pal.ribbonMain;
+        ctx.lineWidth = width * 0.0014;
+        ctx.shadowColor = pal.flareGold;
+        ctx.shadowBlur = width * 0.006;
+        ctx.stroke();
+        ctx.restore();
+
+        function drawSoftFlare(cx, cy, radius, isWelcome) {
+          ctx.save();
+          const outerR = radius * (isWelcome ? 2.5 : 2.0);
+          const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, outerR);
+          halo.addColorStop(0.0, 'rgba(255, 253, 245, 0.95)');
+          halo.addColorStop(0.18, isWelcome ? 'rgba(247, 202, 116, 0.72)' : 'rgba(232, 173, 79, 0.52)');
+          halo.addColorStop(0.48, isWelcome ? 'rgba(217, 147, 46, 0.28)' : 'rgba(90, 216, 189, 0.22)');
+          halo.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+          ctx.fill();
+
+          const rayLong = radius * (isWelcome ? 2.1 : 1.55);
+          const rayThick = radius * 0.16;
+
+          const drawRay = (angle, len, thick) => {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angle);
+            const rg = ctx.createLinearGradient(-len, 0, len, 0);
+            rg.addColorStop(0, 'rgba(255, 253, 245, 0)');
+            rg.addColorStop(0.5, 'rgba(255, 253, 245, 0.92)');
+            rg.addColorStop(1, 'rgba(255, 253, 245, 0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, len, thick, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          };
+
+          drawRay(0, rayLong, rayThick);
+          drawRay(Math.PI / 2, rayLong * 0.85, rayThick * 0.9);
+          if (isWelcome) {
+            drawRay(Math.PI / 4, rayLong * 0.55, rayThick * 0.65);
+            drawRay(-Math.PI / 4, rayLong * 0.55, rayThick * 0.65);
+          }
+
+          ctx.fillStyle = pal.flareCore;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius * (isWelcome ? 0.34 : 0.25), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const baseFlareR = width * 0.017;
+        NODES.forEach(node => {
+          const cxBase = node.u * width;
+          const cy = node.yNorm * height;
+          [-width, 0, width].forEach(offset => {
+            const cx = cxBase + offset;
+            if (cx < -baseFlareR * 4 || cx > width + baseFlareR * 4) return;
+            drawSoftFlare(cx, cy, baseFlareR, node.isWelcome);
+
+            if (withGuides) {
+              ctx.save();
+              ctx.fillStyle = 'rgba(11, 29, 25, 0.82)';
+              const tagW = width * 0.095;
+              const tagH = height * 0.036;
+              ctx.fillRect(cx - tagW / 2, cy + baseFlareR * 1.9, tagW, tagH);
+              ctx.strokeStyle = node.isWelcome ? '#f5cb7d' : 'rgba(134, 234, 213, 0.55)';
+              ctx.lineWidth = width * 0.0008;
+              ctx.strokeRect(cx - tagW / 2, cy + baseFlareR * 1.9, tagW, tagH);
+              ctx.fillStyle = '#fdf8ee';
+              ctx.font = `700 ${Math.round(width * 0.0082)}px "Plus Jakarta Sans", sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`${node.num} · ${node.label}`, cx, cy + baseFlareR * 1.9 + tagH / 2);
+              ctx.restore();
+            }
+          });
+        });
+      }
+
+      // =================================================================
+      // 7. MOTOR THREE.JS · VISOR 360° (CON RESPALDO 2D SI NO HAY WEBGL)
+      // =================================================================
+      let scene, camera, renderer, sphereMesh, sphereTexture;
+      let useFallback2D = false;
+      let texCanvas = document.createElement('canvas');
+
+      let currentLon = 0, targetLon = 0;
+      let currentLat = 0, targetLat = 0;
+      let isDragging = false;
+      let dragStartX = 0, dragStartY = 0;
+      let dragStartLon = 0, dragStartLat = 0;
+
+      const SPHERE_RADIUS = 500;
+      const NODE_RADIUS = 440;
+
+      function nodeSphericalToVector3(node, radius) {
+        const phi = node.u * Math.PI * 2;
+        const theta = node.yNorm * Math.PI;
+        return new THREE.Vector3(
+          radius * Math.cos(phi) * Math.sin(theta),
+          radius * Math.cos(theta),
+          radius * Math.sin(phi) * Math.sin(theta)
+        );
+      }
+
+      function bindCanvasDrag(canvas) {
+        canvas.addEventListener('mousedown', e => {
+          if (state.modalOpen) return;
+          isDragging = true;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          dragStartLon = targetLon;
+          dragStartLat = targetLat;
+        });
+
+        window.addEventListener('mousemove', e => {
+          if (!isDragging) return;
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          targetLon = dragStartLon - dx * 0.004;
+          targetLat = clampLat(dragStartLat + dy * 0.0032);
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (isDragging) { isDragging = false; syncFocusedNodeFromCamera(); }
+        });
+
+        canvas.addEventListener('touchstart', e => {
+          if (state.modalOpen || e.touches.length !== 1) return;
+          isDragging = true;
+          dragStartX = e.touches[0].clientX;
+          dragStartY = e.touches[0].clientY;
+          dragStartLon = targetLon;
+          dragStartLat = targetLat;
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', e => {
+          if (!isDragging || e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - dragStartX;
+          const dy = e.touches[0].clientY - dragStartY;
+          targetLon = dragStartLon - dx * 0.0048;
+          targetLat = clampLat(dragStartLat + dy * 0.004);
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', () => {
+          if (isDragging) { isDragging = false; syncFocusedNodeFromCamera(); }
+        });
+
+        window.addEventListener('resize', resizeViewer);
+      }
+
+      function initThreeViewer() {
+        const canvas = document.getElementById('viewer360Canvas');
+        if (!canvas) return;
+
+        drawEquirectangularPanorama(texCanvas, 2048, 1024, false);
+        bindCanvasDrag(canvas);
+
+        try {
+          if (typeof THREE === 'undefined') throw new Error('Three.js no disponible');
+
+          scene = new THREE.Scene();
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const w = Math.max(300, rect.width);
+          const h = Math.max(240, rect.height);
+
+          camera = new THREE.PerspectiveCamera(70, w / h, 1, 1200);
+          camera.position.set(0, 0, 0);
+
+          renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h, false);
+
+          sphereTexture = new THREE.CanvasTexture(texCanvas);
+          sphereTexture.minFilter = THREE.LinearFilter;
+          sphereTexture.magFilter = THREE.LinearFilter;
+
+          const sphereGeo = new THREE.SphereGeometry(SPHERE_RADIUS, 64, 40);
+          sphereGeo.scale(-1, 1, 1);
+          sphereMesh = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ map: sphereTexture }));
+          scene.add(sphereMesh);
+
+          const trailCount = 160;
+          const trailPos = new Float32Array(trailCount * 3);
+          for (let i = 0; i < trailCount; i++) {
+            const u = i / trailCount;
+            const yNorm = 0.495 - 0.032 * Math.sin(u * Math.PI * 4) + (Math.sin(i * 1.7) * 0.008);
+            const phi = u * Math.PI * 2;
+            const theta = yNorm * Math.PI;
+            const r = NODE_RADIUS - 12 + (i % 5) * 4;
+            trailPos[i * 3]     = r * Math.cos(phi) * Math.sin(theta);
+            trailPos[i * 3 + 1] = r * Math.cos(theta);
+            trailPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+          }
+          const trailGeo = new THREE.BufferGeometry();
+          trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+          scene.add(new THREE.Points(trailGeo, new THREE.PointsMaterial({ color: 0xf5cb7d, size: 3.1, transparent: true, opacity: 0.72 })));
+
+          const dustCount = 180;
+          const dustPos = new Float32Array(dustCount * 3);
+          for (let i = 0; i < dustCount; i++) {
+            const r = 190 + Math.random() * 230;
+            const phi = Math.random() * Math.PI * 2;
+            const theta = Math.acos(2 * Math.random() - 1);
+            dustPos[i * 3]     = r * Math.cos(phi) * Math.sin(theta);
+            dustPos[i * 3 + 1] = r * Math.cos(theta);
+            dustPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+          }
+          const dustGeo = new THREE.BufferGeometry();
+          dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+          scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x86ead5, size: 2.2, transparent: true, opacity: 0.45 })));
+        } catch (err) {
+          useFallback2D = true;
+          renderer = null;
+          resizeViewer();
+        }
+      }
+
+      function clampLat(rad) {
+        const lim = (42 * Math.PI) / 180;
+        return Math.max(-lim, Math.min(lim, rad));
+      }
+
+      function resizeViewer() {
+        const stage = document.getElementById('viewerStage');
+        if (!stage || stage.classList.contains('hidden')) return;
+        const rect = stage.getBoundingClientRect();
+        const w = Math.max(300, rect.width);
+        const h = Math.max(240, rect.height);
+
+        if (useFallback2D) {
+          const canvas = document.getElementById('viewer360Canvas');
+          if (canvas) { canvas.width = w; canvas.height = h; }
+          return;
+        }
+        if (!renderer || !camera) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+
+      function refreshPanoramaEverywhere() {
+        drawEquirectangularPanorama(texCanvas, 2048, 1024, false);
+        if (sphereTexture) sphereTexture.needsUpdate = true;
+        const prevCanvas = document.getElementById('equirectPreviewCanvas');
+        if (prevCanvas) drawEquirectangularPanorama(prevCanvas, 1600, 800, state.showGuides);
+      }
+
+      function focusCameraOnNode(nodeId, instant) {
+        const node = NODES.find(n => n.id === nodeId);
+        if (!node) return;
+        state.focusedNodeId = nodeId;
+        const desiredLon = node.u * Math.PI * 2;
+        const desiredLat = (0.5 - node.yNorm) * Math.PI;
+        const diff = ((desiredLon - targetLon + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        targetLon = targetLon + diff;
+        targetLat = clampLat(desiredLat);
+
+        if (instant) { currentLon = targetLon; currentLat = targetLat; }
+        updateGuidedFooter();
+        updateAllVisualStates();
+      }
+
+      function syncFocusedNodeFromCamera() {
+        const normLon = ((targetLon % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        let best = NODES[0];
+        let bestDist = Infinity;
+        NODES.forEach(n => {
+          const nLon = n.u * Math.PI * 2;
+          let d = Math.abs(nLon - normLon);
+          if (d > Math.PI) d = Math.PI * 2 - d;
+          if (d < bestDist) { bestDist = d; best = n; }
+        });
+        state.focusedNodeId = best.id;
+        updateGuidedFooter();
+        updateAllVisualStates();
+      }
+
+      // =================================================================
+      // 8. CONSTRUCCIÓN DE DESTELLOS BRILLANTES CLICABLES
+      // =================================================================
+      function buildFlaresDOM() {
+        const layer = document.getElementById('hotspotsLayer');
+        if (!layer) return;
+
+        layer.innerHTML = NODES.map(node => {
+          const welcomeRing = node.isWelcome ? 'w-20 h-20 sm:w-24 sm:h-24' : 'w-14 h-14 sm:w-16 sm:h-16';
+          return `
+            <button type="button" class="flare-hotspot group focus:outline-none" data-flare="${node.id}" aria-label="Abrir ${node.label}">
+              <div class="flex flex-col items-center">
+                <div class="flare-cta hidden float-hint mb-1.5 px-2.5 py-0.5 rounded-full bg-amberme-500 text-forest-950 text-[10.5px] font-extrabold shadow-lg whitespace-nowrap">
+                  ${node.isWelcome ? '✨ Empieza aquí' : '✨ Toca este destello'}
+                </div>
+
+                <div class="relative ${welcomeRing} flex items-center justify-center">
+                  <span class="flare-ring absolute inset-2 rounded-full border-2 ${node.isWelcome ? 'border-amberme-300' : 'border-aurorateal-300/80'}"></span>
+                  <span class="flare-glow absolute inset-0 rounded-full transition-transform duration-300 group-hover:scale-125" style="background: radial-gradient(circle, rgba(255,253,245,0.95) 0%, ${node.isWelcome ? 'rgba(245,203,125,0.75) 32%, rgba(217,147,46,0.22) 64%' : 'rgba(232,173,79,0.58) 30%, rgba(66,199,171,0.18) 65%'}, rgba(0,0,0,0) 76%);"></span>
+
+                  <svg class="flare-core relative ${node.isWelcome ? 'w-12 h-12 sm:w-14 sm:h-14' : 'w-9 h-9 sm:w-11 sm:h-11'} drop-shadow-[0_0_14px_rgba(255,244,214,0.95)] transition-transform duration-200 group-hover:scale-125" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <path d="M32 2 C34 22, 42 30, 62 32 C42 34, 34 42, 32 62 C30 42, 22 34, 2 32 C22 30, 30 22, 32 2 Z" fill="url(#starGrad_${node.id})"/>
+                    ${node.isWelcome ? '<path d="M32 12 C33 25, 39 31, 52 32 C39 33, 33 39, 32 52 C31 39, 25 33, 12 32 C25 31, 31 25, 32 12 Z" fill="#ffffff" opacity="0.9" transform="rotate(45 32 32)"/>' : ''}
+                    <circle cx="32" cy="32" r="${node.isWelcome ? '6.5' : '5'}" fill="#ffffff"/>
+                    <defs>
+                      <radialGradient id="starGrad_${node.id}" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="55%" stop-color="${node.isWelcome ? '#f7ca74' : '#fde7b4'}"/>
+                        <stop offset="100%" stop-color="${node.isWelcome ? '#d9932e' : '#5ad8bd'}" stop-opacity="0.75"/>
+                      </radialGradient>
+                    </defs>
+                  </svg>
+                </div>
+
+                <div class="flare-pill mt-1 px-3 py-1 rounded-full bg-forest-950/82 backdrop-blur-md border ${node.isWelcome ? 'border-amberme-400/80' : 'border-white/25'} text-center shadow-lg transition group-hover:bg-forest-900 group-hover:border-amberme-300">
+                  <div class="flex items-center gap-1.5 whitespace-nowrap">
+                    <span class="flare-badge-num inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-extrabold ${node.isWelcome ? 'bg-amberme-400 text-forest-950' : 'bg-white/20 text-white'}">${node.num}</span>
+                    <span class="text-xs font-bold text-white">${node.label}</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        layer.querySelectorAll('[data-flare]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            openNodeModal(btn.dataset.flare, true);
+          });
+        });
+      }
+
+      function renderFallback2D() {
+        const canvas = document.getElementById('viewer360Canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const tw = texCanvas.width;
+        const th = texCanvas.height;
+
+        const uCenter = ((currentLon / (Math.PI * 2)) % 1 + 1) % 1;
+        const spanW = tw * 0.34;
+        const startX = (uCenter * tw - spanW / 2 + tw) % tw;
+        const latShift = (currentLat / Math.PI) * th * 0.45;
+        const sy = Math.max(0, Math.min(th * 0.3, th * 0.15 - latShift));
+        const sh = th * 0.7;
+
+        ctx.clearRect(0, 0, w, h);
+        if (startX + spanW <= tw) {
+          ctx.drawImage(texCanvas, startX, sy, spanW, sh, 0, 0, w, h);
+        } else {
+          const firstW = tw - startX;
+          const destFirstW = (firstW / spanW) * w;
+          ctx.drawImage(texCanvas, startX, sy, firstW, sh, 0, 0, destFirstW, h);
+          ctx.drawImage(texCanvas, 0, sy, spanW - firstW, sh, destFirstW, 0, w - destFirstW, h);
+        }
+      }
+
+      function animateLoop() {
+        requestAnimationFrame(animateLoop);
+        const stage = document.getElementById('viewerStage');
+        if (stage && stage.classList.contains('hidden')) return;
+
+        currentLon += (targetLon - currentLon) * 0.085;
+        currentLat += (targetLat - currentLat) * 0.085;
+
+        if (useFallback2D) {
+          renderFallback2D();
+          projectFlares();
+          return;
+        }
+
+        if (!renderer || !scene || !camera) return;
+
+        const lookTarget = new THREE.Vector3(
+          500 * Math.cos(currentLon) * Math.cos(currentLat),
+          500 * Math.sin(currentLat),
+          500 * Math.sin(currentLon) * Math.cos(currentLat)
+        );
+        camera.lookAt(lookTarget);
+
+        renderer.render(scene, camera);
+        projectFlares();
+      }
+
+      function projectFlares() {
+        const stage = document.getElementById('viewerStage');
+        if (!stage) return;
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+
+        if (useFallback2D) {
+          const fovLon = 1.75;
+          NODES.forEach(node => {
+            const el = document.querySelector(`[data-flare="${node.id}"]`);
+            if (!el) return;
+            const nLon = node.u * Math.PI * 2;
+            const nLat = (0.5 - node.yNorm) * Math.PI;
+            const dLon = ((nLon - currentLon + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+            const dLat = nLat - currentLat;
+
+            if (Math.abs(dLon) > fovLon * 0.62) {
+              el.style.opacity = '0';
+              el.style.pointerEvents = 'none';
+              return;
+            }
+            const sx = w * (0.5 + dLon / fovLon);
+            const sy = h * (0.5 - dLat / (fovLon * 0.65));
+            const isFocused = state.focusedNodeId === node.id;
+            const scale = isFocused ? 1.08 : 0.9;
+            el.style.left = `${sx.toFixed(1)}px`;
+            el.style.top = `${sy.toFixed(1)}px`;
+            el.style.opacity = state.modalOpen ? '0.35' : '1';
+            el.style.pointerEvents = state.modalOpen ? 'none' : 'auto';
+            el.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+          });
+          return;
+        }
+
+        if (!camera) return;
+        const camDir = new THREE.Vector3();
+        camera.getWorldDirection(camDir);
+
+        NODES.forEach(node => {
+          const el = document.querySelector(`[data-flare="${node.id}"]`);
+          if (!el) return;
+
+          const worldPos = nodeSphericalToVector3(node, NODE_RADIUS);
+          const dirToNode = worldPos.clone().normalize();
+          const dot = camDir.dot(dirToNode);
+
+          if (dot <= 0.14) {
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            return;
+          }
+
+          const projected = worldPos.project(camera);
+          const sx = (projected.x * 0.5 + 0.5) * w;
+          const sy = (-projected.y * 0.5 + 0.5) * h;
+
+          if (sx < -90 || sx > w + 90 || sy < -90 || sy > h + 90) {
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            return;
+          }
+
+          const isFocused = state.focusedNodeId === node.id;
+          const scale = isFocused ? 1.08 : (0.82 + Math.max(0, dot) * 0.16);
+          el.style.left = `${sx.toFixed(1)}px`;
+          el.style.top = `${sy.toFixed(1)}px`;
+          el.style.opacity = state.modalOpen ? '0.35' : (dot < 0.30 ? ((dot - 0.14) / 0.16).toFixed(2) : '1');
+          el.style.pointerEvents = state.modalOpen ? 'none' : 'auto';
+          el.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+        });
+      }
+
+      // =================================================================
+      // 9. COREOGRAFÍA INTUITIVA ENTRE DESTELLOS
+      // =================================================================
+      function getNextNodeId(currentId) {
+        const idx = NODES.findIndex(n => n.id === currentId);
+        return NODES[(idx + 1) % NODES.length].id;
+      }
+
+      function getPrevNodeId(currentId) {
+        const idx = NODES.findIndex(n => n.id === currentId);
+        return NODES[(idx - 1 + NODES.length) % NODES.length].id;
+      }
+
+      function openNodeModal(nodeId, glideFirst) {
+        clearTimeout(glideOpenTimer);
+        focusCameraOnNode(nodeId, false);
+        if (nodeId === 'bienvenida') state.welcomeSeen = true;
+
+        const showNow = () => {
+          state.modalNodeId = nodeId;
+          state.modalOpen = true;
+          saveState();
+          renderModal();
+          updateAllVisualStates();
+        };
+
+        if (glideFirst && !state.modalOpen) {
+          glideOpenTimer = setTimeout(showNow, 260);
+        } else {
+          showNow();
+        }
+      }
+
+      function closeModalAndOrganizeNext(shouldAdvanceCamera) {
+        clearTimeout(glideOpenTimer);
+        const currentId = state.modalNodeId || state.focusedNodeId;
+        state.modalOpen = false;
+        state.welcomeSeen = true;
+        document.getElementById('modalOverlay').classList.add('hidden');
+
+        if (shouldAdvanceCamera) {
+          const nextId = getNextNodeId(currentId);
+          const nextNode = NODES.find(n => n.id === nextId);
+          focusCameraOnNode(nextId, false);
+          if (nextNode) showToast(`Siguiente destello enfocado: ${nextNode.num}. ${nextNode.label}`);
+        }
+        saveState();
+        updateAllVisualStates();
+      }
+
+      function travelToNodeWithGlide(targetNodeId) {
+        clearTimeout(glideOpenTimer);
+        state.modalOpen = false;
+        document.getElementById('modalOverlay').classList.add('hidden');
+        focusCameraOnNode(targetNodeId, false);
+        updateAllVisualStates();
+
+        glideOpenTimer = setTimeout(() => {
+          state.modalNodeId = targetNodeId;
+          state.modalOpen = true;
+          saveState();
+          renderModal();
+          updateAllVisualStates();
+        }, 500);
+      }
+
+      function getNodeProgressInfo(nodeId) {
+        const s = calculateScores();
+        switch (nodeId) {
+          case 'bienvenida':  return { badge: 'Guía paso a paso', done: state.welcomeSeen };
+          case 'evidencia':   return { badge: `${s.evidencia}/15 pts`, done: s.evidencia >= 15 };
+          case 'pilares':     return { badge: `${s.pilares}/20 pts`, done: s.pilares >= 20 };
+          case 'microreto':   return { badge: `${s.dragCorrect}/6 aciertos · ${s.microreto}/30 pts`, done: s.dragCorrect >= 6 };
+          case 'matriz':      return { badge: `${s.matriz}/35 pts`, done: s.matriz >= 35 };
+          case 'record':      return { badge: `${s.total}/100 pts`, done: s.total >= 80 };
+          case 'referencias': return { badge: 'Estándar APA 7', done: true };
+          default:            return { badge: '', done: false };
+        }
+      }
+
+      // =================================================================
+      // 10. RENDERIZADO DE CONTENIDO POR DESTELLO (OPCIÓN B EN PASO 4)
+      // =================================================================
+      function renderModal() {
+        const overlay = document.getElementById('modalOverlay');
+        const body = document.getElementById('modalBody');
+        const welcomeActions = document.getElementById('modalWelcomeActions');
+        const stepActions = document.getElementById('modalStepActions');
+        if (!overlay || !body) return;
+
+        if (!state.modalOpen) {
+          overlay.classList.add('hidden');
+          return;
+        }
+
+        overlay.classList.remove('hidden');
+        body.scrollTop = 0;
+
+        const nodeIdx = NODES.findIndex(n => n.id === state.modalNodeId);
+        const node = NODES[nodeIdx] || NODES[0];
+        const nextNode = NODES[(nodeIdx + 1) % NODES.length];
+        const info = getNodeProgressInfo(node.id);
+
+        document.getElementById('modalBadge').textContent = node.isWelcome ? '★ Bienvenida · Cómo usar' : `Paso ${node.num} de 6`;
+        document.getElementById('modalTitle').textContent = node.title;
+        document.getElementById('modalPts').textContent = info.badge;
+
+        const btnPrev = document.getElementById('btnModalPrev');
+        const btnSeeNext = document.getElementById('btnModalSeeNext360');
+        const btnNext = document.getElementById('btnModalNext');
+
+        if (node.isWelcome) {
+          welcomeActions.classList.remove('hidden');
+          stepActions.classList.add('hidden');
+        } else {
+          welcomeActions.classList.add('hidden');
+          stepActions.classList.remove('hidden');
+          btnPrev.style.visibility = nodeIdx <= 1 ? 'hidden' : 'visible';
+          btnSeeNext.textContent = `✨ Ver "${nextNode.label}" en 360°`;
+          btnNext.textContent = nodeIdx === NODES.length - 1 ? 'Volver al Paso 1 →' : `Siguiente: ${nextNode.label} →`;
+        }
+
+        // ---------- ★ BIENVENIDA (VISIÓN DIRECTA SIN SCROLL EN PC) ----------
+        if (node.id === 'bienvenida') {
+          body.innerHTML = `
+            <div class="space-y-3">
+              <p class="text-xs sm:text-sm text-[#334743] leading-snug">
+                Esta cápsula 360° te guía en <strong>6 pasos breves</strong> para aplicar la <strong>Consola DSC (Delegar · Supervisar · Conservar humano)</strong> en tu semana de clases:
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="rounded-2xl bg-amberme-50 border border-[#ecdab9] p-3 flex flex-col gap-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-full bg-amberme-500 text-forest-950 font-extrabold flex items-center justify-center text-xs shrink-0">1</span>
+                    <h3 class="font-bold text-forest-900 text-xs sm:text-sm">Muévete sin perderte</h3>
+                  </div>
+                  <p class="text-xs text-[#4f635f] leading-snug">Desliza el fondo 360°, usa las <strong>flechas ◀ ▶</strong> o toca los pasos numerados abajo.</p>
+                </div>
+                <div class="rounded-2xl bg-forest-50 border border-[#d6e5e0] p-3 flex flex-col gap-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-full bg-forest-900 text-white font-extrabold flex items-center justify-center text-xs shrink-0">2</span>
+                    <h3 class="font-bold text-forest-900 text-xs sm:text-sm">Explora y practica</h3>
+                  </div>
+                  <p class="text-xs text-[#4f635f] leading-snug">Descubrirás evidencia real, una calculadora de tiempo, un <strong>micro-reto arrastrable</strong> y tu Matriz DSC.</p>
+                </div>
+                <div class="rounded-2xl bg-amberme-50 border border-[#ecdab9] p-3 flex flex-col gap-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-full bg-aurorateal-500 text-white font-extrabold flex items-center justify-center text-xs shrink-0">3</span>
+                    <h3 class="font-bold text-forest-900 text-xs sm:text-sm">Suma y descarga</h3>
+                  </div>
+                  <p class="text-xs text-[#4f635f] leading-snug">Suma hasta <strong>100 pts</strong> en EpartnerLAB y descarga tu <strong>PDF con normas APA 7</strong> en el banner superior.</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // ---------- PASO 1: EVIDENCIA + CALCULADORA DE TIEMPO (15 PTS) ----------
+        else if (node.id === 'evidencia') {
+          const hrs = Number(state.calcHours) || 8;
+          const savedWeek = (hrs * 0.5141).toFixed(1);
+          const savedYear = Math.round(hrs * 0.5141 * 36);
+
+          body.innerHTML = `
+            <div class="space-y-3">
+              <p class="text-xs text-[#4f635f]">Toca las <strong>4 tarjetas de evidencia</strong> (+3 pts c/u) y ajusta el deslizador (+3 pts) para estimar tu tiempo recuperable.</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${EVIDENCE_CARDS.map(c => {
+                  const open = state.evidenceOpened.includes(c.id);
+                  return `
+                    <button type="button" data-ev="${c.id}" class="text-left rounded-2xl border p-3 transition ${open ? 'bg-forest-50 border-forest-700 shadow-sm' : 'bg-amberme-50/70 border-[#ecdab9] hover:bg-amberme-50'}">
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-serif text-base font-bold text-forest-900">${c.kpi}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${open ? 'bg-emerald-100 text-emerald-800' : 'bg-white text-amberme-700 border border-[#ecdab9]'}">${open ? '✓ Leído' : 'Ver dato'}</span>
+                      </div>
+                      <div class="text-xs font-bold text-forest-950">${c.title}</div>
+                      ${open ? `
+                        <p class="text-[11.5px] text-[#334743] leading-snug mt-1">${c.detail}</p>
+                        <div class="text-[10.5px] text-[#6c807c] mt-1 font-semibold">${c.source}</div>
+                      ` : `<p class="text-[11px] text-[#6c807c] mt-0.5">Toca para revelar el hallazgo →</p>`}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Calculadora interactiva -->
+              <div class="rounded-2xl bg-forest-900 text-white p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex-1 w-full">
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-bold text-amberme-300">Calculadora de dividendo de tiempo</span>
+                    <span id="calcHoursLabel" class="font-bold">${hrs} h/sem preparando clases</span>
+                  </div>
+                  <input id="calcSlider" type="range" min="2" max="16" step="1" value="${hrs}" class="w-full accent-amberme-400 cursor-pointer" />
+                  <p class="text-[11px] text-emerald-100/80 mt-1">Con referencia al 51,41 % de optimización supervisada (EpartnerLAB) y ~5,9 h/sem (Gallup–Walton).</p>
+                </div>
+                <div class="shrink-0 flex items-center gap-2.5 bg-white/10 border border-white/15 rounded-xl px-3.5 py-2 text-center">
+                  <div>
+                    <strong id="calcSavedWeek" class="font-serif text-xl text-amberme-300 block leading-none">${savedWeek} h</strong>
+                    <span class="text-[10px] text-emerald-100">por semana</span>
+                  </div>
+                  <div class="w-px h-7 bg-white/20"></div>
+                  <div>
+                    <strong id="calcSavedYear" class="font-serif text-xl text-aurorateal-300 block leading-none">${savedYear} h</strong>
+                    <span class="text-[10px] text-emerald-100">al año (36 sem)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          body.querySelectorAll('[data-ev]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.ev;
+              if (!state.evidenceOpened.includes(id)) state.evidenceOpened.push(id);
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+            });
+          });
+
+          const slider = document.getElementById('calcSlider');
+          slider.addEventListener('input', () => {
+            state.calcHours = Number(slider.value);
+            state.calcUsed = true;
+            document.getElementById('calcHoursLabel').textContent = `${state.calcHours} h/sem preparando clases`;
+            document.getElementById('calcSavedWeek').textContent = `${(state.calcHours * 0.5141).toFixed(1)} h`;
+            document.getElementById('calcSavedYear').textContent = `${Math.round(state.calcHours * 0.5141 * 36)} h`;
+            saveState();
+            updateAllVisualStates();
+            document.getElementById('modalPts').textContent = getNodeProgressInfo('evidencia').badge;
+          });
+        }
+
+        // ---------- PASO 2: EXPLORADOR DE LOS 3 PILARES DSC + PREGUNTAS (20 PTS) ----------
+        else if (node.id === 'pilares') {
+          const activeP = PILLARS.find(p => p.id === state.activePillar) || PILLARS[0];
+          const chosen = state.pillarAnswers[activeP.id];
+          const optOk = activeP.options.find(o => o.id === chosen)?.ok;
+
+          body.innerHTML = `
+            <div class="space-y-3">
+              <div class="grid grid-cols-3 gap-2">
+                ${PILLARS.map(p => {
+                  const isAct = p.id === activeP.id;
+                  const answeredOk = p.options.find(o => o.id === state.pillarAnswers[p.id])?.ok;
+                  return `
+                    <button type="button" data-ptab="${p.id}" class="rounded-2xl p-2.5 border text-left transition ${isAct ? 'bg-forest-900 text-white border-forest-900 shadow-md' : 'bg-white border-[#cdd8d3] text-forest-950 hover:bg-forest-50'}">
+                      <div class="flex items-center justify-between mb-0.5">
+                        <span class="text-sm font-extrabold">${p.icon} ${p.code} · ${p.name}</span>
+                        ${answeredOk ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-400 text-forest-950 font-bold">✓</span>' : ''}
+                      </div>
+                      <span class="text-[10.5px] block leading-tight ${isAct ? 'text-amberme-200' : 'text-[#6c807c]'}">${p.tagline}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="rounded-2xl bg-forest-50 border border-[#d6e5e0] p-3.5 space-y-2.5">
+                <p class="text-xs sm:text-sm text-[#172926] leading-snug"><strong>${activeP.name}:</strong> ${activeP.summary}</p>
+                <div class="rounded-xl bg-amberme-50 border border-[#ecdab9] px-3 py-2 text-[11.5px] text-[#334743]">
+                  <strong class="text-amberme-700">Respaldo académico:</strong> ${activeP.research}
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${activeP.examples.map(ex => `<span class="px-2.5 py-1 rounded-full bg-white border border-[#d6e5e0] text-[11px] font-semibold text-forest-900">• ${ex}</span>`).join('')}
+                </div>
+              </div>
+
+              <!-- Pregunta rápida del pilar -->
+              <div class="rounded-2xl bg-white border border-[#cdd8d3] p-3 space-y-2">
+                <p class="text-xs font-bold text-forest-900">Verificación rápida (+5 pts): ${activeP.question}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${activeP.options.map(o => {
+                    let cls = 'bg-white border-[#cdd8d3] text-[#334743] hover:bg-forest-50';
+                    if (chosen === o.id) cls = o.ok ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold' : 'bg-red-50 border-red-300 text-red-900';
+                    return `<button type="button" data-pq="${activeP.id}" data-opt="${o.id}" class="text-left text-xs p-2.5 rounded-xl border transition ${cls}"><strong>${o.id.toUpperCase()}.</strong> ${o.text}</button>`;
+                  }).join('')}
+                </div>
+                ${chosen ? `<div class="text-xs p-2 rounded-xl ${optOk ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-red-50 text-red-900 border border-red-200'}">${optOk ? activeP.fbOk : activeP.fbErr}</div>` : ''}
+              </div>
+            </div>
+          `;
+
+          body.querySelectorAll('[data-ptab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.activePillar = btn.dataset.ptab;
+              if (!state.pillarsViewed.includes(state.activePillar)) state.pillarsViewed.push(state.activePillar);
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+            });
+          });
+
+          body.querySelectorAll('[data-pq]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.pillarAnswers[btn.dataset.pq] = btn.dataset.opt;
+              if (!state.pillarsViewed.includes(btn.dataset.pq)) state.pillarsViewed.push(btn.dataset.pq);
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+            });
+          });
+        }
+
+        // ---------- PASO 3: MICRO-RETO DRAG & DROP + TOQUE ACCESIBLE (30 PTS) ----------
+        else if (node.id === 'microreto') {
+          const s = calculateScores();
+          const unplaced = DRAG_TASKS.filter(t => !state.dragPlacements[t.id]);
+          const zones = [
+            { id: 'D', title: '⚡ D · Delegar', sub: 'Borradores con estándar', bg: 'bg-amberme-50', border: 'border-[#e0b878]', head: 'text-amberme-700' },
+            { id: 'S', title: '🔍 S · Supervisar', sub: 'Auditoría Human-in-the-Loop', bg: 'bg-forest-50', border: 'border-[#a9c7bf]', head: 'text-forest-900' },
+            { id: 'C', title: '💚 C · Conservar', sub: '100 % humano e indelegable', bg: 'bg-emerald-50/70', border: 'border-emerald-300', head: 'text-emerald-900' }
+          ];
+
+          const lastTask = state.lastDragFeedback;
+
+          body.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-forest-50 border border-[#d6e5e0] rounded-xl px-3 py-2 text-xs">
+                <span><strong>Arrastra</strong> cada tarea a D, S o C (o <strong>tócala</strong> y luego toca la columna). Aciertos: <strong class="text-forest-900">${s.dragCorrect} / 6</strong> · Intento #${state.dragAttempts}</span>
+                <button type="button" id="btnResetDrag" class="px-2.5 py-1 rounded-lg bg-white border border-[#cdd8d3] text-xs font-bold text-forest-900 hover:bg-forest-100">Reintentar</button>
+              </div>
+
+              <!-- Bandeja de tareas pendientes -->
+              ${unplaced.length > 0 ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${unplaced.map(t => `
+                    <div draggable="true" data-task-id="${t.id}" class="drag-task rounded-xl bg-white border border-[#cdd8d3] p-2.5 text-xs text-forest-950 shadow-sm flex items-start gap-2 ${state.dragSelectedTask === t.id ? 'is-selected' : ''}">
+                      <span class="text-amberme-600 font-bold shrink-0">⋮⋮</span>
+                      <span class="leading-snug">${t.text}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="rounded-xl bg-emerald-50 border border-emerald-300 px-3.5 py-2 text-xs font-bold text-emerald-900">
+                  ✓ ¡Has clasificado las 6 tareas! Obtuviste ${s.dragCorrect} de 6 aciertos (${s.microreto}/30 pts).
+                </div>
+              `}
+
+              <!-- 3 zonas de soltar (D · S · C) -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                ${zones.map(z => {
+                  const placedHere = DRAG_TASKS.filter(t => state.dragPlacements[t.id] === z.id);
+                  return `
+                    <div data-drop-zone="${z.id}" class="drop-zone rounded-2xl ${z.bg} border-2 border-dashed ${z.border} p-2.5 min-h-[126px] flex flex-col gap-1.5 cursor-pointer">
+                      <div class="flex items-center justify-between">
+                        <strong class="text-xs ${z.head}">${z.title}</strong>
+                        <span class="text-[10px] font-bold text-[#6c807c]">${placedHere.length}</span>
+                      </div>
+                      <span class="text-[10.5px] text-[#4f635f] -mt-1">${z.sub}</span>
+                      <div class="space-y-1.5 mt-1 flex-1">
+                        ${placedHere.length ? placedHere.map(t => {
+                          const ok = t.correct === z.id;
+                          return `
+                            <div class="rounded-lg p-2 text-[11px] leading-snug border flex items-start justify-between gap-1.5 ${ok ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-red-50 border-red-300 text-red-950'}">
+                              <span><strong>${ok ? '✓' : '✕'}</strong> ${t.text}</span>
+                              ${!ok ? `<button type="button" data-unplace="${t.id}" class="shrink-0 text-[10px] underline font-bold text-red-800">Corregir</button>` : ''}
+                            </div>
+                          `;
+                        }).join('') : `<div class="text-[10.5px] text-[#6c807c] italic py-4 text-center">${state.dragSelectedTask ? 'Toca aquí para colocar' : 'Suelta aquí'}</div>`}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              ${lastTask ? `
+                <div class="rounded-xl px-3 py-2 text-xs border ${lastTask.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amberme-50 border-[#ecdab9] text-amberme-700'}">
+                  <strong>${lastTask.ok ? '¡Acertaste!' : 'Revisa el criterio:'}</strong> ${lastTask.msg}
+                </div>
+              ` : ''}
+            </div>
+          `;
+
+          const placeTask = (taskId, zoneId) => {
+            const task = DRAG_TASKS.find(t => t.id === taskId);
+            if (!task) return;
+            state.dragPlacements[taskId] = zoneId;
+            state.dragSelectedTask = null;
+            state.lastDragFeedback = { ok: task.correct === zoneId, msg: task.fb };
+            saveState();
+            renderModal();
+            updateAllVisualStates();
+          };
+
+          body.querySelectorAll('[data-task-id]').forEach(el => {
+            el.addEventListener('dragstart', e => {
+              e.dataTransfer.setData('text/plain', el.dataset.taskId);
+              state.dragSelectedTask = el.dataset.taskId;
+            });
+            el.addEventListener('click', () => {
+              state.dragSelectedTask = state.dragSelectedTask === el.dataset.taskId ? null : el.dataset.taskId;
+              renderModal();
+            });
+          });
+
+          body.querySelectorAll('[data-drop-zone]').forEach(zone => {
+            zone.addEventListener('dragover', e => {
+              e.preventDefault();
+              zone.classList.add('drag-over');
+            });
+            zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+            zone.addEventListener('drop', e => {
+              e.preventDefault();
+              zone.classList.remove('drag-over');
+              const tid = e.dataTransfer.getData('text/plain') || state.dragSelectedTask;
+              if (tid) placeTask(tid, zone.dataset.dropZone);
+            });
+            zone.addEventListener('click', e => {
+              if (e.target.closest('[data-unplace]')) return;
+              if (state.dragSelectedTask) placeTask(state.dragSelectedTask, zone.dataset.dropZone);
+            });
+          });
+
+          body.querySelectorAll('[data-unplace]').forEach(btn => {
+            btn.addEventListener('click', e => {
+              e.stopPropagation();
+              delete state.dragPlacements[btn.dataset.unplace];
+              state.dragSelectedTask = btn.dataset.unplace;
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+            });
+          });
+
+          document.getElementById('btnResetDrag').addEventListener('click', () => {
+            state.dragPlacements = {};
+            state.dragSelectedTask = null;
+            state.lastDragFeedback = null;
+            state.dragAttempts += 1;
+            saveState();
+            renderModal();
+            updateAllVisualStates();
+            showToast(`Micro-reto reiniciado · Intento #${state.dragAttempts}`);
+          });
+        }
+
+        // ---------- PASO 4: TU PRIMERA MATRIZ DSC SEMANAL (OPCIÓN B · MINIMALISTA Y CLARA) ----------
+        else if (node.id === 'matriz') {
+          const m = state.matrixDSC;
+          const ready = m.delegar.trim().length >= 8 && m.supervisar.trim().length >= 8 && m.conservar.trim().length >= 8;
+
+          body.innerHTML = `
+            <div class="space-y-3">
+              <!-- Formulario enfocado únicamente en construir y guardar la Matriz DSC -->
+              <div class="rounded-2xl bg-amberme-50 border border-[#ecdab9] p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-amberme-700">Entregable vivo · Mis Laboratorios</span>
+                  <button type="button" id="btnLoadMatrixEx" class="px-2.5 py-1 rounded-lg bg-white border border-[#ecdab9] text-[11px] font-bold text-forest-900 hover:bg-amberme-100 transition">
+                    Cargar ejemplo semanal
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="mAsig" value="${escapeHtml(m.asignatura)}" placeholder="Asignatura y curso (ej. Ciencias Naturales · 6.° Primaria)" class="rounded-xl border border-[#cdd8d3] px-3 py-1.5 text-xs bg-white focus:outline-none focus:border-forest-700" />
+                  <select id="mHoras" class="rounded-xl border border-[#cdd8d3] px-3 py-1.5 text-xs bg-white focus:outline-none focus:border-forest-700">
+                    ${[
+                      'Meta: recuperar 1 a 2 h/semana',
+                      'Meta: recuperar 3 a 5 h/semana',
+                      'Meta: recuperar ~6 h/semana (referencia Gallup)'
+                    ].map(opt => `<option value="${escapeHtml(opt)}" ${m.horasMeta === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div class="rounded-xl bg-white border border-[#ecdab9] p-2.5">
+                    <label for="mDel" class="block text-[11px] font-extrabold text-amberme-700 mb-1">⚡ D · DELEGAR</label>
+                    <textarea id="mDel" rows="3" placeholder="Ej. Borradores de 3 niveles de lectura y ticket de salida sin datos personales..." class="w-full rounded-lg border border-[#e2e8e5] p-2 text-xs resize-none focus:outline-none focus:border-amberme-500">${escapeHtml(m.delegar)}</textarea>
+                  </div>
+
+                  <div class="rounded-xl bg-white border border-[#c8dcd6] p-2.5">
+                    <label for="mSup" class="block text-[11px] font-extrabold text-forest-800 mb-1">🔍 S · SUPERVISAR</label>
+                    <textarea id="mSup" rows="3" placeholder="Ej. Verificar datos científicos, alinear la rúbrica al currículo y ajustar tiempos..." class="w-full rounded-lg border border-[#e2e8e5] p-2 text-xs resize-none focus:outline-none focus:border-forest-700">${escapeHtml(m.supervisar)}</textarea>
+                  </div>
+
+                  <div class="rounded-xl bg-white border border-emerald-200 p-2.5">
+                    <label for="mCon" class="block text-[11px] font-extrabold text-emerald-800 mb-1">💚 C · CONSERVAR</label>
+                    <textarea id="mCon" rows="3" placeholder="Ej. Acompañamiento emocional, devolución oral motivadora y calificación final..." class="w-full rounded-lg border border-[#e2e8e5] p-2 text-xs resize-none focus:outline-none focus:border-emerald-600">${escapeHtml(m.conservar)}</textarea>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <span id="matrixReadyHint" class="text-[11.5px] font-medium text-[#4f635f]">
+                    ${ready ? '✓ Las 3 columnas están listas para guardar' : 'Completa las 3 columnas (mín. 8 caracteres c/u) o carga el ejemplo.'}
+                  </span>
+                  <button type="button" id="btnSaveMatrix" class="px-4 py-2 rounded-xl bg-forest-900 hover:bg-forest-800 text-white text-xs font-bold shadow transition">
+                    ${m.saved && ready ? '✓ Matriz DSC guardada (+25 pts)' : 'Guardar Matriz DSC (+25 pts)'}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Tarjeta oscura de confirmación (Opción B: aquí vive el botón para llevarla a Gemini/ChatGPT) -->
+              ${m.saved && ready ? `
+                <div class="rounded-2xl bg-forest-900 text-white p-3.5 space-y-2.5 shadow-md">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="space-y-1 min-w-0">
+                      <span class="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amberme-500 text-forest-950">
+                        Matriz DSC guardada en Mis Laboratorios · ${escapeHtml(m.horasMeta)}
+                      </span>
+                      <p class="text-xs text-emerald-50 leading-snug">
+                        <strong>D:</strong> ${escapeHtml(m.delegar.trim())} ·
+                        <strong>S:</strong> ${escapeHtml(m.supervisar.trim())} ·
+                        <strong>C:</strong> ${escapeHtml(m.conservar.trim())}
+                      </p>
+                    </div>
+                    <button type="button" id="btnCopyMatrixTxt" class="shrink-0 px-3 py-1.5 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 text-xs font-bold transition">
+                      Copiar Matriz
+                    </button>
+                  </div>
+
+                  <!-- Acción guiada en 1 línea: Llevar la Matriz a Gemini / ChatGPT / Claude -->
+                  <div class="pt-2.5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <p class="text-[11.5px] text-emerald-100/90 leading-snug">
+                      <strong class="text-amberme-300">¿Quieres usarla ahora?</strong> Copia el prompt con tus reglas y pégalo en <strong>Gemini, ChatGPT o Claude</strong> para crear el borrador de tu semana.
+                    </p>
+                    <button type="button" id="btnCopyPromptToAI" class="shrink-0 px-3.5 py-1.5 rounded-xl border transition text-xs font-bold ${state.promptCopied ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200' : 'bg-white/10 hover:bg-white/20 border-amberme-300/50 text-amberme-200'}">
+                      ${state.promptCopied ? '✓ Prompt copiado para tu IA (+10 pts)' : '✨ Llevar mi Matriz a Gemini/ChatGPT (+10 pts)'}
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+
+          const bindInput = (id, key) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('input', () => {
+              state.matrixDSC[key] = el.value;
+              const isNowReady = state.matrixDSC.delegar.trim().length >= 8 && state.matrixDSC.supervisar.trim().length >= 8 && state.matrixDSC.conservar.trim().length >= 8;
+              const hint = document.getElementById('matrixReadyHint');
+              if (hint) hint.textContent = isNowReady ? '✓ Las 3 columnas están listas para guardar' : 'Completa las 3 columnas (mín. 8 caracteres c/u) o carga el ejemplo.';
+              saveState();
+            });
+          };
+
+          bindInput('mAsig', 'asignatura');
+          bindInput('mDel', 'delegar');
+          bindInput('mSup', 'supervisar');
+          bindInput('mCon', 'conservar');
+
+          document.getElementById('mHoras').addEventListener('change', e => {
+            state.matrixDSC.horasMeta = e.target.value;
+            saveState();
+          });
+
+          document.getElementById('btnLoadMatrixEx').addEventListener('click', () => {
+            state.matrixDSC.asignatura = 'Ciencias Naturales · 6.° Primaria';
+            state.matrixDSC.delegar = 'Borradores de 3 niveles de lectura y 1 ticket de salida de 3 preguntas sin datos personales.';
+            state.matrixDSC.supervisar = 'Verificar datos científicos, alinear la rúbrica al estándar oficial y ajustar tiempos reales.';
+            state.matrixDSC.conservar = 'Acompañamiento emocional en aula, devolución oral motivadora y calificación final.';
+            state.matrixDSC.horasMeta = 'Meta: recuperar 3 a 5 h/semana';
+            saveState();
+            renderModal();
+            showToast('Ejemplo semanal cargado · Pulsa «Guardar Matriz DSC»');
+          });
+
+          document.getElementById('btnSaveMatrix').addEventListener('click', () => {
+            const okNow = state.matrixDSC.delegar.trim().length >= 8 && state.matrixDSC.supervisar.trim().length >= 8 && state.matrixDSC.conservar.trim().length >= 8;
+            if (!okNow) {
+              showToast('Completa brevemente las 3 columnas (Delegar, Supervisar y Conservar) para guardar.');
+              return;
+            }
+            state.matrixDSC.saved = true;
+            state.matrixDSC.date = new Date().toLocaleDateString('es-AR');
+            saveState();
+            renderModal();
+            updateAllVisualStates();
+            showToast('¡Matriz DSC guardada en Mis Laboratorios! (+25 pts)');
+          });
+
+          const btnCopyM = document.getElementById('btnCopyMatrixTxt');
+          if (btnCopyM) {
+            btnCopyM.addEventListener('click', () => {
+              const txt = `Mi Matriz DSC Semanal (EpartnerLAB)\nAsignatura: ${state.matrixDSC.asignatura || 'Sin especificar'}\n${state.matrixDSC.horasMeta}\n- DELEGAR: ${state.matrixDSC.delegar.trim()}\n- SUPERVISAR: ${state.matrixDSC.supervisar.trim()}\n- CONSERVAR HUMANO: ${state.matrixDSC.conservar.trim()}`;
+              copyTextSafe(txt, 'Matriz DSC copiada al portapapeles');
+            });
+          }
+
+          const btnCopyP = document.getElementById('btnCopyPromptToAI');
+          if (btnCopyP) {
+            btnCopyP.addEventListener('click', () => {
+              state.promptCopied = true;
+              saveState();
+              renderModal();
+              updateAllVisualStates();
+              copyTextSafe(getPromptMasterDSC(), 'Prompt copiado (+10 pts). Pégalo en Gemini, ChatGPT o Claude.');
+            });
+          }
+        }
+
+        // ---------- PASO 5: MI RÉCORD EPARTNERLAB ----------
+        else if (node.id === 'record') {
+          const s = calculateScores();
+          const prevSum = state.prevHistory.reduce((a, i) => a + i.score, 0);
+          const credits = prevSum + s.total;
+          const avg = Math.round(credits / (state.prevHistory.length + 1));
+          const offset = (314.16 - (314.16 * s.total) / 100).toFixed(2);
+
+          body.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex flex-col sm:flex-row items-center gap-4 rounded-2xl bg-forest-900 text-white p-4">
+                <div class="relative w-24 h-24 shrink-0">
+                  <svg viewBox="0 0 120 120" class="w-24 h-24 -rotate-90">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="10"/>
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#d9932e" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="${offset}"/>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <strong class="font-serif text-2xl leading-none">${s.total}</strong>
+                    <span class="text-[10px] text-emerald-200">/ 100 pts</span>
+                  </div>
+                </div>
+                <div class="text-center sm:text-left text-xs space-y-1 flex-1">
+                  <div class="text-amberme-300 font-bold text-sm">Promedio EpartnerLAB: ${avg} / 100 · Créditos: ${credits} pts</div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1 text-[11px]">
+                    <span class="bg-white/10 rounded-lg px-2 py-1">Evidencia: ${s.evidencia}/15</span>
+                    <span class="bg-white/10 rounded-lg px-2 py-1">Pilares: ${s.pilares}/20</span>
+                    <span class="bg-white/10 rounded-lg px-2 py-1">Reto D&amp;D: ${s.microreto}/30</span>
+                    <span class="bg-white/10 rounded-lg px-2 py-1">Matriz DSC: ${s.matriz}/35</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#4f635f] mb-1">Tu nombre (para PDF / constancia)</label>
+                  <input id="inpPName" value="${escapeHtml(state.participantName)}" class="w-full rounded-xl border border-[#cdd8d3] px-3 py-1.5" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#4f635f] mb-1">Correo / ID de participante</label>
+                  <input id="inpPEmail" value="${escapeHtml(state.participantEmail)}" class="w-full rounded-xl border border-[#cdd8d3] px-3 py-1.5" />
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-amberme-50 border border-[#ecdab9] p-3.5 space-y-2">
+                <div class="flex justify-between text-xs font-bold text-forest-900">
+                  <span>Beneficios canjeables EpartnerLAB</span>
+                  <span class="text-amberme-700">${credits} / 500 pts</span>
+                </div>
+                <div class="h-2 rounded-full bg-[#ebdfc9] overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-amberme-500 to-forest-700" style="width:${Math.min(100, Math.round(credits / 5))}%"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-[11.5px]">
+                  <div class="rounded-xl p-2 border ${credits >= 150 ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-white border-[#ecdab9]'}"><strong>150 pts</strong><div>10% dto. talleres</div></div>
+                  <div class="rounded-xl p-2 border ${credits >= 300 ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-white border-[#ecdab9]'}"><strong>300 pts</strong><div>20% dto. programas</div></div>
+                  <div class="rounded-xl p-2 border ${credits >= 500 ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-white border-[#ecdab9]'}"><strong>500 pts</strong><div>Taller bonificado</div></div>
+                </div>
+              </div>
+            </div>
+          `;
+          document.getElementById('inpPName').addEventListener('input', e => { state.participantName = e.target.value; saveState(); });
+          document.getElementById('inpPEmail').addEventListener('input', e => { state.participantEmail = e.target.value; saveState(); });
+        }
+
+        // ---------- PASO 6: REFERENCIAS APA 7.ª EDICIÓN ----------
+        else if (node.id === 'referencias') {
+          body.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs sm:text-sm text-[#4f635f]">9 fuentes verificadas (2024–2026) ordenadas A–Z con sangría francesa.</span>
+              <button type="button" id="btnCopyApa" class="px-3 py-1.5 rounded-xl border border-[#cdd8d3] bg-forest-50 hover:bg-forest-100 text-xs font-bold text-forest-900">Copiar referencias (APA 7)</button>
+            </div>
+            <ul class="space-y-2.5 text-xs sm:text-sm leading-relaxed text-[#172926]">
+              ${APA_REFERENCES.map(r => `
+                <li class="apa-item">${r.segments.map(seg => seg.italic ? `<em>${escapeHtml(seg.text)}</em>` : escapeHtml(seg.text)).join('')}<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="text-forest-800 underline hover:text-amberme-700">${escapeHtml(r.url)}</a></li>
+              `).join('')}
+            </ul>
+          `;
+          document.getElementById('btnCopyApa').addEventListener('click', () => {
+            const plain = APA_REFERENCES.map(r => `${r.segments.map(s => s.text).join('')}${r.url}`).join('\n\n');
+            copyTextSafe(plain, 'Referencias en formato APA 7 copiadas');
+          });
+        }
+      }
+
+      // =================================================================
+      // 11. GUÍA INFERIOR Y ESTADOS VISUALES
+      // =================================================================
+      function updateGuidedFooter() {
+        const node = NODES.find(n => n.id === state.focusedNodeId) || NODES[0];
+        const lbl = document.getElementById('focusedNodeLabel');
+        const btn = document.getElementById('btnOpenFocused');
+        const guideTxt = document.getElementById('friendlyGuideText');
+
+        if (lbl) lbl.textContent = node.isWelcome ? '★ Bienvenida (Cómo usar)' : `Paso ${node.num} · ${node.label}`;
+        if (btn) btn.textContent = node.isWelcome ? 'Abrir bienvenida →' : `Abrir Paso ${node.num} →`;
+        if (guideTxt) {
+          guideTxt.textContent = node.isWelcome
+            ? 'Toca el destello dorado para ver cómo usar la guía, o pulsa la flecha ▶ para ir al Paso 1.'
+            : `Estás frente al Paso ${node.num} (${node.label}). Toca el destello brillante o pulsa «Abrir Paso ${node.num}».`;
+        }
+      }
+
+      function renderStepDotsBar() {
+        const bar = document.getElementById('stepDotsBar');
+        if (!bar) return;
+        bar.innerHTML = NODES.map(n => {
+          const info = getNodeProgressInfo(n.id);
+          const isFocused = state.focusedNodeId === n.id;
+          let cls = 'text-emerald-100/85 hover:bg-white/10';
+          if (isFocused) cls = 'bg-amberme-500 text-forest-950 shadow-md scale-105';
+          else if (n.isWelcome) cls = 'bg-amberme-500/20 text-amberme-200 border border-amberme-400/40 hover:bg-amberme-500/35';
+          else if (info.done) cls = 'bg-emerald-500/25 text-emerald-200 hover:bg-emerald-500/35';
+
+          return `
+            <button type="button" data-stepbar="${n.id}" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition ${cls}">
+              <span>${info.done && !n.isWelcome ? '✓' : n.num}</span>
+              <span class="${isFocused || n.isWelcome ? 'inline' : 'hidden sm:inline'}">${n.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        bar.querySelectorAll('[data-stepbar]').forEach(btn => {
+          btn.addEventListener('click', () => openNodeModal(btn.dataset.stepbar, true));
+        });
+      }
+
+      function updateAllVisualStates() {
+        const s = calculateScores();
+        document.getElementById('bannerScore').textContent = `${s.total} / 100`;
+        document.getElementById('progressFill').style.width = `${s.total}%`;
+
+        NODES.forEach(node => {
+          const el = document.querySelector(`[data-flare="${node.id}"]`);
+          if (!el) return;
+          const info = getNodeProgressInfo(node.id);
+          const isFocused = state.focusedNodeId === node.id;
+
+          const cta = el.querySelector('.flare-cta');
+          const badgeNum = el.querySelector('.flare-badge-num');
+          const pill = el.querySelector('.flare-pill');
+
+          if (cta) cta.classList.toggle('hidden', !(isFocused && !state.modalOpen));
+          if (badgeNum && !node.isWelcome) {
+            badgeNum.textContent = info.done ? '✓' : node.num;
+            badgeNum.className = `flare-badge-num inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-extrabold ${info.done ? 'bg-emerald-400 text-forest-950' : (isFocused ? 'bg-amberme-400 text-forest-950' : 'bg-white/20 text-white')}`;
+          }
+          if (pill && !node.isWelcome) {
+            pill.style.borderColor = isFocused ? '#f5cb7d' : (info.done ? 'rgba(52,211,153,0.7)' : 'rgba(255,255,255,0.25)');
+          }
+        });
+
+        updateGuidedFooter();
+        renderStepDotsBar();
+      }
+
+      // =================================================================
+      // 12. DESCARGA PDF ÚNICO CON ESTÁNDAR APA 7.ª EDICIÓN (12.7 MM)
+      // =================================================================
+      function downloadUnifiedPDF() {
+        try {
+          if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+          const pageW = doc.internal.pageSize.getWidth();
+          const pageH = doc.internal.pageSize.getHeight();
+          const margin = 16;
+          const contentW = pageW - margin * 2;
+          let y = 42;
+
+          const ensureSpace = (need) => {
+            if (y + need > pageH - 18) { doc.addPage(); y = 18; }
+          };
+
+          doc.setFillColor(24, 54, 49);
+          doc.rect(0, 0, pageW, 33, 'F');
+          doc.setFillColor(217, 147, 46);
+          doc.roundedRect(margin, 7, 42, 5.5, 2.5, 2.5, 'F');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(7.5);
+          doc.setTextColor(24, 40, 36);
+          doc.text('DOCENTE · P2 CONSOLA DSC', margin + 2.2, 10.7);
+          doc.setFontSize(17);
+          doc.setTextColor(255, 255, 255);
+          doc.text('La Consola DSC en tu clase', margin, 21);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(215, 232, 227);
+          doc.text(`EpartnerLAB · ${state.participantName || 'Docente EpartnerLAB'} · ${new Date().toLocaleDateString('es-AR')}`, margin, 28);
+
+          const addSec = (title) => {
+            ensureSpace(14);
+            doc.setFillColor(241, 247, 245);
+            doc.roundedRect(margin, y - 4.5, contentW, 8, 1.5, 1.5, 'F');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(11);
+            doc.setTextColor(24, 54, 49);
+            doc.text(title, margin + 3, y + 1);
+            y += 9;
+          };
+
+          const addPara = (text, indent = 0, bold = false) => {
+            doc.setFont('helvetica', bold ? 'bold' : 'normal');
+            doc.setFontSize(9.5);
+            doc.setTextColor(35, 50, 47);
+            const lines = doc.splitTextToSize(text, contentW - indent);
+            ensureSpace(lines.length * 4.8 + 2.5);
+            doc.text(lines, margin + indent, y);
+            y += lines.length * 4.8 + 2.5;
+          };
+
+          const s = calculateScores();
+          const m = state.matrixDSC;
+
+          addSec('1. Evidencia que respalda la Consola DSC');
+          EVIDENCE_CARDS.forEach(c => addPara(`${c.kpi} · ${c.title} (${c.source}): ${c.detail}`, 2));
+
+          addSec('2. Los 3 Pilares: Delegar · Supervisar · Conservar humano');
+          PILLARS.forEach(p => addPara(`${p.code} — ${p.name}: ${p.summary} ${p.research}`, 2));
+
+          addSec('3. Tu primera Matriz DSC semanal y Récord EpartnerLAB');
+          addPara(`Calificación P2: ${s.total} / 100 pts (Evidencia ${s.evidencia}/15 · Pilares ${s.pilares}/20 · Micro-Reto ${s.microreto}/30 · Matriz DSC ${s.matriz}/35)`, 0, true);
+          addPara(`Asignatura / Curso: ${m.asignatura || 'Sin completar'} · ${m.horasMeta}`, 2);
+          addPara(`D (Delegar): ${m.delegar.trim() || 'Pendiente de completar en el Paso 4.'}`, 2);
+          addPara(`S (Supervisar): ${m.supervisar.trim() || 'Pendiente de completar en el Paso 4.'}`, 2);
+          addPara(`C (Conservar humano): ${m.conservar.trim() || 'Pendiente de completar en el Paso 4.'}`, 2);
+
+          addPara('Prompt listo para pegar en Gemini, ChatGPT o Claude:', 0, true);
+          addPara(getPromptMasterDSC(), 3);
+
+          // 4. Referencias APA 7.ª edición con sangría francesa exacta de 12.7 mm y cursivas reales
+          addSec('Referencias (APA 7.ª edición)');
+          const hang = 12.7;
+          const lineH = 5.4;
+          APA_REFERENCES.forEach(ref => {
+            const tokens = [];
+            ref.segments.forEach(seg => {
+              seg.text.split(/(\s+)/).filter(Boolean).forEach(p => {
+                tokens.push({ text: p, style: seg.italic ? 'italic' : 'normal', isUrl: false });
+              });
+            });
+            (ref.url.match(/.{1,44}/g) || [ref.url]).forEach(ch => {
+              tokens.push({ text: ch, style: 'normal', isUrl: true, url: ref.url });
+            });
+
+            const lines = [];
+            let cur = [], curW = 0;
+            doc.setFontSize(9.5);
+            tokens.forEach(tok => {
+              doc.setFont('helvetica', tok.style);
+              const tw = doc.getTextWidth(tok.text);
+              const maxW = lines.length === 0 ? contentW : (contentW - hang);
+              if (curW + tw > maxW && cur.length > 0) {
+                lines.push(cur); cur = []; curW = 0;
+                if (/^\s+$/.test(tok.text)) return;
+              }
+              cur.push({ ...tok, tw }); curW += tw;
+            });
+            if (cur.length) lines.push(cur);
+
+            ensureSpace(lines.length * lineH + 3);
+            lines.forEach((lt, idx) => {
+              let x = idx === 0 ? margin : (margin + hang);
+              lt.forEach(tok => {
+                doc.setFont('helvetica', tok.style);
+                doc.setFontSize(9.5);
+                if (tok.isUrl) {
+                  doc.setTextColor(24, 90, 76);
+                  doc.textWithLink(tok.text, x, y, { url: tok.url });
+                } else {
+                  doc.setTextColor(35, 50, 47);
+                  doc.text(tok.text, x, y);
+                }
+                x += tok.tw;
+              });
+              y += lineH;
+            });
+            y += 2;
+          });
+
+          const pages = doc.internal.getNumberOfPages();
+          for (let i = 1; i <= pages; i++) {
+            doc.setPage(i);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.setTextColor(110, 125, 122);
+            doc.text('© 2026 María Esther Espinoza Juárez · EpartnerLAB · Todos los derechos reservados (P2)', margin, pageH - 7.5);
+            doc.text(`Página ${i} de ${pages}`, pageW - margin - 20, pageH - 7.5);
+          }
+
+          doc.save('Guia_Rapida_Consola_DSC_360_EpartnerLAB.pdf');
+          showToast('Descargando PDF con Matriz DSC y Referencias APA 7...');
+        } catch (err) {
+          console.error(err);
+          window.print();
+        }
+      }
+
+      function download360ImagePNG() {
+        try {
+          showToast('Generando imagen 360° luminosa (4096×2048 px)...');
+          const exportCanvas = document.createElement('canvas');
+          drawEquirectangularPanorama(exportCanvas, 4096, 2048, false);
+          const link = document.createElement('a');
+          link.download = `Consola_DSC_360_${state.panoramaTheme}_EpartnerLAB_4K.png`;
+          link.href = exportCanvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('¡Imagen 360° descargada en 4K!');
+        } catch (err) {
+          showToast('No se pudo exportar la imagen 4K en este navegador.');
+        }
+      }
+
+      // =================================================================
+      // 13. UTILIDADES Y EVENTOS GLOBALES
+      // =================================================================
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.remove('opacity-0', 'translate-y-2');
+        t.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          t.classList.add('opacity-0', 'translate-y-2');
+          t.classList.remove('opacity-100', 'translate-y-0');
+        }, 3000);
+      }
+
+      function copyTextSafe(text, msg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(msg || 'Copiado al portapapeles');
+        } catch (e) {
+          showToast('Selecciona y copia manualmente el texto.');
+        }
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        saveState();
+        const vStage = document.getElementById('viewerStage');
+        const eStage = document.getElementById('equirectStage');
+        const lbl = document.getElementById('studioBtnLabel');
+
+        if (mode === 'equirect') {
+          vStage.classList.add('hidden');
+          eStage.classList.remove('hidden');
+          if (lbl) lbl.textContent = 'Volver al 360°';
+          refreshPanoramaEverywhere();
+        } else {
+          eStage.classList.add('hidden');
+          vStage.classList.remove('hidden');
+          if (lbl) lbl.textContent = 'Imagen 360°';
+          resizeViewer();
+        }
+      }
+
+      function bindGlobalEvents() {
+        document.getElementById('btnOpenWelcome').addEventListener('click', () => {
+          setMode('viewer');
+          openNodeModal('bienvenida', false);
+        });
+        document.getElementById('btnToggleStudio').addEventListener('click', () => {
+          setMode(state.mode === 'viewer' ? 'equirect' : 'viewer');
+        });
+        document.getElementById('btnBackToViewer').addEventListener('click', () => setMode('viewer'));
+        document.getElementById('btnDownload360Png').addEventListener('click', download360ImagePNG);
+        document.getElementById('btnDownloadUnifiedPDF').addEventListener('click', downloadUnifiedPDF);
+        document.getElementById('btnTopRecord').addEventListener('click', () => {
+          setMode('viewer');
+          openNodeModal('record', true);
+        });
+
+        let summaryVisible = true;
+        document.getElementById('btnToggleSummary').addEventListener('click', () => {
+          summaryVisible = !summaryVisible;
+          document.getElementById('summaryCardsGrid').classList.toggle('hidden', !summaryVisible);
+          document.getElementById('btnToggleSummary').textContent = summaryVisible ? '▲ Ocultar' : '▼ Qué aprendes / Qué te llevas';
+          setTimeout(resizeViewer, 60);
+        });
+
+        document.getElementById('btnPanPrev').addEventListener('click', () => focusCameraOnNode(getPrevNodeId(state.focusedNodeId), false));
+        document.getElementById('btnPanNext').addEventListener('click', () => focusCameraOnNode(getNextNodeId(state.focusedNodeId), false));
+        document.getElementById('btnOpenFocused').addEventListener('click', () => openNodeModal(state.focusedNodeId, false));
+
+        document.getElementById('btnStartStep1').addEventListener('click', () => {
+          state.welcomeSeen = true;
+          travelToNodeWithGlide('evidencia');
+        });
+        document.getElementById('btnExplore360').addEventListener('click', () => closeModalAndOrganizeNext(true));
+        document.getElementById('btnCloseModal').addEventListener('click', () => closeModalAndOrganizeNext(true));
+        document.getElementById('modalOverlay').addEventListener('click', e => {
+          if (e.target.id === 'modalOverlay') closeModalAndOrganizeNext(true);
+        });
+        document.getElementById('btnModalSeeNext360').addEventListener('click', () => closeModalAndOrganizeNext(true));
+        document.getElementById('btnModalPrev').addEventListener('click', () => {
+          const prevId = getPrevNodeId(state.modalNodeId);
+          travelToNodeWithGlide(prevId === 'bienvenida' ? 'evidencia' : prevId);
+        });
+        document.getElementById('btnModalNext').addEventListener('click', () => {
+          const nextId = getNextNodeId(state.modalNodeId);
+          travelToNodeWithGlide(nextId === 'bienvenida' ? 'evidencia' : nextId);
+        });
+
+        window.addEventListener('keydown', e => {
+          if (state.mode !== 'viewer') return;
+          if (e.key === 'Escape' && state.modalOpen) closeModalAndOrganizeNext(true);
+          else if (!state.modalOpen && e.key === 'ArrowRight') focusCameraOnNode(getNextNodeId(state.focusedNodeId), false);
+          else if (!state.modalOpen && e.key === 'ArrowLeft') focusCameraOnNode(getPrevNodeId(state.focusedNodeId), false);
+        });
+
+        document.querySelectorAll('[data-p360]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.panoramaTheme = btn.dataset.p360;
+            saveState();
+            document.querySelectorAll('[data-p360]').forEach(b => {
+              const act = b.dataset.p360 === state.panoramaTheme;
+              b.className = act
+                ? 'px-2.5 py-2 rounded-lg text-xs font-bold bg-amberme-500 text-forest-950 transition'
+                : 'px-2.5 py-2 rounded-lg text-xs font-semibold bg-white/10 text-emerald-100 hover:bg-white/20 transition';
+            });
+            refreshPanoramaEverywhere();
+            showToast('Atmósfera 360° actualizada');
+          });
+        });
+
+        const guideChk = document.getElementById('chkShowGuides');
+        if (guideChk) {
+          guideChk.checked = state.showGuides;
+          guideChk.addEventListener('change', () => {
+            state.showGuides = guideChk.checked;
+            saveState();
+            refreshPanoramaEverywhere();
+          });
+        }
+
+        const btnReset = document.getElementById('btnResetProgress');
+        btnReset.addEventListener('click', () => {
+          if (!resetArmed) {
+            resetArmed = true;
+            btnReset.textContent = '¿Confirmar reinicio?';
+            btnReset.classList.add('bg-red-50', 'text-red-800', 'border-red-300');
+            resetTimer = setTimeout(() => {
+              resetArmed = false;
+              btnReset.textContent = 'Reiniciar guía';
+              btnReset.classList.remove('bg-red-50', 'text-red-800', 'border-red-300');
+            }, 3500);
+            return;
+          }
+          clearTimeout(resetTimer);
+          resetArmed = false;
+          btnReset.textContent = 'Reiniciar guía';
+          btnReset.classList.remove('bg-red-50', 'text-red-800', 'border-red-300');
+          localStorage.removeItem(STORAGE_KEY);
+          state = getDefaultState();
+          refreshPanoramaEverywhere();
+          focusCameraOnNode('bienvenida', true);
+          renderModal();
+          updateAllVisualStates();
+          showToast('Guía reiniciada · Volviendo a la Bienvenida');
+        });
+      }
+
+      function startApp() {
+        try {
+          initThreeViewer();
+          buildFlaresDOM();
+          bindGlobalEvents();
+          refreshPanoramaEverywhere();
+          setMode(state.mode || 'viewer');
+          focusCameraOnNode(state.modalOpen ? state.modalNodeId : state.focusedNodeId, true);
+          renderModal();
+          updateAllVisualStates();
+          animateLoop();
+
+          window.addEventListener('message', function (e) {
+            if (!e.data || e.data.type !== 'EPARTNERLAB_INIT' || !e.data.payload) return;
+            const p = e.data.payload;
+            let changed = false;
+            if (p.name && (!state.participantName || state.participantName === 'Docente EpartnerLAB')) {
+              state.participantName = String(p.name).trim();
+              changed = true;
+            }
+            if (p.email && (!state.participantEmail || state.participantEmail === 'docente@epartnerlab.org')) {
+              state.participantEmail = String(p.email).trim();
+              changed = true;
+            }
+            if (changed) {
+              saveState();
+              if (state.modalOpen && state.modalNodeId === 'record') renderModal();
+            }
+          });
+        } catch (err) {
+          console.error('Error iniciando Recorrido 360° P2:', err);
+        }
+      }
+
+      if (document.readyState === 'complete') {
+        startApp();
+      } else {
+        window.onload = startApp;
+      }
+    })();
+  </script>
+  <script src="../assets/content-guard.js"></script>
+</body>
+</html>

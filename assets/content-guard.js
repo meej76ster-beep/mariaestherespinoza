@@ -140,9 +140,18 @@
     };
   }
 
-  // 6. Bloqueo de arrastre de imágenes y contenido protegido
+  // 6. Bloqueo de arrastre de imágenes y contenido protegido (permite elementos interactivos [draggable="true"])
   document.addEventListener('dragstart', function (e) {
-    if (e.target && (e.target.tagName === 'IMG' || !isEditableTarget(e.target))) {
+    const target = e.target;
+    if (!target) return;
+    if (target.tagName === 'IMG') {
+      e.preventDefault();
+      return;
+    }
+    if (target.nodeType === 1 && target.closest && target.closest('[draggable="true"]')) {
+      return;
+    }
+    if (!isEditableTarget(target)) {
       e.preventDefault();
     }
   });
