@@ -244,7 +244,7 @@
           <span>Modo Invitado · Local</span>
         </button>
         <a href="index.html" class="hidden sm:inline hover:text-gold-seal transition">← Portada</a>
-        <a href="portafolio.html" class="hidden sm:inline hover:text-gold-seal transition">Portafolio (21) ↗</a>
+        <a href="portafolio.html" class="hidden sm:inline hover:text-gold-seal transition">Portafolio (22) ↗</a>
       </div>
     </div>
   </div>
@@ -674,6 +674,7 @@
           <button type="button" data-res-filter="all" onclick="filterResources('all')" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-navy-deep text-white whitespace-nowrap transition">Todos</button>
           <button type="button" data-res-filter="primaria4" onclick="filterResources('primaria4')" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#E7E3D9] text-navy-exec whitespace-nowrap transition">Piloto 4.º Primaria</button>
           <button type="button" data-res-filter="primaria" onclick="filterResources('primaria')" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#E7E3D9] text-navy-exec whitespace-nowrap transition">Primaria (4.º a 6.º)</button>
+          <button type="button" data-res-filter="secundaria" onclick="filterResources('secundaria')" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#E7E3D9] text-navy-exec whitespace-nowrap transition">Secundaria (9.º Grado)</button>
           <button type="button" data-res-filter="homeschool" onclick="filterResources('homeschool')" class="res-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-[#E7E3D9] text-navy-exec whitespace-nowrap transition">Familias Homeschool</button>
         </div>
 
@@ -691,7 +692,7 @@
               </span>
               <h3 class="font-display text-2xl sm:text-3xl font-bold text-navy-deep">Membresía Biblioteca Viva · Caja de Recursos</h3>
               <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Los 4 recursos de muestra arriba son <strong>gratuitos</strong> para que los pruebes en aula o casa. Si deseas acceso ampliado y nuevos simuladores/juegos por grado, elige tu modalidad de membresía:
+                Los 5 recursos de muestra arriba son <strong>gratuitos</strong> para que los pruebes en aula o casa. Si deseas acceso ampliado y nuevos simuladores/juegos por grado, elige tu modalidad de membresía:
               </p>
               <div class="flex flex-wrap gap-2 pt-2" role="group" aria-label="Modalidades de membresía Caja de Recursos">
                 <button type="button" data-res-plan="Semanal" onclick="selectResourcePlan('Semanal')" class="res-plan-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ivory border border-[#E7E3D9] text-navy-exec hover:border-gold-seal whitespace-nowrap transition">Semanal</button>
@@ -960,7 +961,7 @@
           <p class="font-bold uppercase tracking-wider text-gold-seal">Navegación del ecosistema</p>
           <div class="flex flex-col gap-1.5 text-white/75">
             <a href="index.html" class="hover:text-white transition">Portada Ejecutiva · mariaestherespinoza.com</a>
-            <a href="portafolio.html" class="hover:text-white transition">Portafolio Interactivo (21 muestras)</a>
+            <a href="portafolio.html" class="hover:text-white transition">Portafolio Interactivo (22 muestras)</a>
             <button type="button" onclick="switchView('cajas')" class="text-left hover:text-white transition">Caja de Herramientas y Caja de Recursos</button>
             <button type="button" onclick="switchView('pulso')" class="text-left hover:text-white transition">Pulso Lab y Foco Privado</button>
             <button type="button" onclick="switchView('campus')" class="text-left hover:text-white transition">Campus Virtual (Moodle · PACIE)</button>
@@ -2005,6 +2006,18 @@
         desc: 'Explora las tarjetas diarias de escucha activa, acuerdos claros y rutinas amorosas para el aprendizaje en casa.',
         objective: 'Construir un ambiente emocional seguro para aprender en familia.',
         fullPath: 'muestras/juegos/reto-7-dias-respeto.html'
+      },
+      {
+        id: 'res-panama-1903',
+        tag: 'Secundaria 9.º Grado · Historia y Ciudadanía',
+        status: 'Nuevo · Secundaria 9.º',
+        categories: ['secundaria', 'homeschool'],
+        format: 'Simulador diplomático',
+        age: '14–15 años · 9.º Grado',
+        title: 'Simulador Diplomático 1903 · La Separación de Panamá',
+        desc: 'Despacho histórico interactivo con 4 perspectivas de 1903 (Panamá, EE. UU., Bogotá y Bunau-Varilla), línea de tiempo con telegramas, mapa SVG del Istmo y dictamen argumentado.',
+        objective: 'Analizar causas y posturas históricas de la Separación de Panamá mediante debate socrático.',
+        fullPath: 'muestras/juegos/simulador_diplom_tico_1903_la_separaci_n_de_panam.html'
       }
     ];
 
@@ -3203,6 +3216,20 @@
       const fullLinkHtml = resObj && resObj.fullPath
         ? `<div class="pt-2 flex justify-end"><a href="${resObj.fullPath}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-lab-tealDark hover:underline">Abrir experiencia completa en nueva pestaña ↗</a></div>`
         : '';
+
+      if (resId === 'res-panama-1903' && resObj && resObj.fullPath) {
+        const titleEl = document.getElementById('prmTitle');
+        const linkEl = document.getElementById('prmFullLink');
+        const iframe = document.getElementById('pieceRichIframe');
+        if (titleEl) titleEl.textContent = resObj.title;
+        if (linkEl) linkEl.href = resObj.fullPath;
+        if (iframe) {
+          iframe.onload = null;
+          iframe.src = resObj.fullPath;
+        }
+        openModal('pieceRichModal');
+        return;
+      }
 
       if (resId === 'res-4to-eco') {
         tag.textContent = 'Piloto 4.º Grado Primaria · Quiz Interactivo';
