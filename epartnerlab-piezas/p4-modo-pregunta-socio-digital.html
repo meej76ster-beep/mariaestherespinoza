@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Socio Digital · Intro — Del modo pregunta al socio digital · EpartnerLAB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <style>
+    :root {
+      --forest: #183631;
+      --forest-deep: #102622;
+      --forest-mid: #234d46;
+      --amber: #d9932e;
+      --amber-light: #f3c16c;
+      --amber-soft: #fdf2dc;
+      --cream: #fdf8ee;
+      --sage: #f3f7f5;
+      --sage-border: #d7e3de;
+      --ink: #1a2b28;
+      --muted: #506561;
+      --ok: #1d6b52;
+      --ok-bg: #e7f5ef;
+      --warn: #a6521b;
+      --warn-bg: #fef0e6;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-xl: 0 24px 64px rgba(16, 38, 34, 0.34);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Fraunces', Georgia, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--forest-deep);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= VIEWPORT 360° ================= */
+    #viewer-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      background: radial-gradient(circle at 50% 35%, #2b5950 0%, #183631 55%, #0f2420 100%);
+    }
+    #viewer-stage.dragging { cursor: grabbing; }
+
+    #webgl-container, #fallback-2d-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #fallback-2d-canvas { display: none; }
+
+    #hotspots-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+
+    .hotspot-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      transition: transform 0.22s ease, opacity 0.25s ease;
+    }
+    .hotspot-node:hover { transform: translate(-50%, -50%) scale(1.08); z-index: 20; }
+    .hotspot-node:focus-visible { outline: 3px solid var(--amber-light); outline-offset: 6px; border-radius: 999px; }
+
+    .hotspot-orb {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #fff8e7 0%, #f3c16c 38%, #d9932e 78%, #a66916 100%);
+      color: var(--forest-deep);
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 0 6px rgba(243, 193, 108, 0.24), 0 0 28px rgba(217, 147, 46, 0.72), 0 8px 20px rgba(16, 38, 34, 0.35);
+      border: 2px solid rgba(255, 252, 240, 0.92);
+    }
+    .hotspot-orb::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 2px solid rgba(253, 248, 238, 0.65);
+      animation: pulseOrb 2.4s ease-out infinite;
+    }
+    .hotspot-node.completed .hotspot-orb {
+      background: radial-gradient(circle at 35% 32%, #e9fff6 0%, #4dc39a 45%, #1d6b52 90%);
+      color: #ffffff;
+      box-shadow: 0 0 0 6px rgba(77, 195, 154, 0.25), 0 0 24px rgba(29, 107, 82, 0.65);
+    }
+    .hotspot-node.active .hotspot-orb {
+      box-shadow: 0 0 0 8px rgba(253, 248, 238, 0.38), 0 0 36px rgba(243, 193, 108, 0.95);
+    }
+
+    @keyframes pulseOrb {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      75% { transform: scale(1.38); opacity: 0; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+
+    .hotspot-label {
+      background: rgba(24, 54, 49, 0.9);
+      color: var(--cream);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      border: 1px solid rgba(243, 193, 108, 0.45);
+      box-shadow: 0 6px 18px rgba(16, 38, 34, 0.32);
+      backdrop-filter: blur(8px);
+    }
+    .hotspot-badge {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 0.68rem;
+      color: var(--amber-light);
+      font-weight: 800;
+    }
+
+    /* ================= TOP BANNER ================= */
+    .top-banner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, rgba(16, 38, 34, 0.95) 0%, rgba(24, 54, 49, 0.93) 100%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(243, 193, 108, 0.28);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(10, 24, 21, 0.24);
+    }
+
+    .brand-cluster { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .me-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--amber) 0%, #b7741a 100%);
+      color: var(--forest-deep);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(217, 147, 46, 0.35);
+      border: 1px solid rgba(253, 248, 238, 0.5);
+    }
+    .title-wrap { min-width: 0; }
+    .pill-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 2px; }
+    .pill-amber {
+      background: rgba(217, 147, 46, 0.22);
+      color: var(--amber-light);
+      border: 1px solid rgba(243, 193, 108, 0.4);
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .pill-glass {
+      background: rgba(253, 248, 238, 0.11);
+      color: #dcebe7;
+      border: 1px solid rgba(253, 248, 238, 0.18);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .banner-title {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .banner-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(253, 248, 238, 0.12);
+      color: var(--cream);
+      border: 1px solid rgba(243, 193, 108, 0.45);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+    .score-pill:hover { background: rgba(253, 248, 238, 0.2); transform: translateY(-1px); }
+    .score-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber-light);
+      box-shadow: 0 0 8px var(--amber-light);
+    }
+
+    .btn-banner-ghost {
+      background: rgba(253, 248, 238, 0.1);
+      color: var(--cream);
+      border: 1px solid rgba(253, 248, 238, 0.24);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s ease;
+    }
+    .btn-banner-ghost:hover { background: rgba(253, 248, 238, 0.19); }
+
+    .btn-banner-pdf {
+      background: linear-gradient(135deg, var(--amber) 0%, #c47e1d 100%);
+      color: var(--forest-deep);
+      border: 1px solid rgba(255, 245, 224, 0.55);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(217, 147, 46, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-banner-pdf:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .btn-banner-pdf:disabled { opacity: 0.65; cursor: wait; }
+
+    .top-progress-track {
+      position: fixed;
+      top: 63px;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(253, 248, 238, 0.12);
+      z-index: 41;
+    }
+    .top-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber) 0%, var(--amber-light) 100%);
+      transition: width 0.35s ease;
+    }
+
+    /* ================= FLECHAS LATERALES ================= */
+    .nav-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 32;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(24, 54, 49, 0.86);
+      color: var(--cream);
+      border: 1.5px solid rgba(243, 193, 108, 0.5);
+      font-size: 1.5rem;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(10, 24, 21, 0.34);
+      backdrop-filter: blur(8px);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .nav-arrow:hover { background: var(--amber); color: var(--forest-deep); transform: translateY(-50%) scale(1.08); }
+    .nav-arrow.left { left: 16px; }
+    .nav-arrow.right { right: 16px; }
+
+    .orbit-hint {
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      background: rgba(24, 54, 49, 0.84);
+      color: var(--cream);
+      border: 1px solid rgba(243, 193, 108, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .orbit-hint.hidden { opacity: 0; }
+
+    /* ================= BARRA INFERIOR DE PASOS ================= */
+    .bottom-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 38;
+      background: rgba(16, 38, 34, 0.92);
+      border: 1px solid rgba(243, 193, 108, 0.32);
+      border-radius: 999px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 12px 32px rgba(8, 20, 18, 0.42);
+      backdrop-filter: blur(12px);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+
+    .dock-step {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #d6e6e2;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .dock-step:hover { background: rgba(253, 248, 238, 0.12); color: var(--cream); }
+    .dock-step.active { background: var(--amber); color: var(--forest-deep); box-shadow: 0 4px 12px rgba(217, 147, 46, 0.36); }
+    .dock-step.completed:not(.active) { border-color: rgba(77, 195, 154, 0.45); color: #9ae8cb; }
+    .dock-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(253, 248, 238, 0.15);
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+    .dock-step.active .dock-num { background: rgba(16, 38, 34, 0.18); }
+
+    /* ================= MODAL CENTRAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 67px 0 66px 0;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 74px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 960px;
+      max-height: 100%;
+      background: var(--cream);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(24, 54, 49, 0.16);
+      box-shadow: var(--shadow-xl);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(10px) scale(0.985);
+      transition: transform 0.24s ease;
+    }
+    .modal-backdrop.open .modal-card { transform: translateY(0) scale(1); }
+
+    .modal-head {
+      background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
+      color: var(--cream);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .modal-head-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .step-badge {
+      background: var(--amber);
+      color: var(--forest-deep);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.2;
+    }
+    .modal-pts {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--amber-light);
+      background: rgba(253, 248, 238, 0.12);
+      border: 1px solid rgba(243, 193, 108, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(253, 248, 238, 0.24);
+      background: rgba(253, 248, 238, 0.1);
+      color: var(--cream);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: rgba(253, 248, 238, 0.22); }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .modal-card.welcome-mode .modal-body { padding: 16px 22px 14px; }
+
+    .modal-foot {
+      background: var(--sage);
+      border-top: 1px solid var(--sage-border);
+      padding: 11px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .foot-note { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .foot-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* ================= BOTONES ================= */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 9px 15px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .btn-primary { background: var(--forest); color: var(--cream); }
+    .btn-primary:hover { background: var(--forest-mid); transform: translateY(-1px); }
+    .btn-amber {
+      background: linear-gradient(135deg, var(--amber) 0%, #c47e1d 100%);
+      color: var(--forest-deep);
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(217, 147, 46, 0.28);
+    }
+    .btn-amber:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn-outline { background: #ffffff; color: var(--forest); border-color: var(--sage-border); }
+    .btn-outline:hover { background: var(--sage); border-color: var(--forest); }
+    .btn-ghost-dark {
+      background: rgba(253, 248, 238, 0.12);
+      color: var(--cream);
+      border-color: rgba(253, 248, 238, 0.28);
+    }
+    .btn-ghost-dark:hover { background: rgba(253, 248, 238, 0.22); }
+    .btn-sm { padding: 6px 11px; font-size: 0.77rem; border-radius: 8px; }
+
+    /* ================= BIENVENIDA Y PASO 1 ================= */
+    .dual-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .dual-box {
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      border-left: 4px solid var(--forest);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+    }
+    .dual-box.amber { background: var(--amber-soft); border-color: #eed6aa; border-left-color: var(--amber); }
+    .dual-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--forest);
+      margin-bottom: 4px;
+    }
+    .dual-box.amber .dual-kicker { color: #8c560d; }
+    .dual-text { font-size: 0.85rem; line-height: 1.42; color: var(--ink); }
+
+    .welcome-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin: 12px 0; }
+    .welcome-step-card {
+      background: #ffffff;
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .welcome-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--forest);
+      color: var(--amber-light);
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+    }
+    .welcome-step-card h4 { font-size: 0.87rem; font-weight: 800; color: var(--forest); }
+    .welcome-step-card p { font-size: 0.8rem; line-height: 1.4; color: var(--muted); }
+
+    .welcome-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px dashed var(--sage-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .welcome-meta-bar strong { color: var(--forest); }
+
+    .evidence-banner {
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-md);
+      padding: 12px 15px;
+      margin-bottom: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .intro-scope-tag {
+      display: inline-block;
+      background: var(--amber-soft);
+      color: #8c560d;
+      border: 1px solid #e7c78a;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 5px;
+    }
+    .stat-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .stat-chip { background: var(--forest); color: var(--cream); border-radius: 10px; padding: 6px 11px; font-size: 0.76rem; font-weight: 700; }
+    .stat-chip span { color: var(--amber-light); font-weight: 800; }
+
+    .mode-switch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .mode-pill-state { font-size: 0.82rem; font-weight: 800; display: inline-flex; align-items: center; gap: 7px; }
+    .mode-pill-state.bad { color: var(--warn); }
+    .mode-pill-state.good { color: var(--ok); }
+
+    .compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin-bottom: 14px; }
+    .compare-card {
+      background: #ffffff;
+      border: 1.5px solid #ecc6ad;
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      transition: all 0.28s ease;
+    }
+    .compare-card.socio { background: var(--ok-bg); border-color: #7cc9ae; }
+    .compare-card-kicker { font-size: 0.71rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--warn); margin-bottom: 6px; }
+    .compare-card.socio .compare-card-kicker { color: var(--ok); }
+    .compare-card p { font-size: 0.81rem; line-height: 1.45; color: var(--ink); }
+
+    .diag-box { background: var(--amber-soft); border: 1px solid #ecd19e; border-radius: var(--radius-md); padding: 12px 14px; }
+    .diag-box h4 { font-size: 0.85rem; font-weight: 800; color: var(--forest); margin-bottom: 8px; }
+    .diag-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .diag-opt {
+      background: #ffffff;
+      border: 1.5px solid #e4cfa3;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .diag-opt:hover { border-color: var(--forest); }
+    .diag-opt.selected { background: var(--forest); color: var(--cream); border-color: var(--forest); }
+
+    /* ================= PASO 2: 6 TARJETAS GIRATORIAS 3D + 1 PREGUNTA CLAVE ================= */
+    .flip-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-size: 0.8rem;
+      color: var(--ink);
+    }
+    .flip-counter {
+      background: var(--forest);
+      color: var(--amber-light);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .flip-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+
+    .flip-card {
+      perspective: 1000px;
+      height: 196px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      text-align: left;
+      font-family: var(--font-sans);
+    }
+    .flip-card:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: var(--radius-md); }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.52s cubic-bezier(0.22, 0.8, 0.25, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .flip-front {
+      background: linear-gradient(150deg, #ffffff 0%, var(--sage) 100%);
+      border: 1.5px solid var(--sage-border);
+      box-shadow: 0 6px 16px rgba(16, 38, 34, 0.06);
+    }
+    .flip-card.seen .flip-front { border-color: #6bc4a4; }
+
+    .flip-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(150deg, var(--forest) 0%, var(--forest-deep) 100%);
+      color: var(--cream);
+      border: 1.5px solid rgba(243, 193, 108, 0.55);
+      box-shadow: 0 10px 24px rgba(16, 38, 34, 0.22);
+    }
+
+    .flip-head-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .flip-num {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #8c560d;
+      background: var(--amber-soft);
+      border: 1px solid #eccf99;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .flip-seen-tag {
+      font-size: 0.69rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .flip-card.seen .flip-seen-tag { color: var(--ok); }
+
+    .flip-term {
+      font-family: var(--font-serif);
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: var(--forest);
+      line-height: 1.22;
+      margin: 6px 0 4px;
+    }
+    .flip-sub { font-size: 0.77rem; line-height: 1.38; color: var(--muted); }
+    .flip-cta {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--forest);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .flip-back-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--amber-light);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .flip-back-def { font-size: 0.75rem; line-height: 1.38; color: #f5efe2; }
+    .flip-back-ex {
+      margin-top: 6px;
+      background: rgba(253, 248, 238, 0.1);
+      border-left: 3px solid var(--amber);
+      padding: 5px 8px;
+      border-radius: 0 7px 7px 0;
+      font-size: 0.71rem;
+      line-height: 1.35;
+      color: #dcebe7;
+    }
+
+    /* Pregunta clave única de micro-reto al cierre del Paso 2 */
+    .key-question-box {
+      background: #ffffff;
+      border: 1.5px solid #e6c68b;
+      border-left: 5px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+    .key-q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .key-q-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #8c560d;
+    }
+    .key-q-text { font-size: 0.85rem; font-weight: 800; color: var(--forest); margin-bottom: 9px; line-height: 1.38; }
+    .key-q-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .key-q-btn {
+      background: var(--sage);
+      border: 1.5px solid var(--sage-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.35;
+      transition: all 0.15s ease;
+    }
+    .key-q-btn:hover { border-color: var(--forest); background: #eaf2ef; }
+    .key-q-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .key-q-btn.wrong { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .key-q-fb { margin-top: 8px; font-size: 0.78rem; font-weight: 700; }
+    .key-q-fb.ok { color: var(--ok); }
+    .key-q-fb.bad { color: var(--warn); }
+
+    /* ================= PASO 3: MICRO-RETO DRAG & DROP ================= */
+    .dnd-instructions {
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-size: 0.8rem;
+      color: var(--ink);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dnd-pool { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .case-card {
+      background: #ffffff;
+      border: 1.5px solid var(--sage-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: grab;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .case-card:hover { border-color: var(--amber); box-shadow: 0 4px 14px rgba(24, 54, 49, 0.08); }
+    .case-card.selected { border-color: var(--amber); background: var(--amber-soft); box-shadow: 0 0 0 3px rgba(217, 147, 46, 0.2); }
+    .case-card.dragging { opacity: 0.5; }
+    .case-card p { font-size: 0.8rem; line-height: 1.4; color: var(--ink); }
+    .case-quick-btns { display: flex; gap: 6px; }
+    .case-quick-btn {
+      flex: 1;
+      font-family: var(--font-sans);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 5px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--sage-border);
+      background: var(--sage);
+      color: var(--forest);
+      cursor: pointer;
+    }
+    .case-quick-btn:hover { background: var(--forest); color: var(--cream); }
+
+    .drop-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .drop-zone {
+      background: #ffffff;
+      border: 2px dashed var(--sage-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      min-height: 132px;
+      transition: all 0.18s ease;
+    }
+    .drop-zone.warn-zone { border-color: #e4b593; background: #fffaf5; }
+    .drop-zone.ok-zone { border-color: #88ccb4; background: #f6fcf9; }
+    .drop-zone.drag-over { transform: scale(1.01); box-shadow: 0 0 0 4px rgba(217, 147, 46, 0.22); border-style: solid; }
+    .drop-zone-head { font-size: 0.82rem; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .drop-zone.warn-zone .drop-zone-head { color: var(--warn); }
+    .drop-zone.ok-zone .drop-zone-head { color: var(--ok); }
+    .placed-list { display: flex; flex-direction: column; gap: 7px; }
+    .placed-item { border-radius: 9px; padding: 8px 10px; font-size: 0.76rem; line-height: 1.38; border: 1px solid transparent; }
+    .placed-item.is-correct { background: var(--ok-bg); border-color: #7ac9ae; color: var(--ink); }
+    .placed-item.is-wrong { background: var(--warn-bg); border-color: #e5a57d; color: var(--ink); }
+    .placed-fb { margin-top: 4px; font-weight: 700; font-size: 0.73rem; }
+    .placed-item.is-correct .placed-fb { color: var(--ok); }
+    .placed-item.is-wrong .placed-fb { color: var(--warn); }
+
+    /* ================= PASO 4: TALLER EXPRÉS + LANZADOR MEDIA PANTALLA ================= */
+    .builder-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 11px; flex-wrap: wrap; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 11px; }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 0.77rem; font-weight: 800; color: var(--forest); }
+    .form-field input {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1.5px solid var(--sage-border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+    .form-field input:focus { border-color: var(--forest); }
+
+    .saved-socio-card {
+      margin-top: 12px;
+      background: linear-gradient(135deg, var(--forest-deep) 0%, var(--forest) 100%);
+      color: var(--cream);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1px solid rgba(243, 193, 108, 0.42);
+    }
+    .saved-socio-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .saved-socio-head h4 { font-family: var(--font-serif); font-size: 1.02rem; color: var(--amber-light); }
+
+    .ai-launcher-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(253, 248, 238, 0.08);
+      border: 1px solid rgba(243, 193, 108, 0.3);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+    }
+    .ai-selector { display: inline-flex; gap: 5px; background: rgba(10, 24, 21, 0.45); padding: 4px; border-radius: 10px; }
+    .ai-chip {
+      border: none;
+      background: transparent;
+      color: #cfe3dd;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ai-chip:hover { color: #ffffff; background: rgba(253, 248, 238, 0.1); }
+    .ai-chip.active { background: var(--amber); color: var(--forest-deep); font-weight: 800; }
+
+    .window-tips-strip {
+      font-size: 0.75rem;
+      color: #d6e7e2;
+      background: rgba(10, 24, 21, 0.36);
+      border-left: 3px solid var(--amber);
+      padding: 7px 10px;
+      border-radius: 0 8px 8px 0;
+      line-height: 1.44;
+    }
+    .window-tips-strip strong { color: var(--amber-light); }
+
+    .prompt-reveal-box {
+      background: rgba(10, 24, 21, 0.58);
+      border: 1px solid rgba(243, 193, 108, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.79rem;
+      line-height: 1.46;
+      color: #f8f2e4;
+      white-space: pre-wrap;
+      margin-top: 9px;
+    }
+
+    /* ================= PASO 5: MI RÉCORD ================= */
+    .record-layout { display: grid; grid-template-columns: 230px 1fr; gap: 16px; align-items: start; }
+    .ring-panel {
+      background: linear-gradient(155deg, var(--forest-deep) 0%, var(--forest) 100%);
+      color: var(--cream);
+      border-radius: var(--radius-md);
+      padding: 18px 14px;
+      text-align: center;
+      border: 1px solid rgba(243, 193, 108, 0.35);
+    }
+    .ring-svg { width: 132px; height: 132px; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: rgba(253, 248, 238, 0.16); stroke-width: 11; }
+    .ring-progress {
+      fill: none;
+      stroke: var(--amber-light);
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-dasharray: 326.7;
+      stroke-dashoffset: 326.7;
+      transition: stroke-dashoffset 0.5s ease;
+    }
+    .ring-wrap { position: relative; width: 132px; height: 132px; margin: 0 auto 10px; }
+    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring-score { font-family: var(--font-serif); font-size: 1.9rem; font-weight: 700; color: var(--cream); line-height: 1; }
+    .ring-max { font-size: 0.72rem; color: var(--amber-light); font-weight: 700; margin-top: 2px; }
+    .record-rank { font-size: 0.82rem; font-weight: 700; color: var(--amber-light); }
+
+    .breakdown-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .breakdown-row {
+      background: #ffffff;
+      border: 1px solid var(--sage-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+    .breakdown-row strong { color: var(--forest); }
+    .breakdown-pts { font-weight: 800; color: var(--forest); background: var(--sage); padding: 3px 9px; border-radius: 999px; font-size: 0.77rem; }
+    .breakdown-pts.done { background: var(--ok-bg); color: var(--ok); }
+
+    .id-save-box { background: var(--sage); border: 1px solid var(--sage-border); border-radius: var(--radius-md); padding: 12px 14px; }
+    .id-row { display: flex; gap: 8px; margin-top: 6px; }
+    .id-row input { flex: 1; font-family: var(--font-sans); font-size: 0.82rem; padding: 8px 11px; border-radius: 9px; border: 1.5px solid var(--sage-border); background: #ffffff; }
+
+    /* ================= PASO 6: REFERENCIAS APA 7 ================= */
+    .apa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+    .apa-item { padding-left: 2.2rem; text-indent: -2.2rem; font-size: 0.83rem; line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
+    .apa-item a { color: var(--forest); font-weight: 600; text-decoration: underline; }
+    .apa-item a:hover { color: var(--amber); }
+
+    .credits-strip {
+      margin-top: 12px;
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ================= MODALES SECUNDARIOS (ESTUDIO 4K Y GUÍA MEDIA PANTALLA) ================= */
+    .studio-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(10, 24, 21, 0.76);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .studio-overlay.open { display: flex; }
+    .studio-card {
+      width: 100%;
+      max-width: 700px;
+      background: var(--cream);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-xl);
+      border: 1px solid rgba(243, 193, 108, 0.4);
+    }
+    .studio-preview { width: 100%; aspect-ratio: 2 / 1; display: block; background: var(--forest-deep); border-bottom: 1px solid var(--sage-border); }
+
+    .launch-guide-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; }
+    .launch-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .launch-step-box {
+      background: #ffffff;
+      border: 1px solid var(--sage-border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .launch-step-box strong { display: block; font-size: 0.81rem; color: var(--forest); margin-bottom: 4px; }
+    .launch-step-box p { font-size: 0.77rem; line-height: 1.4; color: var(--muted); }
+    .win-controls-hint {
+      background: var(--amber-soft);
+      border: 1px solid #e7c78a;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.79rem;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .kbd-key {
+      display: inline-block;
+      background: var(--forest);
+      color: var(--cream);
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin: 0 2px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 70;
+      background: var(--forest-deep);
+      color: var(--cream);
+      border: 1px solid var(--amber);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(10, 24, 21, 0.36);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 900px) {
+      .flip-grid-6 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .modal-backdrop { padding: 8px 10px; inset: 66px 0 64px 0; }
+      .nav-arrow { width: 38px; height: 38px; font-size: 1.2rem; top: auto; bottom: 72px; transform: none; }
+      .nav-arrow:hover { transform: scale(1.06); }
+      .dual-strip, .welcome-grid-3, .compare-grid, .diag-options, .flip-grid-6, .key-q-opts, .dnd-pool, .drop-zones, .form-grid, .record-layout, .launch-steps {
+        grid-template-columns: 1fr;
+      }
+      .flip-card { height: 184px; }
+      .btn-banner-ghost span.hide-sm { display: none; }
+      .banner-title { font-size: 0.92rem; }
+    }
+  </style>
+  <meta name="author" content="María Esther Espinoza Juárez" />
+  <meta name="copyright" content="© 2026 María Esther Espinoza Juárez · EpartnerLAB. Todos los derechos reservados." />
+  <meta name="robots" content="noarchive" />
+</head>
+<body>
+  <!-- Escenario Panorámico 360° -->
+  <div id="viewer-stage" aria-label="Entorno panorámico interactivo 360 grados">
+    <div id="webgl-container"></div>
+    <canvas id="fallback-2d-canvas"></canvas>
+    <div id="hotspots-layer"></div>
+  </div>
+
+  <!-- Banner Superior (Única zona de descarga PDF) -->
+  <header class="top-banner">
+    <div class="brand-cluster">
+      <div class="me-emblem" aria-hidden="true">ME</div>
+      <div class="title-wrap">
+        <div class="pill-row">
+          <span class="pill-amber">EpartnerLAB</span>
+          <span class="pill-glass">Socio Digital · Intro</span>
+          <span class="pill-glass">Microclase 360° · 8–10 min</span>
+        </div>
+        <h1 class="banner-title">Del modo pregunta al socio digital</h1>
+      </div>
+    </div>
+
+    <div class="banner-actions">
+      <button type="button" class="score-pill" id="bannerScoreBtn" title="Ver Mi Récord EpartnerLAB">
+        <span class="score-dot"></span>
+        <span id="bannerScoreText">0 / 100 pts</span>
+      </button>
+      <button type="button" class="btn-banner-ghost" id="openStudioBtn" title="Ver y descargar entorno 360° en 4K">
+        <span aria-hidden="true">🖼</span>
+        <span class="hide-sm">Imagen 360°</span>
+      </button>
+      <button type="button" class="btn-banner-pdf" id="downloadPdfBtn" title="Descargar guía completa, tu ficha y referencias APA 7 en PDF">
+        <span aria-hidden="true">⬇</span>
+        <span>Descargar PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="top-progress-track" aria-hidden="true">
+    <div class="top-progress-fill" id="topProgressFill"></div>
+  </div>
+
+  <div class="orbit-hint hidden" id="orbitHint">Arrastra para explorar en 360° o toca un destello luminoso</div>
+
+  <button type="button" class="nav-arrow left" id="prevNodeBtn" aria-label="Ir al destello anterior">‹</button>
+  <button type="button" class="nav-arrow right" id="nextNodeBtn" aria-label="Ir al siguiente destello">›</button>
+
+  <!-- Ventana modal central -->
+  <main class="modal-backdrop open" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <section class="modal-card welcome-mode" id="modalCard">
+      <div class="modal-head">
+        <div class="modal-head-left">
+          <span class="step-badge" id="modalBadge">★</span>
+          <h2 class="modal-title" id="modalTitle">Bienvenida</h2>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="modal-pts" id="modalPts">Intro</span>
+          <button type="button" class="modal-close" id="closeModalBtn" title="Explorar entorno 360°" aria-label="Cerrar ventana y explorar en 360 grados">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="modalBody"></div>
+
+      <div class="modal-foot" id="modalFoot">
+        <span class="foot-note" id="footNote">¿Lista o listo para empezar?</span>
+        <div class="foot-actions" id="footActions"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-dock" id="bottomDock" aria-label="Pasos de la microclase"></nav>
+
+  <!-- Estudio Imagen 360° 4K -->
+  <div class="studio-overlay" id="studioOverlay" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
+    <div class="studio-card">
+      <div class="modal-head">
+        <div class="modal-head-left">
+          <span class="step-badge">4K</span>
+          <h3 class="modal-title" id="studioTitle">Entorno panorámico orgánico 360° (EpartnerLAB)</h3>
+        </div>
+        <button type="button" class="modal-close" id="closeStudioBtn" aria-label="Cerrar estudio 360">✕</button>
+      </div>
+      <canvas id="studioPreviewCanvas" class="studio-preview" width="1200" height="600"></canvas>
+      <div class="modal-foot">
+        <span class="foot-note">Imagen equirectangular 2:1 (4096 × 2048 px) en paleta oficial de mariaestherespinoza.com.</span>
+        <div class="foot-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="closeStudioBtn2">Cerrar</button>
+          <button type="button" class="btn btn-amber btn-sm" id="download4kBtn">⬇ Descargar PNG 4K</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ventana guiada de lanzamiento a media pantalla -->
+  <div class="studio-overlay" id="launchOverlay" role="dialog" aria-modal="true" aria-labelledby="launchModalTitle">
+    <div class="studio-card">
+      <div class="modal-head">
+        <div class="modal-head-left">
+          <span class="step-badge">Media pantalla</span>
+          <h3 class="modal-title" id="launchModalTitle">Abrir tu Socio Digital en Gemini</h3>
+        </div>
+        <button type="button" class="modal-close" id="closeLaunchBtn" aria-label="Cerrar guía de ventana">✕</button>
+      </div>
+      <div class="launch-guide-body">
+        <p style="font-size:0.84rem; line-height:1.45; color:var(--ink);">Tu <strong>Instrucción Maestra</strong> ya fue copiada al portapapeles. Al pulsar el botón inferior, abriremos <strong id="launchAiNameText">Gemini</strong> en una ventana a <strong>media pantalla</strong> junto a esta microclase.</p>
+        <div class="launch-steps">
+          <div class="launch-step-box">
+            <strong>1. Pega tu instrucción</strong>
+            <p>Inicia sesión si te lo pide y pega el texto con <span class="kbd-key">Ctrl+V</span> (o <span class="kbd-key">Cmd+V</span> en Mac) en un Gem, Proyecto o chat nuevo.</p>
+          </div>
+          <div class="launch-step-box">
+            <strong>2. Controla la ventana</strong>
+            <p>Usa <span class="kbd-key">—</span> para <strong>minimizar</strong>, <span class="kbd-key">▢</span> para <strong>maximizar</strong> a pantalla completa y <span class="kbd-key">✕</span> para <strong>cerrar</strong> la ventana cuando termines.</p>
+          </div>
+          <div class="launch-step-box">
+            <strong>3. Vuelve sin perderte</strong>
+            <p>Haz clic sobre esta microclase para volver al instante, o recupera la ventana de la IA desde la <strong>barra de tareas</strong> si quedó detrás.</p>
+          </div>
+        </div>
+        <div class="win-controls-hint" id="launchAccountHint">
+          <strong>Tip rápido:</strong> Si el navegador bloquea la ventana emergente, permite ventanas emergentes para esta página o usa el enlace directo en una pestaña nueva.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span class="foot-note">Tu avance y tus +10 pts ya quedaron registrados.</span>
+        <div class="foot-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="closeLaunchBtn2">Cerrar aviso</button>
+          <button type="button" class="btn btn-amber btn-sm" id="confirmOpenHalfBtn">↗ Abrir ahora a media pantalla</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= 1. DATOS Y CONFIGURACIÓN ================= */
+      var STORAGE_KEY = 'epartnerlab_microclase_socio_digital_v2';
+
+      var NODES = [
+        { id: 0, code: '★', short: 'Bienvenida', title: 'Socio Digital · Intro — Del modo pregunta al socio digital', maxPts: 0, yaw: 0, pitch: 2 },
+        { id: 1, code: '1', short: 'Diagnóstico', title: 'Socio Digital · Intro: ¿por qué el «modo pregunta» desgasta?', maxPts: 15, yaw: 52, pitch: 5 },
+        { id: 2, code: '2', short: '6 piezas', title: 'Arquitectura base: las 6 piezas de un Socio Digital', maxPts: 20, yaw: 104, pitch: -2 },
+        { id: 3, code: '3', short: 'Micro-Reto', title: 'Micro-Reto: Cirugía de casos reales', maxPts: 30, yaw: 156, pitch: 4 },
+        { id: 4, code: '4', short: 'Taller Exprés', title: 'Taller exprés: Arma y activa tu Primer Socio Digital', maxPts: 35, yaw: 208, pitch: -3 },
+        { id: 5, code: '5', short: 'Mi Récord', title: 'Mi Récord EpartnerLAB', maxPts: 0, yaw: 260, pitch: 3 },
+        { id: 6, code: '6', short: 'Referencias', title: 'Referencias verificadas (APA 7.ª edición)', maxPts: 0, yaw: 312, pitch: -1 }
+      ];
+
+      var AI_TARGETS = {
+        gemini: { name: 'Gemini', url: 'https://gemini.google.com/app', tip: 'Puedes pegarlo en un chat nuevo o guardarlo de forma fija dentro de un Gem.' },
+        chatgpt: { name: 'ChatGPT', url: 'https://chatgpt.com/', tip: 'Puedes pegarlo al iniciar un chat o en las instrucciones de un Proyecto / GPT personalizado.' },
+        claude: { name: 'Claude', url: 'https://claude.ai/new', tip: 'Puedes pegarlo en una conversación nueva o en las instrucciones de un Project en Claude.' }
+      };
+
+      /* 6 tarjetas giratorias con rigor técnico */
+      var FLIP_CARDS = [
+        {
+          id: 'f1',
+          tag: 'Pieza 1 · Base',
+          term: 'Ingeniería de prompts',
+          subtitle: 'Precisión en el pedido: rol, audiencia, formato y restricciones.',
+          def: 'Diseño estructurado de instrucciones para reducir ambigüedad y controlar la salida del modelo mediante contexto, criterios y límites explícitos.',
+          example: 'Ej.: «Actúa como diseñador instruccional. Rúbrica 4×4 para 6.º grado, lenguaje claro, cero datos personales y sin inventar citas».'
+        },
+        {
+          id: 'f2',
+          tag: 'Pieza 2 · Memoria',
+          term: 'Contenedor de contexto',
+          subtitle: 'Espacio previo aislado (Proyectos, Drive o NotebookLM).',
+          def: 'Entorno delimitado que almacena fuentes verificadas y evita la contaminación de criterios entre cursos o encargos distintos.',
+          example: 'Ej.: Carpeta raíz con 4 subcarpetas (01_Fuentes_Base, 02_Reglas_y_Skills, 03_Borradores, 04_Listos) + cuaderno exclusivo.'
+        },
+        {
+          id: 'f3',
+          tag: 'Pieza 3 · Estándar',
+          term: 'Skills reutilizables',
+          subtitle: 'Tu saber hacer empaquetado en reglas permanentes.',
+          def: 'Bloques modulares de conocimiento operativo (didáctica, voz de marca, accesibilidad, formato técnico o citación APA 7) que la IA aplica siempre sin reescribirlos.',
+          example: 'Ej.: Skill_Voz_y_Marca + Skill_Didactica ancladas en tu Gem o Proyecto para mantener consistencia.'
+        },
+        {
+          id: 'f4',
+          tag: 'Pieza 4 · Integración',
+          term: 'Conectores: API y MCP',
+          subtitle: 'Puentes para intercambiar datos sin copiar y pegar.',
+          def: 'Una API (Application Programming Interface) conecta dos apps con reglas propias de cada servicio. MCP (Model Context Protocol) es un estándar abierto universal para conectar modelos con herramientas y repositorios.',
+          example: 'Ej.: Conectar Drive, Sheets o Moodle vía Apps Script/API o mediante un servidor MCP compatible.'
+        },
+        {
+          id: 'f5',
+          tag: 'Pieza 5 · Orquestación',
+          term: 'Workflow + Control humano',
+          subtitle: 'Secuencia fija de tareas con Human-in-the-Loop (HITL).',
+          def: 'Cadena predefinida de tareas (entrada → regla/Skill → salida) activada por un disparador (trigger) manual o por evento, con puntos obligatorios de auditoría humana.',
+          example: 'Ej.: Ingesta de PDF → Borrador con Skill → Revisión docente (rigor/privacidad) → Publicación.'
+        },
+        {
+          id: 'f6',
+          tag: 'Pieza 6 · Despliegue',
+          term: 'Implementación progresiva',
+          subtitle: 'De Nivel 1 (sin código) a Nivel 2 (conectores y agente acotado).',
+          def: 'Primero ordenas el proceso en papel, carpetas y Skills en modo manual (3–4 pruebas exitosas). Solo después integras conectores o un agente acotado con tope de pasos y presupuesto.',
+          example: 'Regla de oro: nunca conectes tuberías (API/MCP) ni autonomía antes de validar el flujo manual.'
+        }
+      ];
+
+      var STEP2_KEY_Q = {
+        question: 'Pregunta clave de micro-reto (+8 pts): ¿Cuál es el orden técnico correcto para implementar un Socio Digital sin caer en retrabajo ni gastos imprevistos?',
+        options: [
+          'Encender un agente autónomo conectado por API desde el día 1 y ajustar sobre la marcha.',
+          'Ordenar contexto y Skills en un flujo manual validado (Human-in-the-Loop) y luego sumar conectores API/MCP o autonomía acotada.',
+          'Escribir prompts cada vez más largos en un chat vacío sin separar proyectos ni fuentes.'
+        ],
+        correct: 1,
+        fbOk: '¡Exacto! Primero validas contexto, Skills y workflow manual con control humano; recién después conectas API/MCP o escalas a un agente con límites claros.',
+        fbBad: 'Revisa las tarjetas 4, 5 y 6: automatizar o conectar APIs antes de estabilizar contexto, Skills y control humano multiplica errores.'
+      };
+
+      var CASES = [
+        {
+          id: 'c1',
+          text: '1. Copiar nombres completos y calificaciones reales de 25 estudiantes en un chat abierto para pedir informes de boletín.',
+          answer: 'pregunta',
+          fbOk: 'Correcto: nunca ingreses datos personales identificables (PII). Usa casos ficticios o códigos anónimos y verifica privacidad primero.',
+          fbBad: 'Alerta de privacidad: subir nombres y notas reales a un chat abierto expone datos personales (PII). Corresponde a Modo Pregunta (riesgo).'
+        },
+        {
+          id: 'c2',
+          text: '2. Crear un contenedor dedicado con tu programa oficial y una Skill de 5 líneas (tono, formato tabla y adaptación inclusiva) para armar el borrador del lunes y luego ajustar los ejemplos a tu grupo.',
+          answer: 'socio',
+          fbOk: 'Exacto: combinas contenedor de contexto aislado, Skill reutilizable y revisión humana sobre tus estudiantes reales.',
+          fbBad: 'Fíjate bien: aquí hay contexto aislado, Skill reutilizable y revisión humana final. Es un claro ejemplo de Modo Socio Digital.'
+        },
+        {
+          id: 'c3',
+          text: '3. Pedir «dame 5 fuentes académicas actuales» y pegar las citas directo en tu material sin abrir los enlaces.',
+          answer: 'pregunta',
+          fbOk: 'Bien detectado: la IA puede alucinar referencias o URLs. Toda fuente debe verificarse abriendo el documento original antes de citar.',
+          fbBad: 'Riesgo de alucinación: copiar citas sin abrir y comprobar las fuentes originales pertenece a Modo Pregunta (riesgo o retrabajo).'
+        },
+        {
+          id: 'c4',
+          text: '4. Encender un agente autónomo para que redacte y envíe correos oficiales a familias sin revisión previa.',
+          answer: 'pregunta',
+          fbOk: 'Exacto: las comunicaciones oficiales y evaluaciones exigen supervisión humana (human-in-the-loop) antes del envío.',
+          fbBad: 'Atención: delegar envíos oficiales sin control humano rompe el principio Human-in-the-Loop. Corresponde a Modo Pregunta (riesgo).'
+        }
+      ];
+
+      /* 9 Referencias verificadas en APA 7.ª edición (orden alfabético estricto) */
+      var APA_REFERENCES = [
+        {
+          segments: [
+            { text: 'AFOE Formación. (2025). ', italic: false },
+            { text: 'Impacto de la inteligencia artificial en el aula: Guía para educadores', italic: true },
+            { text: '. ', italic: false }
+          ],
+          url: 'https://www.afoe.org/impacto-ia-en-el-aula/'
+        },
+        {
+          segments: [
+            { text: 'Anthropic. (2024a). ', italic: false },
+            { text: 'Building effective agents', italic: true },
+            { text: '. Anthropic Engineering Documentation. ', italic: false }
+          ],
+          url: 'https://www.anthropic.com/research/building-effective-agents'
+        },
+        {
+          segments: [
+            { text: 'Anthropic. (2024b). ', italic: false },
+            { text: 'Model Context Protocol (MCP) specification & documentation', italic: true },
+            { text: '. ', italic: false }
+          ],
+          url: 'https://modelcontextprotocol.io/'
+        },
+        {
+          segments: [
+            { text: 'Dow, G. T., & Antaramian, S. P. (2026, 27 de abril). ', italic: false },
+            { text: 'From technoshame to technoagency', italic: true },
+            { text: '. Virginia Education Association. ', italic: false }
+          ],
+          url: 'https://www.veanea.org/from-technoshame-to-technoagency/'
+        },
+        {
+          segments: [
+            { text: 'Google. (2024). ', italic: false },
+            { text: 'Prompt engineering strategies and best practices', italic: true },
+            { text: '. Google AI for Developers. ', italic: false }
+          ],
+          url: 'https://ai.google.dev/gemini-api/docs/prompting-strategies'
+        },
+        {
+          segments: [
+            { text: 'Ministerio de Educación de la Ciudad Autónoma de Buenos Aires. (2026). ', italic: false },
+            { text: 'IA en la escuela: Guía para un uso crítico', italic: true },
+            { text: ' (v2). ', italic: false }
+          ],
+          url: 'https://buenosaires.gob.ar/sites/default/files/2026-11/IA%20en%20la%20escuela%20-%20Gu%C3%ADa%20para%20un%20uso%20cr%C3%ADtico%20v2.pdf'
+        },
+        {
+          segments: [
+            { text: 'Muncey, N. (2025). ', italic: false },
+            { text: 'Simple ways teachers can start using AI in the classroom', italic: true },
+            { text: '. SchoolAI. ', italic: false }
+          ],
+          url: 'https://schoolai.com/blog/getting-started-ai-in-classroom'
+        },
+        {
+          segments: [
+            { text: 'OpenAI. (2024). ', italic: false },
+            { text: 'Prompt engineering guide', italic: true },
+            { text: '. OpenAI Platform Documentation. ', italic: false }
+          ],
+          url: 'https://platform.openai.com/docs/guides/prompt-engineering'
+        },
+        {
+          segments: [
+            { text: 'OpenAI. (2025). ', italic: false },
+            { text: 'A practical guide to building agents', italic: true },
+            { text: '. OpenAI Business Resources. ', italic: false }
+          ],
+          url: 'https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf'
+        }
+      ];
+
+      /* ================= 2. ESTADO PERSISTENTE ================= */
+      function getDefaultState() {
+        return {
+          currentNode: 0,
+          modalOpen: true,
+          step1Toggled: false,
+          step1ModeSocio: false,
+          step1Diag: '',
+          step2Flipped: { f1: false, f2: false, f3: false, f4: false, f5: false, f6: false },
+          step2Seen: { f1: false, f2: false, f3: false, f4: false, f5: false, f6: false },
+          step2KeyPicked: -1,
+          step2KeySolved: false,
+          step3Placed: {},
+          step3SelectedCase: '',
+          step4: {
+            rol: '',
+            tarea: '',
+            reglas: '',
+            candado: '',
+            control: '',
+            saved: false,
+            promptCopied: false,
+            promptVisible: false,
+            selectedAi: 'gemini'
+          },
+          userId: '',
+          resetArmed: false
+        };
+      }
+
+      function loadState() {
+        var base = getDefaultState();
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return base;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return base;
+          base.step1Toggled = !!parsed.step1Toggled;
+          base.step1ModeSocio = !!parsed.step1ModeSocio;
+          base.step1Diag = typeof parsed.step1Diag === 'string' ? parsed.step1Diag : '';
+          if (parsed.step2Seen && typeof parsed.step2Seen === 'object') {
+            ['f1', 'f2', 'f3', 'f4', 'f5', 'f6'].forEach(function (k) {
+              base.step2Seen[k] = !!parsed.step2Seen[k];
+            });
+          }
+          base.step2KeyPicked = typeof parsed.step2KeyPicked === 'number' ? parsed.step2KeyPicked : -1;
+          base.step2KeySolved = !!parsed.step2KeySolved;
+          if (parsed.step3Placed && typeof parsed.step3Placed === 'object') {
+            base.step3Placed = parsed.step3Placed;
+          }
+          if (parsed.step4 && typeof parsed.step4 === 'object') {
+            base.step4.rol = String(parsed.step4.rol || '');
+            base.step4.tarea = String(parsed.step4.tarea || '');
+            base.step4.reglas = String(parsed.step4.reglas || '');
+            base.step4.candado = String(parsed.step4.candado || '');
+            base.step4.control = String(parsed.step4.control || '');
+            base.step4.saved = !!parsed.step4.saved;
+            base.step4.promptCopied = !!parsed.step4.promptCopied;
+            base.step4.promptVisible = !!parsed.step4.promptVisible;
+            if (AI_TARGETS[parsed.step4.selectedAi]) base.step4.selectedAi = parsed.step4.selectedAi;
+          }
+          base.userId = typeof parsed.userId === 'string' ? parsed.userId : '';
+          return base;
+        } catch (e) {
+          return base;
+        }
+      }
+
+      var state = loadState();
+
+      function computeScores() {
+        var s1 = (state.step1Toggled ? 8 : 0) + (state.step1Diag ? 7 : 0);
+        var seenCount = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6'].filter(function (k) { return state.step2Seen[k]; }).length;
+        var s2 = (seenCount * 2) + (state.step2KeySolved ? 8 : 0);
+        var s3Correct = CASES.filter(function (c) { return state.step3Placed[c.id] === c.answer; }).length;
+        var s3 = Math.round(s3Correct * 7.5);
+        var s4 = (state.step4.saved ? 25 : 0) + (state.step4.promptCopied ? 10 : 0);
+        var total = Math.min(100, s1 + s2 + s3 + s4);
+        return { s1: s1, s2: s2, seenCount: seenCount, s3: s3, s3Correct: s3Correct, s4: s4, total: total };
+      }
+
+      function saveStateAndSync() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            step1Toggled: state.step1Toggled,
+            step1ModeSocio: state.step1ModeSocio,
+            step1Diag: state.step1Diag,
+            step2Seen: state.step2Seen,
+            step2KeyPicked: state.step2KeyPicked,
+            step2KeySolved: state.step2KeySolved,
+            step3Placed: state.step3Placed,
+            step4: state.step4,
+            userId: state.userId
+          }));
+        } catch (e) {}
+
+        var sc = computeScores();
+        updateHeaderAndDock(sc);
+
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({
+              type: 'EPARTNERLAB_SCORE',
+              payload: {
+                pieceId: 'p4_modo_pregunta_socio_digital_360',
+                pieceTitle: 'Del Modo Pregunta al Socio Digital',
+                userId: state.userId || null,
+                score: sc.total,
+                breakdown: { diagnostico: sc.s1, arquitectura: sc.s2, microreto: sc.s3, socioDigital: sc.s4 },
+                diagnostico: state.step1Diag || '',
+                ficha: state.step4,
+                masterPrompt: state.step4.saved ? buildMasterPrompt() : '',
+                completed: sc.total >= 100,
+                updatedAt: new Date().toISOString()
+              }
+            }, '*');
+          }
+        } catch (e) {}
+      }
+
+      function buildMasterPrompt() {
+        var f = state.step4;
+        var c1 = (f.rol || 'mi práctica docente').trim();
+        var c2 = (f.tarea || 'preparar borradores didácticos de bajo riesgo').trim();
+        var c3 = (f.reglas || 'lenguaje claro, estructura breve y una adaptación inclusiva').trim();
+        var c4 = (f.candado || 'cero datos personales reales y cero citas inventadas').trim();
+        var c5 = (f.control || 'yo reviso rigor, contexto del grupo y tono antes de usar el material').trim();
+        return 'Actúa como mi Socio Digital para ' + c1 + '. Tu tarea principal conmigo es ' + c2 + '. Aplica siempre estas 3 reglas fijas (mi Skill): ' + c3 + '. Respeta este candado obligatorio: ' + c4 + '. Entrega siempre un borrador editable y una lista breve de 3 puntos para mi revisión final, porque ' + c5 + '. Antes de empezar, confírmame si necesitas que pegue la fuente base de hoy.';
+      }
+
+      /* ================= 3. UTILIDADES UI ================= */
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            if (successMsg) showToast(successMsg);
+          }).catch(function () {
+            fallbackCopy(text, successMsg);
+          });
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (successMsg) showToast(successMsg);
+        } catch (e) {
+          showToast('Selecciona el texto y cópialo manualmente (Ctrl+C).');
+        }
+      }
+
+      function openHalfScreenAI(aiKey) {
+        var target = AI_TARGETS[aiKey] || AI_TARGETS.gemini;
+        var sw = window.screen && window.screen.availWidth ? window.screen.availWidth : 1280;
+        var sh = window.screen && window.screen.availHeight ? window.screen.availHeight : 800;
+        var w = Math.max(460, Math.floor(sw * 0.5));
+        var h = Math.max(600, Math.floor(sh * 0.92));
+        var left = Math.max(0, Math.floor(sw - w));
+        var top = Math.max(0, Math.floor((sh - h) / 2));
+        var features = 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes';
+        var popup = window.open(target.url, 'epartnerlab_socio_digital_ai', features);
+        if (!popup) {
+          showToast('Tu navegador bloqueó la ventana emergente. Permite ventanas emergentes para abrir ' + target.name + '.');
+        } else {
+          try { popup.focus(); } catch (e) {}
+          showToast(target.name + ' abierto a media pantalla. Pega con Ctrl+V.');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ================= 4. GENERADOR PANORAMA ORGÁNICO 360° ================= */
+      function drawOrganicPanorama(canvas, width, height) {
+        canvas.width = width;
+        canvas.height = height;
+        var ctx = canvas.getContext('2d');
+
+        var sky = ctx.createLinearGradient(0, 0, 0, height);
+        sky.addColorStop(0.0, '#122c27');
+        sky.addColorStop(0.28, '#1e4841');
+        sky.addColorStop(0.49, '#f1e6cf');
+        sky.addColorStop(0.55, '#fdf8ee');
+        sky.addColorStop(0.72, '#dcebe5');
+        sky.addColorStop(1.0, '#183631');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, width, height);
+
+        var glows = [
+          { x: 0.14, y: 0.44, r: 0.24, c0: 'rgba(243, 193, 108, 0.42)', c1: 'rgba(243, 193, 108, 0)' },
+          { x: 0.52, y: 0.41, r: 0.28, c0: 'rgba(217, 147, 46, 0.34)', c1: 'rgba(217, 147, 46, 0)' },
+          { x: 0.84, y: 0.46, r: 0.25, c0: 'rgba(130, 196, 174, 0.32)', c1: 'rgba(130, 196, 174, 0)' }
+        ];
+        glows.forEach(function (g) {
+          var rad = ctx.createRadialGradient(g.x * width, g.y * height, 0, g.x * width, g.y * height, g.r * width);
+          rad.addColorStop(0, g.c0);
+          rad.addColorStop(1, g.c1);
+          ctx.fillStyle = rad;
+          ctx.fillRect(0, 0, width, height);
+        });
+
+        function drawWave(baseY, amp1, amp2, freq1, freq2, phase, fillStyle) {
+          ctx.beginPath();
+          ctx.moveTo(0, height);
+          for (var x = 0; x <= width; x += Math.max(4, Math.floor(width / 320))) {
+            var t = (x / width) * Math.PI * 2;
+            var y = baseY * height + Math.sin(t * freq1 + phase) * amp1 * height + Math.cos(t * freq2 - phase) * amp2 * height;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(width, height);
+          ctx.closePath();
+          ctx.fillStyle = fillStyle;
+          ctx.fill();
+        }
+
+        drawWave(0.54, 0.045, 0.02, 2, 4, 0.4, 'rgba(35, 77, 70, 0.22)');
+        drawWave(0.60, 0.038, 0.018, 3, 5, 1.3, 'rgba(24, 54, 49, 0.36)');
+        drawWave(0.68, 0.03, 0.015, 2, 6, 2.2, 'rgba(24, 54, 49, 0.62)');
+        drawWave(0.77, 0.022, 0.01, 4, 2, 0.8, 'rgba(16, 38, 34, 0.86)');
+
+        for (var b = 0; b < 3; b++) {
+          ctx.beginPath();
+          for (var x2 = 0; x2 <= width; x2 += Math.max(4, Math.floor(width / 280))) {
+            var t2 = (x2 / width) * Math.PI * 2;
+            var y2 = (0.37 + b * 0.045) * height + Math.sin(t2 * (2 + b) + b * 1.1) * (0.032 - b * 0.004) * height;
+            if (x2 === 0) ctx.moveTo(x2, y2);
+            else ctx.lineTo(x2, y2);
+          }
+          ctx.strokeStyle = b === 1 ? 'rgba(243, 193, 108, 0.42)' : 'rgba(253, 248, 238, 0.24)';
+          ctx.lineWidth = Math.max(1.5, width / 900);
+          ctx.stroke();
+        }
+
+        var leaves = [0.08, 0.22, 0.37, 0.56, 0.71, 0.9];
+        leaves.forEach(function (lx, idx) {
+          ctx.save();
+          ctx.translate(lx * width, (0.64 + (idx % 2) * 0.04) * height);
+          ctx.rotate((idx % 2 === 0 ? -1 : 1) * 0.32);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, width * 0.028, height * 0.085, 0, 0, Math.PI * 2);
+          ctx.fillStyle = idx % 2 === 0 ? 'rgba(243, 193, 108, 0.14)' : 'rgba(243, 247, 245, 0.14)';
+          ctx.fill();
+          ctx.restore();
+        });
+
+        var seed = 42;
+        function rand() {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        }
+        for (var i = 0; i < 160; i++) {
+          var px = rand() * width;
+          var py = (0.12 + rand() * 0.62) * height;
+          var pr = (0.8 + rand() * 2.6) * (width / 1600);
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(243, 193, 108, 0.55)' : 'rgba(253, 248, 238, 0.45)';
+          ctx.fill();
+        }
+      }
+
+      /* ================= 5. MOTOR 360° (THREE.JS + RESPALDO 2D) ================= */
+      var cam = { yaw: 0, pitch: 2, targetYaw: 0, targetPitch: 2, dragging: false, lastX: 0, lastY: 0, useWebGL: false };
+      var panoCanvas = document.createElement('canvas');
+      var threeScene = null, threeCamera = null, threeRenderer = null;
+      var fallbackCanvas = null, fallbackCtx = null;
+
+      function shortestAngleDelta(fromDeg, toDeg) {
+        return ((toDeg - fromDeg + 540) % 360) - 180;
+      }
+
+      function focusCameraOnNode(nodeId) {
+        var node = NODES[nodeId] || NODES[0];
+        cam.targetYaw = cam.yaw + shortestAngleDelta(cam.yaw, node.yaw);
+        cam.targetPitch = node.pitch;
+      }
+
+      function buildHotspotsDOM() {
+        var layer = document.getElementById('hotspots-layer');
+        layer.innerHTML = '';
+        NODES.forEach(function (node) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'hotspot-node';
+          btn.id = 'hotspot-' + node.id;
+          btn.setAttribute('aria-label', 'Abrir paso ' + node.code + ': ' + node.title);
+          btn.innerHTML =
+            '<span class="hotspot-orb">' + escapeHtml(node.code) + '</span>' +
+            '<span class="hotspot-label">' + escapeHtml(node.short) +
+              (node.maxPts > 0 ? '<span class="hotspot-badge">+' + node.maxPts + '</span>' : '') +
+            '</span>';
+          btn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            openNode(node.id);
+          });
+          layer.appendChild(btn);
+        });
+      }
+
+      function updateHotspotPositions() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        var fovH = 82;
+        var fovV = fovH * (h / Math.max(1, w));
+
+        NODES.forEach(function (node) {
+          var el = document.getElementById('hotspot-' + node.id);
+          if (!el) return;
+          var dyaw = shortestAngleDelta(cam.yaw, node.yaw);
+          var dpitch = node.pitch - cam.pitch;
+
+          if (Math.abs(dyaw) > 68) {
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            return;
+          }
+          var x = (0.5 + (dyaw / fovH)) * w;
+          var y = (0.5 - (dpitch / Math.max(36, fovV))) * h;
+          el.style.left = x.toFixed(1) + 'px';
+          el.style.top = Math.max(92, Math.min(h - 92, y)).toFixed(1) + 'px';
+          el.style.opacity = state.modalOpen ? '0.32' : '1';
+          el.style.pointerEvents = state.modalOpen ? 'none' : 'auto';
+        });
+      }
+
+      function initViewer() {
+        drawOrganicPanorama(panoCanvas, 2048, 1024);
+        buildHotspotsDOM();
+
+        var container = document.getElementById('webgl-container');
+        fallbackCanvas = document.getElementById('fallback-2d-canvas');
+        fallbackCtx = fallbackCanvas.getContext('2d');
+
+        try {
+          if (typeof THREE !== 'undefined') {
+            threeScene = new THREE.Scene();
+            threeCamera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 1000);
+            threeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            threeRenderer.setSize(window.innerWidth, window.innerHeight);
+            container.innerHTML = '';
+            container.appendChild(threeRenderer.domElement);
+
+            var geom = new THREE.SphereGeometry(500, 48, 32);
+            geom.scale(-1, 1, 1);
+            var tex = new THREE.CanvasTexture(panoCanvas);
+            tex.minFilter = THREE.LinearFilter;
+            var mat = new THREE.MeshBasicMaterial({ map: tex });
+            threeScene.add(new THREE.Mesh(geom, mat));
+            cam.useWebGL = true;
+          }
+        } catch (e) {
+          cam.useWebGL = false;
+        }
+
+        if (!cam.useWebGL) {
+          container.style.display = 'none';
+          fallbackCanvas.style.display = 'block';
+          resizeFallback2D();
+        }
+
+        var stage = document.getElementById('viewer-stage');
+        stage.addEventListener('pointerdown', function (e) {
+          if (e.target.closest('.hotspot-node')) return;
+          cam.dragging = true;
+          cam.lastX = e.clientX;
+          cam.lastY = e.clientY;
+          stage.classList.add('dragging');
+        });
+        window.addEventListener('pointermove', function (e) {
+          if (!cam.dragging) return;
+          var dx = e.clientX - cam.lastX;
+          var dy = e.clientY - cam.lastY;
+          cam.lastX = e.clientX;
+          cam.lastY = e.clientY;
+          cam.targetYaw -= dx * 0.22;
+          cam.targetPitch = Math.max(-22, Math.min(22, cam.targetPitch + dy * 0.14));
+        });
+        window.addEventListener('pointerup', function () {
+          cam.dragging = false;
+          stage.classList.remove('dragging');
+        });
+
+        window.addEventListener('resize', function () {
+          if (cam.useWebGL && threeRenderer && threeCamera) {
+            threeCamera.aspect = window.innerWidth / window.innerHeight;
+            threeCamera.updateProjectionMatrix();
+            threeRenderer.setSize(window.innerWidth, window.innerHeight);
+          } else {
+            resizeFallback2D();
+          }
+        });
+
+        animateViewer();
+      }
+
+      function resizeFallback2D() {
+        if (!fallbackCanvas) return;
+        fallbackCanvas.width = window.innerWidth;
+        fallbackCanvas.height = window.innerHeight;
+      }
+
+      function animateViewer() {
+        requestAnimationFrame(animateViewer);
+        cam.yaw += (cam.targetYaw - cam.yaw) * 0.09;
+        cam.pitch += (cam.targetPitch - cam.pitch) * 0.09;
+        if (!cam.dragging && !state.modalOpen) cam.targetYaw += 0.015;
+
+        if (cam.useWebGL && threeRenderer && threeCamera) {
+          var phi = THREE.MathUtils.degToRad(90 - cam.pitch);
+          var theta = THREE.MathUtils.degToRad(cam.yaw);
+          threeCamera.lookAt(500 * Math.sin(phi) * Math.cos(theta), 500 * Math.cos(phi), 500 * Math.sin(phi) * Math.sin(theta));
+          threeRenderer.render(threeScene, threeCamera);
+        } else if (fallbackCtx && fallbackCanvas) {
+          var cw = fallbackCanvas.width, ch = fallbackCanvas.height;
+          var pw = panoCanvas.width, ph = panoCanvas.height;
+          var normYaw = ((cam.yaw % 360) + 360) % 360;
+          var srcX = (normYaw / 360) * pw;
+          var drawW = pw * 0.36;
+          var srcY = Math.max(0, Math.min(ph * 0.25, ph * 0.12 - (cam.pitch / 45) * (ph * 0.14)));
+          var srcH = ph * 0.76;
+
+          fallbackCtx.clearRect(0, 0, cw, ch);
+          if (srcX + drawW <= pw) {
+            fallbackCtx.drawImage(panoCanvas, srcX, srcY, drawW, srcH, 0, 0, cw, ch);
+          } else {
+            var firstW = pw - srcX;
+            var secondW = drawW - firstW;
+            var splitX = (firstW / drawW) * cw;
+            fallbackCtx.drawImage(panoCanvas, srcX, srcY, firstW, srcH, 0, 0, splitX, ch);
+            fallbackCtx.drawImage(panoCanvas, 0, srcY, secondW, srcH, splitX, 0, cw - splitX, ch);
+          }
+        }
+        updateHotspotPositions();
+      }
+
+      /* ================= 6. NAVEGACIÓN Y RENDER DE LOS 7 DESTELLOS ================= */
+      function isNodeCompleted(nodeId, sc) {
+        if (nodeId === 1) return sc.s1 >= 15;
+        if (nodeId === 2) return sc.s2 >= 20;
+        if (nodeId === 3) return sc.s3 >= 30;
+        if (nodeId === 4) return sc.s4 >= 35;
+        if (nodeId === 5) return sc.total >= 100;
+        return false;
+      }
+
+      function updateHeaderAndDock(sc) {
+        document.getElementById('bannerScoreText').textContent = sc.total + ' / 100 pts';
+        document.getElementById('topProgressFill').style.width = sc.total + '%';
+
+        var dock = document.getElementById('bottomDock');
+        dock.innerHTML = '';
+        NODES.forEach(function (node) {
+          var done = isNodeCompleted(node.id, sc);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dock-step' + (state.currentNode === node.id && state.modalOpen ? ' active' : '') + (done ? ' completed' : '');
+          btn.innerHTML = '<span class="dock-num">' + (done ? '✓' : escapeHtml(node.code)) + '</span><span>' + escapeHtml(node.short) + '</span>';
+          btn.addEventListener('click', function () { openNode(node.id); });
+          dock.appendChild(btn);
+
+          var hs = document.getElementById('hotspot-' + node.id);
+          if (hs) {
+            hs.classList.toggle('completed', done);
+            hs.classList.toggle('active', state.currentNode === node.id);
+            var orb = hs.querySelector('.hotspot-orb');
+            if (orb) orb.textContent = done ? '✓' : node.code;
+          }
+        });
+      }
+
+      function openNode(nodeId) {
+        state.currentNode = (nodeId + NODES.length) % NODES.length;
+        state.modalOpen = true;
+        state.resetArmed = false;
+        focusCameraOnNode(state.currentNode);
+        document.getElementById('modalBackdrop').classList.add('open');
+        document.getElementById('orbitHint').classList.add('hidden');
+        renderCurrentNode();
+        updateHeaderAndDock(computeScores());
+      }
+
+      function closeModal() {
+        state.modalOpen = false;
+        document.getElementById('modalBackdrop').classList.remove('open');
+        document.getElementById('orbitHint').classList.remove('hidden');
+        updateHeaderAndDock(computeScores());
+      }
+
+      function renderCurrentNode() {
+        var node = NODES[state.currentNode];
+        var sc = computeScores();
+        var card = document.getElementById('modalCard');
+        card.classList.toggle('welcome-mode', node.id === 0);
+
+        document.getElementById('modalBadge').textContent = node.code === '★' ? '★ Intro' : 'Paso ' + node.code;
+        document.getElementById('modalTitle').textContent = node.title;
+
+        var ptsLabel = 'Intro · 360°';
+        if (node.id === 1) ptsLabel = sc.s1 + ' / 15 pts';
+        else if (node.id === 2) ptsLabel = sc.s2 + ' / 20 pts';
+        else if (node.id === 3) ptsLabel = sc.s3 + ' / 30 pts';
+        else if (node.id === 4) ptsLabel = sc.s4 + ' / 35 pts';
+        else if (node.id === 5) ptsLabel = sc.total + ' / 100 pts';
+        else if (node.id === 6) ptsLabel = 'APA 7.ª ed.';
+        document.getElementById('modalPts').textContent = ptsLabel;
+
+        var body = document.getElementById('modalBody');
+        var footNote = document.getElementById('footNote');
+        var footActions = document.getElementById('footActions');
+
+        if (node.id === 0) renderWelcome(body, footNote, footActions);
+        else if (node.id === 1) renderStep1(body, footNote, footActions);
+        else if (node.id === 2) renderStep2(body, footNote, footActions);
+        else if (node.id === 3) renderStep3(body, footNote, footActions);
+        else if (node.id === 4) renderStep4(body, footNote, footActions);
+        else if (node.id === 5) renderStep5(body, footNote, footActions);
+        else if (node.id === 6) renderStep6(body, footNote, footActions);
+
+        body.scrollTop = 0;
+      }
+
+      /* ---- ★ Bienvenida ---- */
+      function renderWelcome(body, footNote, footActions) {
+        body.innerHTML =
+          '<div class="dual-strip">' +
+            '<div class="dual-box">' +
+              '<div class="dual-kicker">Qué aprendes (Nivel Intro)</div>' +
+              '<div class="dual-text">El mapa introductorio para pasar de un chat vacío a un <strong>Socio Digital</strong> con contexto, <em>Skills</em>, conectores (API/MCP) y control humano.</div>' +
+            '</div>' +
+            '<div class="dual-box amber">' +
+              '<div class="dual-kicker">Qué te llevas hoy</div>' +
+              '<div class="dual-text">Tu primera <strong>Instrucción Maestra de Socio Digital</strong> lista para probar al instante a media pantalla en Gemini, ChatGPT o Claude.</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="welcome-grid-3">' +
+            '<div class="welcome-step-card">' +
+              '<span class="welcome-num">1</span>' +
+              '<h4>Explora en 360°</h4>' +
+              '<p>Toca los destellos luminosos del entorno, usa las flechas laterales o navega por la barra inferior.</p>' +
+            '</div>' +
+            '<div class="welcome-step-card">' +
+              '<span class="welcome-num">2</span>' +
+              '<h4>Supera los 4 retos</h4>' +
+              '<p>Diagnóstico (+15), 6 tarjetas técnicas (+20), Micro-Reto (+30) y Taller Exprés (+35) hasta completar 100 pts.</p>' +
+            '</div>' +
+            '<div class="welcome-step-card">' +
+              '<span class="welcome-num">3</span>' +
+              '<h4>Descarga todo en 1 PDF</h4>' +
+              '<p>Desde el botón <strong>Descargar PDF</strong> del banner superior llevas la guía, tu ficha y las 9 referencias APA 7.</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="welcome-meta-bar">' +
+            '<span><strong>Nivel:</strong> Socio Digital · Intro (8–10 min) · <strong>Enfoque:</strong> criterio técnico-pedagógico + Human-in-the-Loop</span>' +
+            '<span><strong>© 2026 María Esther Espinoza Juárez · EpartnerLAB.</strong> Todos los derechos reservados.</span>' +
+          '</div>';
+
+        footNote.textContent = '¿Lista o listo para empezar?';
+        footActions.innerHTML =
+          '<button type="button" class="btn btn-outline btn-sm" id="explore360Btn">Ver entorno 360°</button>' +
+          '<button type="button" class="btn btn-amber" id="startStep1Btn">✨ Empezar por el Paso 1 →</button>';
+        document.getElementById('explore360Btn').addEventListener('click', closeModal);
+        document.getElementById('startStep1Btn').addEventListener('click', function () { openNode(1); });
+      }
+
+      /* ---- Paso 1 · Socio Digital · Intro (+15 pts) ---- */
+      function renderStep1(body, footNote, footActions) {
+        var socio = state.step1ModeSocio;
+        var diagOpts = [
+          'Repetir el contexto de mi grupo en cada chat nuevo',
+          'Corregir respuestas genéricas que no encajan en mi clase',
+          'Dudar de la fiabilidad o precisión de lo que responde la IA'
+        ];
+
+        body.innerHTML =
+          '<div class="evidence-banner">' +
+            '<div style="max-width:560px;">' +
+              '<span class="intro-scope-tag">Socio Digital · Intro</span>' +
+              '<p style="font-size:0.82rem; line-height:1.45;">Esta cápsula es tu puerta de entrada introductoria. El cuello de botella casi nunca es la herramienta, sino operarla en <strong>«modo pregunta»</strong> (un pedido suelto en un chat vacío) en lugar de estructurar un <strong>Socio Digital</strong> con criterio (<em>technoagency</em>).</p>' +
+            '</div>' +
+            '<div class="stat-chips">' +
+              '<span class="stat-chip">Uso docente: <span>34 % → 61 %</span></span>' +
+              '<span class="stat-chip">Falta método: <span>34 %</span></span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mode-switch-bar">' +
+            '<span class="mode-pill-state ' + (socio ? 'good' : 'bad') + '">' +
+              (socio ? '✅ Vista activa: Modo Socio Digital (con criterio)' : '❌ Vista activa: Modo pregunta (chat vacío)') +
+            '</span>' +
+            '<button type="button" class="btn ' + (socio ? 'btn-outline' : 'btn-amber') + ' btn-sm" id="toggleModeBtn">' +
+              (socio ? '↺ Comparar de nuevo con Modo pregunta' : '✨ Activar Modo Socio Digital (+8 pts)') +
+            '</button>' +
+          '</div>' +
+          '<div class="compare-grid">' +
+            '<div class="compare-card ' + (socio ? 'socio' : '') + '">' +
+              '<div class="compare-card-kicker">1. Lo que escribes</div>' +
+              '<p>' + (socio
+                ? '«Actúa como co-diseñador didáctico. Usa el texto adjunto y mi Skill de 3 reglas (lenguaje claro, 3 niveles y 1 adaptación accesible). Entrega una tabla de 20 min sin inventar datos.»'
+                : '«Hazme una actividad de comprensión lectora para 6.º grado.»') + '</p>' +
+            '</div>' +
+            '<div class="compare-card ' + (socio ? 'socio' : '') + '">' +
+              '<div class="compare-card-kicker">2. Lo que obtienes</div>' +
+              '<p>' + (socio
+                ? 'Un primer borrador estructurado en minutos que conserva tu voz, tus criterios de evaluación y tu enfoque pedagógico.'
+                : 'Una actividad genérica, desconectada de tu grupo real, que te obliga a rehacer casi todo desde cero.') + '</p>' +
+            '</div>' +
+            '<div class="compare-card ' + (socio ? 'socio' : '') + '">' +
+              '<div class="compare-card-kicker">3. Tu rol al final</div>' +
+              '<p>' + (socio
+                ? 'Revisar, sumar tu conocimiento del grupo (<em>layer in expertise</em>) y ejercer <strong>technoagency</strong> con autoría transparente.'
+                : 'Corregir a ciegas, perder tiempo y sentir desgaste o culpa profesional (<em>technoshame</em>).') + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="diag-box">' +
+            '<h4>Tu diagnóstico rápido (+7 pts): ¿Qué te quita más tiempo hoy al usar IA?</h4>' +
+            '<div class="diag-options">' +
+              diagOpts.map(function (opt) {
+                return '<button type="button" class="diag-opt ' + (state.step1Diag === opt ? 'selected' : '') + '" data-diag="' + escapeHtml(opt) + '">' + escapeHtml(opt) + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('toggleModeBtn').addEventListener('click', function () {
+          state.step1ModeSocio = !state.step1ModeSocio;
+          if (!state.step1Toggled) {
+            state.step1Toggled = true;
+            showToast('+8 pts · Comparador activado');
+          }
+          saveStateAndSync();
+          renderCurrentNode();
+        });
+
+        body.querySelectorAll('.diag-opt').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var wasEmpty = !state.step1Diag;
+            state.step1Diag = btn.getAttribute('data-diag');
+            if (wasEmpty) showToast('+7 pts · Diagnóstico guardado');
+            saveStateAndSync();
+            renderCurrentNode();
+          });
+        });
+
+        footNote.textContent = 'Paso 1 de 4 puntuables · Socio Digital Intro: activa el comparador y elige tu diagnóstico.';
+        footActions.innerHTML =
+          '<button type="button" class="btn btn-outline btn-sm" id="fPrev">← Bienvenida</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="fNext">Paso 2: Las 6 piezas →</button>';
+        document.getElementById('fPrev').addEventListener('click', function () { openNode(0); });
+        document.getElementById('fNext').addEventListener('click', function () { openNode(2); });
+      }
+
+      /* ---- Paso 2 · 6 Tarjetas Giratorias + 1 Pregunta Clave (+20 pts: +12 tarjetas +8 pregunta) ---- */
+      function renderStep2(body, footNote, footActions) {
+        var sc = computeScores();
+        var cardsHtml = FLIP_CARDS.map(function (c) {
+          var isFlipped = !!state.step2Flipped[c.id];
+          var isSeen = !!state.step2Seen[c.id];
+          return (
+            '<button type="button" class="flip-card ' + (isFlipped ? 'flipped' : '') + ' ' + (isSeen ? 'seen' : '') + '" data-flip="' + c.id + '" aria-pressed="' + (isFlipped ? 'true' : 'false') + '">' +
+              '<div class="flip-inner">' +
+                '<div class="flip-face flip-front">' +
+                  '<div>' +
+                    '<div class="flip-head-row">' +
+                      '<span class="flip-num">' + escapeHtml(c.tag) + '</span>' +
+                      '<span class="flip-seen-tag">' + (isSeen ? '✓ +2 pts' : '+2 pts') + '</span>' +
+                    '</div>' +
+                    '<div class="flip-term">' + escapeHtml(c.term) + '</div>' +
+                    '<div class="flip-sub">' + escapeHtml(c.subtitle) + '</div>' +
+                  '</div>' +
+                  '<span class="flip-cta">↻ Toca para voltear y ver detalle técnico</span>' +
+                '</div>' +
+                '<div class="flip-face flip-back">' +
+                  '<div>' +
+                    '<div class="flip-back-title">' + escapeHtml(c.term) + '</div>' +
+                    '<div class="flip-back-def">' + escapeHtml(c.def) + '</div>' +
+                  '</div>' +
+                  '<div class="flip-back-ex">' + escapeHtml(c.example) + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        var picked = state.step2KeyPicked;
+        var qSolved = state.step2KeySolved;
+        var qOptsHtml = STEP2_KEY_Q.options.map(function (opt, idx) {
+          var cls = '';
+          if (picked === idx) cls = (idx === STEP2_KEY_Q.correct) ? 'correct' : 'wrong';
+          else if (qSolved && idx === STEP2_KEY_Q.correct) cls = 'correct';
+          return '<button type="button" class="key-q-btn ' + cls + '" data-keyopt="' + idx + '">' + escapeHtml(opt) + '</button>';
+        }).join('');
+
+        body.innerHTML =
+          '<div class="flip-topbar">' +
+            '<span><strong>Haz clic en cada tarjeta para voltearla</strong> (+2 pts c/u · máx. 12 pts) y cierra respondiendo la <strong>pregunta clave</strong> (+8 pts).</span>' +
+            '<span class="flip-counter">' + sc.seenCount + ' / 6 tarjetas exploradas</span>' +
+          '</div>' +
+          '<div class="flip-grid-6">' + cardsHtml + '</div>' +
+          '<div class="key-question-box">' +
+            '<div class="key-q-head">' +
+              '<span class="key-q-kicker">Pregunta clave · Micro-reto de cierre del Paso 2</span>' +
+              '<span class="breakdown-pts ' + (qSolved ? 'done' : '') + '">' + (qSolved ? '✓ +8 / 8 pts' : '0 / 8 pts') + '</span>' +
+            '</div>' +
+            '<div class="key-q-text">' + escapeHtml(STEP2_KEY_Q.question) + '</div>' +
+            '<div class="key-q-opts">' + qOptsHtml + '</div>' +
+            (picked !== -1
+              ? '<div class="key-q-fb ' + (picked === STEP2_KEY_Q.correct ? 'ok' : 'bad') + '">' +
+                  escapeHtml(picked === STEP2_KEY_Q.correct ? STEP2_KEY_Q.fbOk : STEP2_KEY_Q.fbBad) +
+                '</div>'
+              : '') +
+          '</div>';
+
+        body.querySelectorAll('.flip-card').forEach(function (cardBtn) {
+          cardBtn.addEventListener('click', function () {
+            var fid = cardBtn.getAttribute('data-flip');
+            state.step2Flipped[fid] = !state.step2Flipped[fid];
+            var firstTime = !state.step2Seen[fid];
+            state.step2Seen[fid] = true;
+            if (firstTime) showToast('+2 pts · Tarjeta técnica explorada');
+            saveStateAndSync();
+            /* Actualizar solo clases y contador para mantener animación fluida */
+            cardBtn.classList.toggle('flipped', state.step2Flipped[fid]);
+            cardBtn.classList.add('seen');
+            cardBtn.setAttribute('aria-pressed', state.step2Flipped[fid] ? 'true' : 'false');
+            var seenTag = cardBtn.querySelector('.flip-seen-tag');
+            if (seenTag) seenTag.textContent = '✓ +2 pts';
+            var scNow = computeScores();
+            var counter = body.querySelector('.flip-counter');
+            if (counter) counter.textContent = scNow.seenCount + ' / 6 tarjetas exploradas';
+            document.getElementById('modalPts').textContent = scNow.s2 + ' / 20 pts';
+          });
+        });
+
+        body.querySelectorAll('.key-q-btn').forEach(function (qBtn) {
+          qBtn.addEventListener('click', function () {
+            var idx = parseInt(qBtn.getAttribute('data-keyopt'), 10);
+            state.step2KeyPicked = idx;
+            if (idx === STEP2_KEY_Q.correct && !state.step2KeySolved) {
+              state.step2KeySolved = true;
+              showToast('+8 pts · ¡Pregunta clave acertada!');
+            }
+            saveStateAndSync();
+            renderCurrentNode();
+          });
+        });
+
+        footNote.textContent = 'Paso 2 de 4 puntuables · Explora las 6 tarjetas (+12) y acierta la pregunta clave (+8).';
+        footActions.innerHTML =
+          '<button type="button" class="btn btn-outline btn-sm" id="fPrev">← Diagnóstico</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="fNext">Paso 3: Micro-Reto →</button>';
+        document.getElementById('fPrev').addEventListener('click', function () { openNode(1); });
+        document.getElementById('fNext').addEventListener('click', function () { openNode(3); });
+      }
+
+      /* ---- Paso 3 · Micro-Reto Drag & Drop (+30 pts) ---- */
+      function renderStep3(body, footNote, footActions) {
+        var unplaced = CASES.filter(function (c) { return !state.step3Placed[c.id]; });
+        var inPregunta = CASES.filter(function (c) { return state.step3Placed[c.id] === 'pregunta'; });
+        var inSocio = CASES.filter(function (c) { return state.step3Placed[c.id] === 'socio'; });
+        var hasWrong = CASES.some(function (c) { return state.step3Placed[c.id] && state.step3Placed[c.id] !== c.answer; });
+
+        var html =
+          '<div class="dnd-instructions">' +
+            '<span><strong>Arrastra</strong> cada situación a su bandeja correcta —o usa los botones rápidos en pantalla táctil— (+7,5 pts c/u).</span>' +
+            (hasWrong ? '<button type="button" class="btn btn-outline btn-sm" id="retryWrongBtn">↺ Reintentar fallos</button>' : '') +
+          '</div>';
+
+        if (unplaced.length > 0) {
+          html += '<div class="dnd-pool">';
+          unplaced.forEach(function (c) {
+            html +=
+              '<div class="case-card ' + (state.step3SelectedCase === c.id ? 'selected' : '') + '" draggable="true" data-case="' + c.id + '">' +
+                '<p>' + escapeHtml(c.text) + '</p>' +
+                '<div class="case-quick-btns">' +
+                  '<button type="button" class="case-quick-btn" data-place="' + c.id + '" data-zone="pregunta">→ ⚠️ Modo Pregunta</button>' +
+                  '<button type="button" class="case-quick-btn" data-place="' + c.id + '" data-zone="socio">→ ✅ Socio Digital</button>' +
+                '</div>' +
+              '</div>';
+          });
+          html += '</div>';
+        } else {
+          html += '<div class="dual-box ' + (hasWrong ? 'amber' : '') + '" style="margin-bottom:12px;"><div class="dual-text">' +
+            (hasWrong
+              ? 'Clasificaste los 4 casos. Revisa el feedback abajo y pulsa <strong>Reintentar fallos</strong> si quieres subir tu nota a 30/30.'
+              : '<strong>¡Excelente criterio!</strong> Clasificaste los 4 casos reales sin errores (30 / 30 pts).') +
+            '</div></div>';
+        }
+
+        function renderPlacedList(list) {
+          if (!list.length) return '<p style="font-size:0.76rem; color:var(--muted); font-style:italic;">Suelta aquí una tarjeta o usa los botones rápidos.</p>';
+          return list.map(function (c) {
+            var ok = state.step3Placed[c.id] === c.answer;
+            return '<div class="placed-item ' + (ok ? 'is-correct' : 'is-wrong') + '">' +
+              '<div>' + escapeHtml(c.text) + '</div>' +
+              '<div class="placed-fb">' + (ok ? '✓ ' : '✕ ') + escapeHtml(ok ? c.fbOk : c.fbBad) + '</div>' +
+            '</div>';
+          }).join('');
+        }
+
+        html +=
+          '<div class="drop-zones">' +
+            '<div class="drop-zone warn-zone" data-drop="pregunta">' +
+              '<div class="drop-zone-head"><span>⚠️ Modo Pregunta (riesgo o retrabajo)</span><span>' + inPregunta.length + '</span></div>' +
+              '<div class="placed-list">' + renderPlacedList(inPregunta) + '</div>' +
+            '</div>' +
+            '<div class="drop-zone ok-zone" data-drop="socio">' +
+              '<div class="drop-zone-head"><span>✅ Modo Socio Digital (uso con criterio)</span><span>' + inSocio.length + '</span></div>' +
+              '<div class="placed-list">' + renderPlacedList(inSocio) + '</div>' +
+            '</div>' +
+          '</div>';
+
+        body.innerHTML = html;
+
+        function placeCase(caseId, zone) {
+          var item = CASES.filter(function (x) { return x.id === caseId; })[0];
+          if (!item) return;
+          state.step3Placed[caseId] = zone;
+          state.step3SelectedCase = '';
+          showToast(item.answer === zone ? '✓ ¡Acierto! Sumas criterio aplicado.' : 'Revisa la retroalimentación y reintenta si lo deseas.');
+          saveStateAndSync();
+          renderCurrentNode();
+        }
+
+        body.querySelectorAll('.case-card').forEach(function (card) {
+          card.addEventListener('dragstart', function (e) {
+            card.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', card.getAttribute('data-case'));
+          });
+          card.addEventListener('dragend', function () { card.classList.remove('dragging'); });
+          card.addEventListener('click', function (e) {
+            if (e.target.closest('.case-quick-btn')) return;
+            var cid = card.getAttribute('data-case');
+            state.step3SelectedCase = (state.step3SelectedCase === cid) ? '' : cid;
+            renderCurrentNode();
+          });
+        });
+
+        body.querySelectorAll('.case-quick-btn').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            placeCase(btn.getAttribute('data-place'), btn.getAttribute('data-zone'));
+          });
+        });
+
+        body.querySelectorAll('.drop-zone').forEach(function (zoneEl) {
+          var z = zoneEl.getAttribute('data-drop');
+          zoneEl.addEventListener('dragover', function (e) { e.preventDefault(); zoneEl.classList.add('drag-over'); });
+          zoneEl.addEventListener('dragleave', function () { zoneEl.classList.remove('drag-over'); });
+          zoneEl.addEventListener('drop', function (e) {
+            e.preventDefault();
+            zoneEl.classList.remove('drag-over');
+            var cid = e.dataTransfer.getData('text/plain') || state.step3SelectedCase;
+            if (cid) placeCase(cid, z);
+          });
+          zoneEl.addEventListener('click', function () {
+            if (state.step3SelectedCase) placeCase(state.step3SelectedCase, z);
+          });
+        });
+
+        var retryBtn = document.getElementById('retryWrongBtn');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', function () {
+            CASES.forEach(function (c) {
+              if (state.step3Placed[c.id] && state.step3Placed[c.id] !== c.answer) delete state.step3Placed[c.id];
+            });
+            saveStateAndSync();
+            renderCurrentNode();
+          });
+        }
+
+        footNote.textContent = 'Paso 3 de 4 puntuables · Detecta privacidad, alucinaciones y control humano.';
+        footActions.innerHTML =
+          '<button type="button" class="btn btn-outline btn-sm" id="fPrev">← Las 6 piezas</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="fNext">Paso 4: Taller Exprés →</button>';
+        document.getElementById('fPrev').addEventListener('click', function () { openNode(2); });
+        document.getElementById('fNext').addEventListener('click', function () { openNode(4); });
+      }
+
+      /* ---- Paso 4 · Taller Exprés + Lanzador a Media Pantalla (+35 pts) ---- */
+      function renderStep4(body, footNote, footActions) {
+        var f = state.step4;
+        var selAi = AI_TARGETS[f.selectedAi] || AI_TARGETS.gemini;
+        var masterPrompt = buildMasterPrompt();
+
+        body.innerHTML =
+          '<div class="builder-top">' +
+            '<p style="font-size:0.82rem; color:var(--muted);">Completa los <strong>5 campos</strong> para generar tu Ficha y probar tu Instrucción Maestra en vivo a media pantalla.</p>' +
+            '<button type="button" class="btn btn-outline btn-sm" id="loadExampleBtn">✨ Cargar ejemplo docente</button>' +
+          '</div>' +
+          '<div class="form-grid">' +
+            '<div class="form-field">' +
+              '<label for="fRol">1. Mi rol y audiencia exacta</label>' +
+              '<input id="fRol" type="text" placeholder="Ej.: Docente de Ciencias Sociales, 6.º grado, 26 estudiantes" value="' + escapeHtml(f.rol) + '" />' +
+            '</div>' +
+            '<div class="form-field">' +
+              '<label for="fTarea">2. Una tarea de bajo riesgo para empezar esta semana</label>' +
+              '<input id="fTarea" type="text" placeholder="Ej.: Redactar borradores de guías de lectura con preguntas formativas" value="' + escapeHtml(f.tarea) + '" />' +
+            '</div>' +
+            '<div class="form-field full">' +
+              '<label for="fReglas">3. Mis 3 reglas fijas (mi primera Skill)</label>' +
+              '<input id="fReglas" type="text" placeholder="Ej.: Español claro y cercano; extensión máxima de 1 página; incluir 1 pista de apoyo para diversidad" value="' + escapeHtml(f.reglas) + '" />' +
+            '</div>' +
+            '<div class="form-field">' +
+              '<label for="fCandado">4. Mi candado de privacidad y rigor</label>' +
+              '<input id="fCandado" type="text" placeholder="Ej.: Cero datos personales reales; no inventar citas; preguntar si falta contexto" value="' + escapeHtml(f.candado) + '" />' +
+            '</div>' +
+            '<div class="form-field">' +
+              '<label for="fControl">5. Mi punto de control humano obligatorio</label>' +
+              '<input id="fControl" type="text" placeholder="Ej.: Yo reviso rigor disciplinar, ejemplos del contexto local y tono antes de usar el material" value="' + escapeHtml(f.control) + '" />' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex; justify-content:flex-end;">' +
+            '<button type="button" class="btn btn-amber" id="saveFichaBtn">' +
+              (f.saved ? '✓ Actualizar mi Ficha de Socio Digital (+25 pts)' : 'Guardar mi Ficha de Socio Digital (+25 pts)') +
+            '</button>' +
+          '</div>' +
+          (f.saved
+            ? '<div class="saved-socio-card">' +
+                '<div class="saved-socio-head">' +
+                  '<h4>Tu Socio Digital está listo para activarse</h4>' +
+                  '<div style="display:flex; gap:7px; flex-wrap:wrap;">' +
+                    '<button type="button" class="btn btn-ghost-dark btn-sm" id="copyFichaBtn">Copiar Ficha</button>' +
+                    '<button type="button" class="btn btn-ghost-dark btn-sm" id="togglePromptBtn">' + (f.promptVisible ? 'Ocultar texto' : 'Ver texto') + '</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="ai-launcher-bar">' +
+                  '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                    '<span style="font-size:0.75rem; font-weight:700; color:#dcebe7;">Elige tu IA:</span>' +
+                    '<div class="ai-selector" role="group" aria-label="Elegir herramienta de inteligencia artificial">' +
+                      '<button type="button" class="ai-chip ' + (f.selectedAi === 'gemini' ? 'active' : '') + '" data-ai="gemini">Gemini</button>' +
+                      '<button type="button" class="ai-chip ' + (f.selectedAi === 'chatgpt' ? 'active' : '') + '" data-ai="chatgpt">ChatGPT</button>' +
+                      '<button type="button" class="ai-chip ' + (f.selectedAi === 'claude' ? 'active' : '') + '" data-ai="claude">Claude</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<button type="button" class="btn btn-amber btn-sm" id="copyAndOpenHalfBtn">↗ Copiar instrucción y abrir ' + escapeHtml(selAi.name) + ' a media pantalla (+10 pts)</button>' +
+                '</div>' +
+                '<div class="window-tips-strip">' +
+                  '<strong>Control de ventana a media pantalla:</strong> al abrir ' + escapeHtml(selAi.name) + ', pega con <strong>Ctrl+V</strong>. Usa <strong>—</strong> para minimizar, <strong>▢</strong> para maximizar y la <strong>X</strong> de la esquina superior para cerrar la ventana cuando termines; para regresar, haz clic en esta microclase o recupérala en tu barra de tareas.' +
+                '</div>' +
+                (f.promptVisible ? '<div class="prompt-reveal-box">' + escapeHtml(masterPrompt) + '</div>' : '') +
+              '</div>'
+            : '');
+
+        function syncInputs() {
+          state.step4.rol = document.getElementById('fRol').value;
+          state.step4.tarea = document.getElementById('fTarea').value;
+          state.step4.reglas = document.getElementById('fReglas').value;
+          state.step4.candado = document.getElementById('fCandado').value;
+          state.step4.control = document.getElementById('fControl').value;
+        }
+
+        ['fRol', 'fTarea', 'fReglas', 'fCandado', 'fControl'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', syncInputs);
+        });
+
+        document.getElementById('loadExampleBtn').addEventListener('click', function () {
+          state.step4.rol = 'Docente de Ciencias Sociales, 6.º grado, 26 estudiantes';
+          state.step4.tarea = 'Redactar borradores de guías de lectura con preguntas formativas';
+          state.step4.reglas = 'Español claro y cercano; extensión máxima de 1 página; incluir 1 pista de apoyo para diversidad';
+          state.step4.candado = 'Cero datos personales reales; no inventar datos ni citas; preguntar si falta contexto';
+          state.step4.control = 'Yo reviso rigor disciplinar, ejemplos del contexto local y tono antes de usar el material';
+          saveStateAndSync();
+          renderCurrentNode();
+          showToast('Ejemplo docente cargado. Ajusta lo que necesites y guarda tu Ficha.');
+        });
+
+        document.getElementById('saveFichaBtn').addEventListener('click', function () {
+          syncInputs();
+          if (!state.step4.rol.trim() || !state.step4.tarea.trim() || !state.step4.reglas.trim() || !state.step4.candado.trim() || !state.step4.control.trim()) {
+            showToast('Completa los 5 campos (o usa «Cargar ejemplo docente») antes de guardar.');
+            return;
+          }
+          var firstSave = !state.step4.saved;
+          state.step4.saved = true;
+          saveStateAndSync();
+          renderCurrentNode();
+          showToast(firstSave ? '+25 pts · Ficha guardada. Elige tu IA y ábrela a media pantalla.' : 'Ficha actualizada correctamente.');
+        });
+
+        body.querySelectorAll('.ai-chip').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            state.step4.selectedAi = chip.getAttribute('data-ai');
+            saveStateAndSync();
+            renderCurrentNode();
+          });
+        });
+
+        var copyFichaBtn = document.getElementById('copyFichaBtn');
+        if (copyFichaBtn) {
+          copyFichaBtn.addEventListener('click', function () {
+            var fichaTxt = [
+              'FICHA DE SOCIO DIGITAL · EpartnerLAB',
+              '1. Rol y audiencia: ' + state.step4.rol,
+              '2. Tarea inicial de bajo riesgo: ' + state.step4.tarea,
+              '3. Mis 3 reglas fijas (Skill): ' + state.step4.reglas,
+              '4. Candado de privacidad y rigor: ' + state.step4.candado,
+              '5. Punto de control humano: ' + state.step4.control
+            ].join('\n');
+            copyToClipboard(fichaTxt, 'Ficha de Socio Digital copiada al portapapeles.');
+          });
+        }
+
+        var togglePromptBtn = document.getElementById('togglePromptBtn');
+        if (togglePromptBtn) {
+          togglePromptBtn.addEventListener('click', function () {
+            state.step4.promptVisible = !state.step4.promptVisible;
+            saveStateAndSync();
+            renderCurrentNode();
+          });
+        }
+
+        var copyAndOpenHalfBtn = document.getElementById('copyAndOpenHalfBtn');
+        if (copyAndOpenHalfBtn) {
+          copyAndOpenHalfBtn.addEventListener('click', function () {
+            var firstCopy = !state.step4.promptCopied;
+            state.step4.promptVisible = true;
+            state.step4.promptCopied = true;
+            saveStateAndSync();
+            renderCurrentNode();
+            copyToClipboard(buildMasterPrompt(), firstCopy ? '+10 pts · Instrucción copiada. Revisa la guía de ventana.' : 'Instrucción Maestra copiada.');
+
+            var target = AI_TARGETS[state.step4.selectedAi] || AI_TARGETS.gemini;
+            document.getElementById('launchModalTitle').textContent = 'Abrir tu Socio Digital en ' + target.name;
+            document.getElementById('launchAiNameText').textContent = target.name;
+            document.getElementById('launchAccountHint').innerHTML = '<strong>Tip para ' + escapeHtml(target.name) + ':</strong> ' + escapeHtml(target.tip);
+            document.getElementById('launchOverlay').classList.add('open');
+          });
+        }
+
+        footNote.textContent = 'Paso 4 de 4 puntuables · Guarda tu ficha y prueba la Instrucción Maestra a media pantalla.';
+        footActions.innerHTML =
+          '<button type="button" class="btn btn-outline btn-sm" id="fPrev">← Micro-Reto</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="fNext">Ver Mi Récord →</button>';
+        document.getElementById('fPrev').addEventListener('click', function () { openNode(3); });
+        document.getElementById('fNext').addEventListener('click', function () { openNode(5); });
+      }
+
+      /* ---- Paso 5 · Mi Récord EpartnerLAB ---- */
+      function renderStep5(body, footNote, footActions) {
+        var sc = computeScores();
+        var dashOffset = 326.7 * (1 - sc.total / 100);
+        var rank = sc.total >= 100 ? 'Socio Digital Activado'
+          : sc.total >= 70 ? 'En ruta de Technoagency'
+          : sc.total >= 35 ? 'Construyendo tu criterio'
+          : 'Inicio del recorrido';
+
+        body.innerHTML =
+          '<div class="record-layout">' +
+            '<div class="ring-panel">' +
+              '<div class="ring-wrap">' +
+                '<svg class="ring-svg" viewBox="0 0 120 120">' +
+                  '<circle class="ring-track" cx="60" cy="60" r="52"></circle>' +
+                  '<circle class="ring-progress" cx="60" cy="60" r="52" style="stroke-dashoffset:' + dashOffset.toFixed(1) + ';"></circle>' +
+                '</svg>' +
+                '<div class="ring-center">' +
+                  '<span class="ring-score">' + sc.total + '</span>' +
+                  '<span class="ring-max">de 100 pts</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="record-rank">' + escapeHtml(rank) + '</div>' +
+              '<p style="font-size:0.74rem; color:#cce0da; margin-top:6px;">Tu puntaje se actualiza en tiempo real y queda incluido en el PDF del banner superior.</p>' +
+            '</div>' +
+            '<div>' +
+              '<div class="breakdown-list">' +
+                '<div class="breakdown-row"><span><strong>1.</strong> Diagnóstico Intro (comparador + reflexión)</span><span class="breakdown-pts ' + (sc.s1 >= 15 ? 'done' : '') + '">' + sc.s1 + ' / 15 pts</span></div>' +
+                '<div class="breakdown-row"><span><strong>2.</strong> Las 6 piezas técnicas (tarjetas + pregunta clave)</span><span class="breakdown-pts ' + (sc.s2 >= 20 ? 'done' : '') + '">' + sc.s2 + ' / 20 pts</span></div>' +
+                '<div class="breakdown-row"><span><strong>3.</strong> Micro-Reto (4 casos reales)</span><span class="breakdown-pts ' + (sc.s3 >= 30 ? 'done' : '') + '">' + sc.s3 + ' / 30 pts</span></div>' +
+                '<div class="breakdown-row"><span><strong>4.</strong> Taller Exprés (Ficha + lanzamiento a media pantalla)</span><span class="breakdown-pts ' + (sc.s4 >= 35 ? 'done' : '') + '">' + sc.s4 + ' / 35 pts</span></div>' +
+              '</div>' +
+              '<div class="id-save-box">' +
+                '<label for="userIdInput" style="font-size:0.78rem; font-weight:800; color:var(--forest);">Correo o ID EpartnerLAB (opcional para tu constancia en PDF)</label>' +
+                '<div class="id-row">' +
+                  '<input id="userIdInput" type="text" placeholder="Ej.: tu.nombre@institucion.edu" value="' + escapeHtml(state.userId) + '" />' +
+                  '<button type="button" class="btn btn-primary btn-sm" id="saveIdBtn">Guardar ID</button>' +
+                '</div>' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; flex-wrap:wrap;">' +
+                  '<span style="font-size:0.74rem; color:var(--muted);">Progreso guardado localmente en este navegador.</span>' +
+                  '<button type="button" class="btn btn-outline btn-sm" id="resetRecordBtn">' + (state.resetArmed ? '¿Confirmar reinicio total?' : 'Reiniciar recorrido') + '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('saveIdBtn').addEventListener('click', function () {
+          state.userId = document.getElementById('userIdInput').value.trim();
+          saveStateAndSync();
+          showToast('ID EpartnerLAB guardado para tu reporte PDF.');
+        });
+
+        document.getElementById('resetRecordBtn').addEventListener('click', function () {
+          if (!state.resetArmed) {
+            state.resetArmed = true;
+            renderCurrentNode();
+            showToast('Pulsa de nuevo para confirmar el reinicio a 0 puntos.');
+            return;
+          }
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          state = getDefaultState();
+          state.currentNode = 5;
+          saveStateAndSync();
+          renderCurrentNode();
+          showToast('Recorrido reiniciado a 0 puntos.');
+        });
+
+        footNote.textContent = 'Descarga tu reporte completo desde el botón «Descargar PDF» del banner superior.';
+        footActions.innerHTML =
+          '<button type="button" class="btn btn-outline btn-sm" id="fPrev">← Taller Exprés</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="fNext">Ver Referencias APA 7 →</button>';
+        document.getElementById('fPrev').addEventListener('click', function () { openNode(4); });
+        document.getElementById('fNext').addEventListener('click', function () { openNode(6); });
+      }
+
+      /* ---- Paso 6 · Referencias APA 7.ª edición ---- */
+      function renderStep6(body, footNote, footActions) {
+        var refsHtml = APA_REFERENCES.map(function (ref) {
+          var textHtml = ref.segments.map(function (seg) {
+            return seg.italic ? '<em>' + escapeHtml(seg.text) + '</em>' : escapeHtml(seg.text);
+          }).join('');
+          return '<p class="apa-item">' + textHtml + '<a href="' + escapeHtml(ref.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(ref.url) + '</a></p>';
+        }).join('');
+
+        body.innerHTML =
+          '<p style="font-size:0.81rem; color:var(--muted); margin-bottom:10px;">Fuentes verificadas utilizadas en esta microclase (<strong>9 referencias en APA 7.ª edición</strong> con sangría francesa y enlaces clicables, también incluidas en el PDF único).</p>' +
+          '<div class="apa-list">' + refsHtml + '</div>' +
+          '<div class="credits-strip">' +
+            '<span><strong>EpartnerLAB</strong> · Socio Digital · Intro (Estándar 360° v3.1)</span>' +
+            '<span>© 2026 María Esther Espinoza Juárez · EpartnerLAB. Todos los derechos reservados. Prohibida su copia o reproducción sin autorización escrita.</span>' +
+          '</div>';
+
+        footNote.textContent = 'Todas las referencias cuentan con enlaces verificables.';
+        footActions.innerHTML =
+          '<button type="button" class="btn btn-outline btn-sm" id="fPrev">← Mi Récord</button>' +
+          '<button type="button" class="btn btn-amber btn-sm" id="fStart">★ Volver al inicio</button>';
+        document.getElementById('fPrev').addEventListener('click', function () { openNode(5); });
+        document.getElementById('fStart').addEventListener('click', function () { openNode(0); });
+      }
+
+      /* ================= 7. MOTOR PDF ÚNICO (PLUS JAKARTA SANS + APA 7) ================= */
+      var pdfFontCache = { loaded: false, regular: null, bold: null, italic: null };
+
+      function cleanPdfText(str) {
+        return String(str || '')
+          .replace(/→/g, '->')
+          .replace(/←/g, '<-')
+          .replace(/≠/g, '!=')
+          .replace(/—/g, ' - ')
+          .replace(/–/g, '-')
+          .replace(/[“”]/g, '"')
+          .replace(/[‘’]/g, "'")
+          .replace(/«/g, '"')
+          .replace(/»/g, '"')
+          .replace(/…/g, '...')
+          .replace(/•/g, '-')
+          .replace(/·/g, ' - ')
+          .replace(/[\u2600-\u27BF\uD83C-\uDBFF\uDC00-\uDFFF]/g, '')
+          .replace(/\.\./g, '.')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function arrayBufferToBase64(buffer) {
+        var bytes = new Uint8Array(buffer);
+        var binary = '';
+        var chunk = 0x8000;
+        for (var i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+
+      async function loadJakartaFonts(doc) {
+        var urls = {
+          regular: 'https://cdn.jsdelivr.net/gh/tokotype/PlusJakartaSans@master/fonts/ttf/PlusJakartaSans-Regular.ttf',
+          bold: 'https://cdn.jsdelivr.net/gh/tokotype/PlusJakartaSans@master/fonts/ttf/PlusJakartaSans-Bold.ttf',
+          italic: 'https://cdn.jsdelivr.net/gh/tokotype/PlusJakartaSans@master/fonts/ttf/PlusJakartaSans-Italic.ttf'
+        };
+        try {
+          if (!pdfFontCache.loaded) {
+            var res = await Promise.all([fetch(urls.regular), fetch(urls.bold), fetch(urls.italic)]);
+            if (res[0].ok && res[1].ok && res[2].ok) {
+              var bufs = await Promise.all([res[0].arrayBuffer(), res[1].arrayBuffer(), res[2].arrayBuffer()]);
+              pdfFontCache.regular = arrayBufferToBase64(bufs[0]);
+              pdfFontCache.bold = arrayBufferToBase64(bufs[1]);
+              pdfFontCache.italic = arrayBufferToBase64(bufs[2]);
+              pdfFontCache.loaded = true;
+            }
+          }
+          if (pdfFontCache.loaded) {
+            doc.addFileToVFS('PlusJakartaSans-Regular.ttf', pdfFontCache.regular);
+            doc.addFileToVFS('PlusJakartaSans-Bold.ttf', pdfFontCache.bold);
+            doc.addFileToVFS('PlusJakartaSans-Italic.ttf', pdfFontCache.italic);
+            doc.addFont('PlusJakartaSans-Regular.ttf', 'PlusJakartaSans', 'normal');
+            doc.addFont('PlusJakartaSans-Bold.ttf', 'PlusJakartaSans', 'bold');
+            doc.addFont('PlusJakartaSans-Italic.ttf', 'PlusJakartaSans', 'italic');
+            return 'PlusJakartaSans';
+          }
+        } catch (e) {}
+        return 'helvetica';
+      }
+
+      async function generateUnifiedPDF() {
+        var btn = document.getElementById('downloadPdfBtn');
+        btn.disabled = true;
+        showToast('Generando tu PDF unificado EpartnerLAB...');
+
+        try {
+          if (!window.jspdf || !window.jspdf.jsPDF) {
+            window.print();
+            btn.disabled = false;
+            return;
+          }
+
+          var jsPDF = window.jspdf.jsPDF;
+          var doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          var fontName = await loadJakartaFonts(doc);
+
+          var pageW = 210, pageH = 297, margin = 18, usableW = pageW - margin * 2;
+          var y = 18;
+          var sc = computeScores();
+
+          function checkPage(needed) {
+            if (y + needed > pageH - 22) {
+              doc.addPage();
+              y = 20;
+            }
+          }
+
+          function drawSectionHeader(numLabel, title) {
+            checkPage(16);
+            doc.setFillColor(24, 54, 49);
+            doc.roundedRect(margin, y, usableW, 8.5, 2, 2, 'F');
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(10.5);
+            doc.setTextColor(253, 248, 238);
+            doc.text(cleanPdfText(numLabel + '  ' + title), margin + 4, y + 5.8);
+            y += 12.5;
+          }
+
+          /* Encabezado */
+          doc.setFillColor(24, 54, 49);
+          doc.rect(0, 0, pageW, 38, 'F');
+          doc.setFillColor(217, 147, 46);
+          doc.roundedRect(margin, 9, 13, 13, 2.5, 2.5, 'F');
+          doc.setFont(fontName, 'bold');
+          doc.setFontSize(12);
+          doc.setTextColor(16, 38, 34);
+          doc.text('ME', margin + 3.1, 17.5);
+
+          doc.setFontSize(8.5);
+          doc.setTextColor(243, 193, 108);
+          doc.text('EPARTNERLAB  |  SOCIO DIGITAL - INTRO  |  MICROCLASE 360', margin + 17, 13.5);
+          doc.setFontSize(15.5);
+          doc.setTextColor(253, 248, 238);
+          doc.text('Del modo pregunta al socio digital', margin + 17, 21.5);
+          doc.setFont(fontName, 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(214, 230, 226);
+          var metaLine = 'Puntaje: ' + sc.total + '/100 pts' + (state.userId ? '  |  Participante: ' + cleanPdfText(state.userId) : '') + '  |  Fecha: ' + new Date().toLocaleDateString('es-ES');
+          doc.text(metaLine, margin + 17, 28.5);
+
+          y = 45;
+
+          /* Franja dual */
+          var colW = (usableW - 4) / 2;
+          doc.setFillColor(243, 247, 245);
+          doc.setDrawColor(215, 227, 222);
+          doc.roundedRect(margin, y, colW, 22, 2, 2, 'FD');
+          doc.setFillColor(253, 242, 220);
+          doc.setDrawColor(236, 209, 158);
+          doc.roundedRect(margin + colW + 4, y, colW, 22, 2, 2, 'FD');
+
+          doc.setFont(fontName, 'bold');
+          doc.setFontSize(8);
+          doc.setTextColor(24, 54, 49);
+          doc.text('QUE APRENDES (NIVEL INTRO)', margin + 3.5, y + 5.5);
+          doc.setTextColor(140, 86, 13);
+          doc.text('QUE TE LLEVAS HOY', margin + colW + 7.5, y + 5.5);
+
+          doc.setFont(fontName, 'normal');
+          doc.setFontSize(8.4);
+          doc.setTextColor(26, 43, 40);
+          doc.text(doc.splitTextToSize('El mapa introductorio para pasar de un chat vacio a un Socio Digital con contexto, Skills, API/MCP y control humano.', colW - 7), margin + 3.5, y + 10.5);
+          doc.text(doc.splitTextToSize('Tu primera Instruccion Maestra lista para probar en Gemini, ChatGPT o Claude.', colW - 7), margin + colW + 7.5, y + 10.5);
+          y += 28;
+
+          /* 1. Diagnóstico Intro */
+          drawSectionHeader('1.', 'Socio Digital - Intro: del modo pregunta a la technoagency');
+          doc.setFont(fontName, 'normal');
+          doc.setFontSize(9.1);
+          doc.setTextColor(26, 43, 40);
+          var diagIntro = 'Entre 2023 y 2025 el uso docente de IA crecio del 34 % al 61 %, pero el 34 % de quienes aun no la adoptan indica que no sabe como integrarla efectivamente (Dow & Antaramian, 2026). El salto ocurre al abandonar pedidos sueltos y trabajar con contexto, reglas reutilizables y criterio profesional.';
+          var introLines = doc.splitTextToSize(cleanPdfText(diagIntro), usableW);
+          doc.text(introLines, margin, y);
+          y += introLines.length * 4.6 + 3;
+
+          if (state.step1Diag) {
+            doc.setFont(fontName, 'bold');
+            doc.text('Tu diagnostico seleccionado:', margin, y);
+            doc.setFont(fontName, 'normal');
+            var dLines = doc.splitTextToSize(cleanPdfText(state.step1Diag), usableW);
+            doc.text(dLines, margin, y + 4.8);
+            y += dLines.length * 4.6 + 6;
+          }
+
+          /* 2. Las 6 piezas técnicas */
+          drawSectionHeader('2.', 'Arquitectura base: las 6 piezas de un Socio Digital');
+          FLIP_CARDS.forEach(function (c, i) {
+            checkPage(18);
+            doc.setFillColor(253, 248, 238);
+            doc.setDrawColor(215, 227, 222);
+            var descL = doc.splitTextToSize(cleanPdfText(c.def + ' ' + c.example), usableW - 8);
+            var boxH = 8 + descL.length * 4.2;
+            doc.roundedRect(margin, y, usableW, boxH, 2, 2, 'FD');
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(9.1);
+            doc.setTextColor(24, 54, 49);
+            doc.text(cleanPdfText((i + 1) + '. ' + c.term), margin + 4, y + 5.4);
+            doc.setFont(fontName, 'normal');
+            doc.setFontSize(8.3);
+            doc.setTextColor(40, 56, 53);
+            doc.text(descL, margin + 4, y + 9.8);
+            y += boxH + 3.2;
+          });
+
+          /* 3. Ficha e Instrucción Maestra */
+          drawSectionHeader('3.', 'Tu Ficha e Instruccion Maestra de Socio Digital');
+          var f = state.step4;
+          var fichaRows = [
+            ['Rol y audiencia:', f.rol || '(Pendiente de completar en la microclase)'],
+            ['Tarea inicial de bajo riesgo:', f.tarea || '(Pendiente de completar)'],
+            ['Mis 3 reglas fijas (Skill):', f.reglas || '(Pendiente de completar)'],
+            ['Candado de privacidad y rigor:', f.candado || '(Pendiente de completar)'],
+            ['Control humano obligatorio:', f.control || '(Pendiente de completar)']
+          ];
+          fichaRows.forEach(function (row) {
+            checkPage(10);
+            doc.setFont(fontName, 'bold');
+            doc.setFontSize(8.7);
+            doc.setTextColor(24, 54, 49);
+            doc.text(cleanPdfText(row[0]), margin, y);
+            doc.setFont(fontName, 'normal');
+            doc.setTextColor(26, 43, 40);
+            var vLines = doc.splitTextToSize(cleanPdfText(row[1]), usableW - 54);
+            doc.text(vLines, margin + 54, y);
+            y += Math.max(5.4, vLines.length * 4.3) + 1.4;
+          });
+
+          y += 2;
+          var promptLines = doc.splitTextToSize(cleanPdfText(buildMasterPrompt()), usableW - 10);
+          var promptBoxH = 12 + promptLines.length * 4.5;
+          checkPage(promptBoxH + 6);
+          doc.setFillColor(24, 54, 49);
+          doc.roundedRect(margin, y, usableW, promptBoxH, 2.5, 2.5, 'F');
+          doc.setFont(fontName, 'bold');
+          doc.setFontSize(8.4);
+          doc.setTextColor(243, 193, 108);
+          doc.text('INSTRUCCION MAESTRA LISTA PARA PEGAR EN GEMINI, CHATGPT O CLAUDE', margin + 5, y + 6);
+          doc.setFont(fontName, 'normal');
+          doc.setFontSize(8.5);
+          doc.setTextColor(253, 248, 238);
+          doc.text(promptLines, margin + 5, y + 11.2);
+          y += promptBoxH + 6;
+
+          /* 4. Mi Récord */
+          drawSectionHeader('4.', 'Mi Record EpartnerLAB');
+          checkPage(18);
+          doc.setFont(fontName, 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(26, 43, 40);
+          doc.text('1. Diagnostico Intro: ' + sc.s1 + '/15 pts    |    2. Las 6 piezas tecnicas: ' + sc.s2 + '/20 pts', margin, y);
+          doc.text('3. Micro-Reto (4 casos): ' + sc.s3 + '/30 pts    |    4. Taller Expres: ' + sc.s4 + '/35 pts', margin, y + 5.5);
+          doc.setFont(fontName, 'bold');
+          doc.setTextColor(24, 54, 49);
+          doc.text('Puntaje total acumulado: ' + sc.total + ' / 100 pts', margin, y + 11.5);
+          y += 18;
+
+          /* 5. Referencias APA 7.ª edición (sangría francesa exacta 12,7 mm + cursivas + enlaces clicables) */
+          drawSectionHeader('5.', 'Referencias verificadas (APA 7.a edicion)');
+          var hanging = 12.7;
+          var lineH = 4.6;
+
+          APA_REFERENCES.forEach(function (ref) {
+            checkPage(18);
+            var curX = margin;
+            var isFirstLine = true;
+            doc.setFontSize(8.6);
+            doc.setTextColor(26, 43, 40);
+
+            function writeTokens(text, isItalic, isUrl) {
+              doc.setFont(fontName, isItalic ? 'italic' : 'normal');
+              doc.setTextColor(isUrl ? 24 : 26, isUrl ? 54 : 43, isUrl ? 49 : 40);
+
+              var tokens = isUrl ? [text] : cleanPdfText(text).split(' ');
+              tokens.forEach(function (tok, idx) {
+                if (!tok) return;
+                var piece = (!isUrl && idx < tokens.length - 1) ? tok + ' ' : tok;
+                var maxRight = margin + usableW;
+
+                if (isUrl) {
+                  var remaining = piece;
+                  while (remaining.length > 0) {
+                    var avail = maxRight - curX;
+                    if (avail < 25) {
+                      y += lineH;
+                      checkPage(lineH + 2);
+                      curX = margin + hanging;
+                      isFirstLine = false;
+                      avail = maxRight - curX;
+                    }
+                    var cut = remaining.length;
+                    while (cut > 1 && doc.getTextWidth(remaining.slice(0, cut)) > avail) cut--;
+                    var chunk = remaining.slice(0, cut);
+                    doc.textWithLink(chunk, curX, y, { url: ref.url });
+                    curX += doc.getTextWidth(chunk);
+                    remaining = remaining.slice(cut);
+                    if (remaining.length > 0) {
+                      y += lineH;
+                      checkPage(lineH + 2);
+                      curX = margin + hanging;
+                      isFirstLine = false;
+                    }
+                  }
+                  return;
+                }
+
+                var wTok = doc.getTextWidth(piece);
+                if (curX + wTok > maxRight && curX > (isFirstLine ? margin : margin + hanging)) {
+                  y += lineH;
+                  checkPage(lineH + 2);
+                  curX = margin + hanging;
+                  isFirstLine = false;
+                }
+                doc.text(piece, curX, y);
+                curX += wTok;
+              });
+            }
+
+            ref.segments.forEach(function (seg) { writeTokens(seg.text, seg.italic, false); });
+            writeTokens(ref.url, false, true);
+            y += lineH + 2.4;
+          });
+
+          var totalPages = doc.internal.getNumberOfPages();
+          for (var pg = 1; pg <= totalPages; pg++) {
+            doc.setPage(pg);
+            doc.setDrawColor(215, 227, 222);
+            doc.line(margin, pageH - 14, pageW - margin, pageH - 14);
+            doc.setFont(fontName, 'normal');
+            doc.setFontSize(7.8);
+            doc.setTextColor(80, 101, 97);
+            doc.text(cleanPdfText('© 2026 María Esther Espinoza Juárez | EpartnerLAB | Todos los derechos reservados (P4).'), margin, pageH - 9);
+            doc.text('Pagina ' + pg + ' de ' + totalPages, pageW - margin, pageH - 9, { align: 'right' });
+          }
+
+          doc.save('Socio_Digital_Intro_EpartnerLAB.pdf');
+          showToast('PDF descargado con éxito.');
+        } catch (err) {
+          showToast('Abriendo vista de impresión como respaldo.');
+          window.print();
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      /* ================= 8. EVENTOS GLOBALES ================= */
+      function bindGlobalEvents() {
+        document.getElementById('bannerScoreBtn').addEventListener('click', function () { openNode(5); });
+        document.getElementById('downloadPdfBtn').addEventListener('click', generateUnifiedPDF);
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        document.getElementById('prevNodeBtn').addEventListener('click', function () { openNode(state.currentNode - 1); });
+        document.getElementById('nextNodeBtn').addEventListener('click', function () { openNode(state.currentNode + 1); });
+
+        var studioOverlay = document.getElementById('studioOverlay');
+        document.getElementById('openStudioBtn').addEventListener('click', function () {
+          drawOrganicPanorama(document.getElementById('studioPreviewCanvas'), 1200, 600);
+          studioOverlay.classList.add('open');
+        });
+        document.getElementById('closeStudioBtn').addEventListener('click', function () { studioOverlay.classList.remove('open'); });
+        document.getElementById('closeStudioBtn2').addEventListener('click', function () { studioOverlay.classList.remove('open'); });
+        document.getElementById('download4kBtn').addEventListener('click', function () {
+          showToast('Renderizando panorámica equirectangular 4K (4096 × 2048)...');
+          setTimeout(function () {
+            var hi = document.createElement('canvas');
+            drawOrganicPanorama(hi, 4096, 2048);
+            var link = document.createElement('a');
+            link.download = 'EpartnerLAB_Socio_Digital_Intro_360_4K.png';
+            link.href = hi.toDataURL('image/png');
+            link.click();
+            showToast('Imagen 360° 4K descargada.');
+          }, 60);
+        });
+
+        var launchOverlay = document.getElementById('launchOverlay');
+        document.getElementById('closeLaunchBtn').addEventListener('click', function () { launchOverlay.classList.remove('open'); });
+        document.getElementById('closeLaunchBtn2').addEventListener('click', function () { launchOverlay.classList.remove('open'); });
+        document.getElementById('confirmOpenHalfBtn').addEventListener('click', function () {
+          launchOverlay.classList.remove('open');
+          openHalfScreenAI(state.step4.selectedAi);
+        });
+
+        window.addEventListener('keydown', function (e) {
+          if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+          if (e.key === 'ArrowRight') openNode(state.currentNode + 1);
+          else if (e.key === 'ArrowLeft') openNode(state.currentNode - 1);
+          else if (e.key === 'Escape') {
+            if (launchOverlay.classList.contains('open')) launchOverlay.classList.remove('open');
+            else if (studioOverlay.classList.contains('open')) studioOverlay.classList.remove('open');
+            else if (state.modalOpen) closeModal();
+          }
+        });
+      }
+
+      /* ================= 9. ARRANQUE BLINDADO ================= */
+      function boot() {
+        initViewer();
+        bindGlobalEvents();
+        openNode(0);
+        saveStateAndSync();
+
+        window.addEventListener('message', function (e) {
+          if (!e.data || e.data.type !== 'EPARTNERLAB_INIT' || !e.data.payload) return;
+          var p = e.data.payload;
+          if (!state.userId && (p.email || p.name)) {
+            state.userId = String(p.email || p.name).trim();
+            saveStateAndSync();
+            if (state.modalOpen && state.currentNode === 5) renderCurrentNode();
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+  <script src="../assets/content-guard.js"></script>
+</body>
+</html>

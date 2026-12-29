@@ -1968,8 +1968,9 @@
         format: 'Microclase',
         duration: '10 min',
         title: 'Del Modo Pregunta al Socio Digital',
+        interactiveUrl: 'epartnerlab-piezas/p4-modo-pregunta-socio-digital.html',
         learns: 'Dejar de improvisar chats sueltos para estructurar un asistente confiable con rol, reglas y tono propio.',
-        takesAway: 'Diagnóstico de tu principal cuello de botella operativo.',
+        takesAway: 'Tu Ficha e Instrucción Maestra de Socio Digital lista para Gemini, ChatGPT o Claude y tu puntaje guardado en Mis Laboratorios.',
         contentPoints: [
           'El «Modo Pregunta» genera respuestas genéricas porque vuelves a explicar tu contexto cada mañana.',
           'Un Socio Digital combina: Rol específico + Base de conocimiento limpia + Reglas de límite + Revisión humana.',
@@ -1977,7 +1978,7 @@
         ],
         validationQuestion: '¿Qué tarea repetitiva de tu gestión administrativa o de equipo te quita más horas cada semana?',
         placeholder: 'Ej. Redactar minutas de seguimiento, clasificar consultas frecuentes de clientes o armar reportes semanales...',
-        artifactTitle: 'Diagnóstico de cuello de botella operativo'
+        artifactTitle: 'Ficha e Instrucción Maestra de Socio Digital'
       },
       {
         id: 'adm-2',
@@ -2937,6 +2938,19 @@
         pieceId = 'doc-3';
         sig = `${payload.score}|${tema}|${nivel}|${plataforma}|${proposito}|${bloques}|${mecanica}`;
         richContent = `Tema: ${tema}${nivel ? ' (' + nivel + ')' : ''}\nDestino: ${plataforma}\nPropósito (P1): ${proposito}\n3 Micro-bloques: ${bloques}${mecanica ? '\nMecánica: ' + mecanica : ''}\n(Puntaje P3: ${payload.score}/100 pts)`;
+      } else if (payload.pieceId === 'p4_modo_pregunta_socio_digital_360') {
+        const f = payload.ficha || {};
+        const rol = String(f.rol || '').trim();
+        const tarea = String(f.tarea || '').trim();
+        const reglas = String(f.reglas || '').trim();
+        const candado = String(f.candado || '').trim();
+        const control = String(f.control || '').trim();
+        const diag = String(payload.diagnostico || '').trim();
+        if (!f.saved || !rol || !tarea || !reglas || !candado || !control) return;
+        pieceId = 'adm-1';
+        sig = `${payload.score}|${diag}|${rol}|${tarea}|${reglas}|${candado}|${control}`;
+        const diagLine = diag ? `Diagnóstico: ${diag}\n` : '';
+        richContent = `${diagLine}Rol y audiencia: ${rol}\nTarea inicial: ${tarea}\nReglas fijas (Skill): ${reglas}\nCandado: ${candado}\nControl humano: ${control}\n(Puntaje P4: ${payload.score}/100 pts)`;
       } else {
         return;
       }
