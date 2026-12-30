@@ -68,6 +68,7 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background-color: #0b1d19;
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
@@ -145,6 +146,9 @@
       word-break: break-word;
     }
 
+    .modal-scroll { -webkit-overflow-scrolling: touch; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
     .modal-scroll::-webkit-scrollbar { width: 7px; }
     .modal-scroll::-webkit-scrollbar-track { background: #f3f7f5; }
     .modal-scroll::-webkit-scrollbar-thumb { background: #b9cdc6; border-radius: 999px; }
@@ -168,55 +172,55 @@
 <body class="text-[#172926] antialiased select-none">
 
   <!-- CONTENEDOR PRINCIPAL FULL-BLEED PARA VENTANA EMERGENTE -->
-  <div class="flex flex-col w-full h-screen overflow-hidden bg-forest-950">
+  <div class="flex flex-col w-full h-[100dvh] overflow-hidden bg-forest-950">
 
     <!-- ===============================================================
          1. BANNER PRINCIPAL · IDENTIDAD EPARTNERLAB + ÚNICA DESCARGA PDF
          =============================================================== -->
-    <header class="no-print shrink-0 bg-gradient-to-r from-[#102622] via-forest-900 to-[#1f4840] text-white px-4 sm:px-6 py-2.5 sm:py-3 border-b border-white/10 z-40">
-      <div class="flex flex-wrap items-center justify-between gap-2.5">
+    <header class="no-print shrink-0 bg-gradient-to-r from-[#102622] via-forest-900 to-[#1f4840] text-white px-3 sm:px-6 py-2 sm:py-3 border-b border-white/10 z-40">
+      <div class="flex items-center justify-between gap-2 flex-nowrap sm:flex-wrap">
 
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amberme-400/25 to-aurorateal-400/20 border border-amberme-400/50 flex items-center justify-center shrink-0 shadow-md" title="EpartnerLAB · María Esther Espinoza">
-            <span class="font-serif font-bold text-sm text-amberme-300 tracking-tight">ME</span>
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-amberme-400/25 to-aurorateal-400/20 border border-amberme-400/50 flex items-center justify-center shrink-0 shadow-md" title="EpartnerLAB · María Esther Espinoza">
+            <span class="font-serif font-bold text-xs sm:text-sm text-amberme-300 tracking-tight">ME</span>
           </div>
 
           <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+            <div class="hidden sm:flex flex-wrap items-center gap-1.5 mb-0.5">
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amberme-500 text-forest-950">Docente</span>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-emerald-50 border border-white/15">P2 · Tip + Micro-reto · 10 min</span>
               <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amberme-500/20 text-amberme-100 border border-amberme-500/40">EpartnerLAB</span>
             </div>
-            <h1 class="font-serif text-base sm:text-xl font-bold leading-tight truncate text-white">
+            <h1 class="font-serif text-sm sm:text-xl font-bold leading-tight truncate text-white">
               La Consola DSC en tu clase
             </h1>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btnOpenWelcome" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/12 hover:bg-white/22 border border-amberme-300/40 text-amberme-100 text-xs font-bold transition" title="Ver instrucciones paso a paso">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button type="button" id="btnOpenWelcome" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/12 hover:bg-white/22 border border-amberme-300/40 text-amberme-100 text-xs font-bold transition" title="Ver instrucciones paso a paso">
             <span>✨</span>
             <span>Cómo usar</span>
           </button>
 
-          <button type="button" id="btnToggleStudio" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 text-xs font-semibold transition" title="Ver o descargar la imagen panorámica 360°">
+          <button type="button" id="btnToggleStudio" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 text-xs font-semibold transition" title="Ver o descargar la imagen panorámica 360°">
             <span>🖼</span>
             <span id="studioBtnLabel" class="hidden md:inline">Imagen 360°</span>
           </button>
 
-          <button type="button" id="btnTopRecord" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold transition" title="Ver mi puntaje y avances">
+          <button type="button" id="btnTopRecord" class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold transition" title="Ver mi puntaje y avances">
             <span class="hidden sm:inline text-emerald-100">Puntaje:</span>
-            <strong id="bannerScore" class="text-amberme-300 text-sm">0 / 100</strong>
+            <strong id="bannerScore" class="text-amberme-300 text-xs sm:text-sm whitespace-nowrap">0 / 100</strong>
           </button>
 
           <!-- ÚNICA ZONA DE DESCARGA PDF -->
-          <button type="button" id="btnDownloadUnifiedPDF" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 text-xs sm:text-sm font-bold shadow-md transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button type="button" id="btnDownloadUnifiedPDF" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 text-xs sm:text-sm font-bold shadow-md transition whitespace-nowrap">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
               <polyline points="7 10 12 15 17 10"/>
               <line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
-            <span>Descargar PDF</span>
+            <span><span class="hidden sm:inline">Descargar </span>PDF</span>
           </button>
         </div>
       </div>
@@ -230,7 +234,7 @@
     <!-- ===============================================================
          2. FRANJA DUAL COMPACTA (QUÉ APRENDES | QUÉ TE LLEVAS)
          =============================================================== -->
-    <div id="summaryRibbon" class="no-print shrink-0 bg-white/96 backdrop-blur border-b border-emerald-950/15 px-4 sm:px-6 py-2 z-30">
+    <div id="summaryRibbon" class="no-print shrink-0 bg-white/96 backdrop-blur border-b border-emerald-950/15 px-3 sm:px-6 py-1.5 sm:py-2 z-30">
       <div class="flex items-start justify-between gap-3">
         <div id="summaryCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 flex-1">
           <div class="rounded-xl bg-amberme-50 border border-[#ecdab9] px-3.5 py-1.5">
@@ -257,7 +261,7 @@
       <div id="hotspotsLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-20"></div>
 
       <!-- Indicador superior amigable -->
-      <div id="topHintBanner" class="absolute top-3 left-1/2 -translate-x-1/2 z-30 max-w-[92vw] pointer-events-none">
+      <div id="topHintBanner" class="hidden sm:block absolute top-3 left-1/2 -translate-x-1/2 z-30 max-w-[92vw] pointer-events-none">
         <div class="pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-forest-950/78 backdrop-blur-md border border-amberme-300/35 text-white text-xs sm:text-sm shadow-xl">
           <span class="text-amberme-300">✨</span>
           <span id="friendlyGuideText" class="font-medium">Toca un destello brillante para abrirlo, o usa las flechas laterales.</span>
@@ -265,16 +269,16 @@
       </div>
 
       <!-- Flechas grandes laterales -->
-      <button type="button" id="btnPanPrev" class="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-forest-950/80 hover:bg-amberme-500 text-white hover:text-forest-950 border-2 border-white/25 hover:border-amberme-300 flex items-center justify-center shadow-2xl backdrop-blur-md transition transform hover:scale-105" aria-label="Mirar el destello anterior" title="Ir al destello anterior">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      <button type="button" id="btnPanPrev" class="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-forest-950/80 hover:bg-amberme-500 text-white hover:text-forest-950 border-2 border-white/25 hover:border-amberme-300 flex items-center justify-center shadow-2xl backdrop-blur-md transition transform hover:scale-105" aria-label="Mirar el destello anterior" title="Ir al destello anterior">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
 
-      <button type="button" id="btnPanNext" class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-forest-950/80 hover:bg-amberme-500 text-white hover:text-forest-950 border-2 border-white/25 hover:border-amberme-300 flex items-center justify-center shadow-2xl backdrop-blur-md transition transform hover:scale-105" aria-label="Mirar el siguiente destello" title="Ir al siguiente destello">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      <button type="button" id="btnPanNext" class="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-forest-950/80 hover:bg-amberme-500 text-white hover:text-forest-950 border-2 border-white/25 hover:border-amberme-300 flex items-center justify-center shadow-2xl backdrop-blur-md transition transform hover:scale-105" aria-label="Mirar el siguiente destello" title="Ir al siguiente destello">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
 
       <!-- Guía inferior intuitiva -->
-      <div id="bottomGuidedNav" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 w-[94vw] max-w-3xl flex flex-col items-center gap-2">
+      <div id="bottomGuidedNav" class="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-30 w-[96vw] max-w-3xl flex flex-col items-center gap-1.5 sm:gap-2">
         <div class="flex flex-wrap items-center justify-center gap-2 px-3.5 py-2 rounded-2xl bg-forest-950/85 backdrop-blur-md border border-amberme-400/40 shadow-2xl">
           <span class="text-xs text-emerald-100">Enfocado ahora:</span>
           <strong id="focusedNodeLabel" class="text-xs sm:text-sm text-amberme-300">★ Bienvenida</strong>
@@ -283,22 +287,22 @@
           </button>
         </div>
 
-        <div id="stepDotsBar" class="flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-2xl bg-forest-950/82 backdrop-blur-md border border-white/15 shadow-xl overflow-x-auto max-w-full" aria-label="Pasos del recorrido"></div>
+        <div id="stepDotsBar" class="no-scrollbar flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-2xl bg-forest-950/82 backdrop-blur-md border border-white/15 shadow-xl overflow-x-auto max-w-full" aria-label="Pasos del recorrido"></div>
       </div>
 
       <!-- ===============================================================
            VENTANA EMERGENTE CENTRADA (SIN RECORTE · VISIÓN DIRECTA EN PC)
            =============================================================== -->
-      <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-forest-950/65 backdrop-blur-[4px] flex items-center justify-center p-2.5 sm:p-4">
-        <section id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="modal-animate w-full max-w-3xl max-h-[92dvh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-amberme-400/35 flex flex-col overflow-hidden">
+      <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-forest-950/65 backdrop-blur-[4px] flex items-center justify-center p-1.5 sm:p-4">
+        <section id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="modal-animate w-full max-w-3xl max-h-[96dvh] sm:max-h-[92dvh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-amberme-400/35 flex flex-col overflow-hidden">
 
-          <div id="modalHeader" class="shrink-0 bg-gradient-to-r from-forest-900 via-forest-800 to-[#235048] text-white px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
+          <div id="modalHeader" class="shrink-0 bg-gradient-to-r from-forest-900 via-forest-800 to-[#235048] text-white px-3.5 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2 mb-0.5">
                 <span id="modalBadge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider bg-amberme-500 text-forest-950">Bienvenida</span>
                 <span id="modalPts" class="text-[11.5px] font-bold text-aurorateal-300">Guía paso a paso</span>
               </div>
-              <h2 id="modalTitle" class="font-serif text-lg sm:text-xl font-bold leading-tight text-white">¡Te damos la bienvenida!</h2>
+              <h2 id="modalTitle" class="font-serif text-base sm:text-xl font-bold leading-tight text-white">¡Te damos la bienvenida!</h2>
             </div>
 
             <button type="button" id="btnCloseModal" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-amberme-500 hover:text-forest-950 text-xs font-bold text-white transition" title="Cerrar y ver el espacio 360°">
@@ -307,33 +311,33 @@
             </button>
           </div>
 
-          <div id="modalBody" class="modal-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-3.5 sm:py-4 text-[#172926]"></div>
+          <div id="modalBody" class="modal-scroll flex-1 min-h-0 overflow-y-auto px-3.5 sm:px-5 py-3 sm:py-4 text-[#172926]"></div>
 
-          <div id="modalFooter" class="shrink-0 bg-forest-50 border-t border-[#d6e5e0] px-4 sm:px-5 py-2.5">
+          <div id="modalFooter" class="shrink-0 bg-forest-50 border-t border-[#d6e5e0] px-3.5 sm:px-5 py-2 sm:py-2.5">
             <div id="modalWelcomeActions" class="hidden flex flex-col sm:flex-row items-center justify-between gap-2.5">
-              <p class="text-xs text-[#334743] text-center sm:text-left">
+              <p class="hidden sm:block text-xs text-[#334743] text-center sm:text-left">
                 <strong class="text-forest-900">¿Lista o listo para empezar?</strong> Puedes volver a esta ayuda en <strong>«✨ Cómo usar»</strong>.
               </p>
-              <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
-                <button type="button" id="btnExplore360" class="px-3.5 py-2 rounded-xl bg-white hover:bg-forest-100 border border-[#cdd8d3] text-forest-900 text-xs font-bold transition">
+              <div class="grid grid-cols-2 sm:flex w-full sm:w-auto items-center justify-center gap-2 shrink-0">
+                <button type="button" id="btnExplore360" class="px-3.5 py-2 rounded-xl bg-white hover:bg-forest-100 border border-[#cdd8d3] text-forest-900 text-xs font-bold transition whitespace-nowrap">
                   Explorar el 360°
                 </button>
-                <button type="button" id="btnStartStep1" class="px-4 py-2 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 text-xs sm:text-sm font-extrabold shadow transition">
-                  ✨ Empezar por el Paso 1 →
+                <button type="button" id="btnStartStep1" class="px-3.5 sm:px-4 py-2 rounded-xl bg-amberme-500 hover:bg-amberme-400 text-forest-950 text-xs sm:text-sm font-extrabold shadow transition whitespace-nowrap">
+                  ✨ Empezar →
                 </button>
               </div>
             </div>
 
-            <div id="modalStepActions" class="flex flex-wrap items-center justify-between gap-2">
-              <button type="button" id="btnModalPrev" class="px-3 py-1.5 rounded-xl bg-white hover:bg-forest-100 border border-[#cdd8d3] text-xs font-bold text-forest-900 transition">
+            <div id="modalStepActions" class="flex items-center justify-between gap-2">
+              <button type="button" id="btnModalPrev" class="px-3 py-1.5 rounded-xl bg-white hover:bg-forest-100 border border-[#cdd8d3] text-xs font-bold text-forest-900 transition whitespace-nowrap">
                 ← Anterior
               </button>
 
-              <button type="button" id="btnModalSeeNext360" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amberme-50 border border-[#ecdab9] text-xs font-bold text-amberme-700 transition">
+              <button type="button" id="btnModalSeeNext360" class="hidden sm:inline-flex px-3 py-1.5 rounded-xl bg-white hover:bg-amberme-50 border border-[#ecdab9] text-xs font-bold text-amberme-700 transition">
                 ✨ Ver siguiente en 360°
               </button>
 
-              <button type="button" id="btnModalNext" class="px-3.5 py-1.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-xs font-bold text-white shadow transition">
+              <button type="button" id="btnModalNext" class="px-3.5 py-1.5 rounded-xl bg-forest-900 hover:bg-forest-800 text-xs font-bold text-white shadow transition whitespace-nowrap">
                 Siguiente paso →
               </button>
             </div>
@@ -399,12 +403,12 @@
     <!-- ===============================================================
          4. BARRA INFERIOR: NOTA METODOLÓGICA + REINICIO SEGURO
          =============================================================== -->
-    <footer class="no-print shrink-0 bg-forest-50 border-t border-[#d6e5e0] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#4f635f] z-30">
-      <div class="leading-snug">
-        <strong class="text-forest-900">Nota metodológica:</strong> Pieza P2 · EpartnerLAB (Consola DSC · María Esther Espinoza Juárez; marco Anthropic 4D, UNESCO, INTEF y OCDE). Referencias verificadas en estándar <strong>APA 7.ª edición</strong> (2024–2026). <span class="text-forest-900 font-semibold">© 2026 María Esther Espinoza Juárez · EpartnerLAB. Todos los derechos reservados.</span> Prohibida su copia o reproducción sin autorización escrita.
+    <footer class="no-print shrink-0 bg-forest-50 border-t border-[#d6e5e0] px-3 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-[#4f635f] z-30">
+      <div class="leading-snug min-w-0">
+        <strong class="text-forest-900">© 2026 María Esther Espinoza Juárez · EpartnerLAB. Todos los derechos reservados.</strong><span class="hidden sm:inline"> Pieza P2 (Consola DSC · marco Anthropic 4D, UNESCO, INTEF y OCDE). Referencias <strong>APA 7.ª edición</strong> (2024–2026). Prohibida su copia o reproducción sin autorización escrita.</span>
       </div>
-      <button type="button" id="btnResetProgress" class="px-2.5 py-1 rounded-lg border border-[#cdd8d3] bg-white hover:bg-forest-100 text-[11px] font-semibold text-forest-900 transition shrink-0">
-        Reiniciar guía
+      <button type="button" id="btnResetProgress" class="px-2 sm:px-2.5 py-1 rounded-lg border border-[#cdd8d3] bg-white hover:bg-forest-100 text-[10px] sm:text-[11px] font-semibold text-forest-900 transition shrink-0 whitespace-nowrap">
+        Reiniciar<span class="hidden sm:inline"> guía</span>
       </button>
     </footer>
   </div>
@@ -2344,11 +2348,15 @@
           openNodeModal('record', true);
         });
 
-        let summaryVisible = true;
-        document.getElementById('btnToggleSummary').addEventListener('click', () => {
-          summaryVisible = !summaryVisible;
+        let summaryVisible = window.innerWidth >= 640;
+        const syncSummaryRibbon = () => {
           document.getElementById('summaryCardsGrid').classList.toggle('hidden', !summaryVisible);
           document.getElementById('btnToggleSummary').textContent = summaryVisible ? '▲ Ocultar' : '▼ Qué aprendes / Qué te llevas';
+        };
+        syncSummaryRibbon();
+        document.getElementById('btnToggleSummary').addEventListener('click', () => {
+          summaryVisible = !summaryVisible;
+          syncSummaryRibbon();
           setTimeout(resizeViewer, 60);
         });
 

@@ -1129,12 +1129,12 @@
   </div>
 
   <!-- MODAL 1B: PIEZA INTERACTIVA COMPLETA EN IFRAME (ej. P1 Guía rápida) -->
-  <div id="pieceRichModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-deep/75 backdrop-blur-sm p-2 sm:p-4">
-    <div class="bg-white rounded-3xl max-w-6xl w-full h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-gold-seal/40">
-      <div class="px-4 sm:px-5 py-2.5 bg-navy-deep text-white flex items-center justify-between gap-3 shrink-0">
+  <div id="pieceRichModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-deep/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white rounded-none sm:rounded-3xl max-w-6xl w-full h-[100dvh] sm:h-[92vh] flex flex-col overflow-hidden shadow-2xl border-0 sm:border sm:border-gold-seal/40">
+      <div class="px-3 sm:px-5 py-2 sm:py-2.5 bg-navy-deep text-white flex items-center justify-between gap-2 shrink-0">
         <span id="prmTitle" class="text-xs sm:text-sm font-bold truncate"></span>
-        <div class="flex items-center gap-2 shrink-0">
-          <a id="prmFullLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-bold text-gold-seal whitespace-nowrap transition">Pantalla completa ↗</a>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <a id="prmFullLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="Abrir en pantalla completa" class="px-2.5 sm:px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-bold text-gold-seal whitespace-nowrap transition"><span class="hidden sm:inline">Pantalla completa </span>↗</a>
           <button type="button" onclick="closeModal('pieceRichModal')" aria-label="Cerrar guía interactiva" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white shrink-0">✕</button>
         </div>
       </div>
