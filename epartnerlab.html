@@ -1988,8 +1988,9 @@
         format: 'Plantilla activa',
         duration: '12 min',
         title: 'Mapa de Oportunidades (Quick Win)',
+        interactiveUrl: 'epartnerlab-piezas/p5-mapa-quick-win.html',
         learns: 'Priorizar qué proceso conviene asistir primero con IA usando impacto real vs. esfuerzo de implementación.',
-        takesAway: 'Ficha Quick Win de tu proceso prioritario lista para prototipar.',
+        takesAway: 'Ficha Quick Win de tu proceso prioritario lista para prototipar, PDF APA 7 y tu puntaje guardado en Mis Laboratorios.',
         contentPoints: [
           'Evita el error de automatizar el desorden: si un proceso no tiene entradas y salidas claras, la IA solo acelera el caos.',
           'Un Quick Win ideal ocurre varias veces por semana, sigue reglas claras y tiene bajo riesgo si un humano valida la salida.',
@@ -2951,6 +2952,21 @@
         sig = `${payload.score}|${diag}|${rol}|${tarea}|${reglas}|${candado}|${control}`;
         const diagLine = diag ? `Diagnóstico: ${diag}\n` : '';
         richContent = `${diagLine}Rol y audiencia: ${rol}\nTarea inicial: ${tarea}\nReglas fijas (Skill): ${reglas}\nCandado: ${candado}\nControl humano: ${control}\n(Puntaje P4: ${payload.score}/100 pts)`;
+      } else if (payload.pieceId === 'p5_mapa_oportunidades_quick_win_360') {
+        const f = payload.ficha || {};
+        const proceso = String(f.proceso || '').trim();
+        const entrada = String(f.entrada || '').trim();
+        const transformacion = String(f.transformacion || '').trim();
+        const validacion = String(f.validacion || '').trim();
+        const frecuencia = String(f.frecuencia || '').trim();
+        const riesgo = String(f.riesgo || '').trim();
+        const quadrant = String(payload.quadrantTitle || '').trim();
+        if (!f.saved || !proceso || !entrada) return;
+        pieceId = 'adm-2';
+        sig = `${payload.score}|${quadrant}|${proceso}|${frecuencia}|${riesgo}|${entrada}|${transformacion}|${validacion}`;
+        const qLine = quadrant ? `Cuadrante: ${quadrant}\n` : '';
+        const metaLine = (frecuencia || riesgo) ? `Frecuencia semanal (1-5): ${frecuencia || '-'} | Riesgo: ${riesgo || '-'}\n` : '';
+        richContent = `${qLine}Proceso: ${proceso}\n${metaLine}1. Dato que entra: ${entrada}\n2. Transformación asistida: ${transformacion || '-'}\n3. Validación humana final: ${validacion || '-'}\n(Puntaje P5: ${payload.score}/100 pts)`;
       } else {
         return;
       }

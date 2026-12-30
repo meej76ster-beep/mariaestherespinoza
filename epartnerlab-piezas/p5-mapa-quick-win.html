@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P5 · Mapa de Oportunidades (Quick Win) — Socio Digital · Administración · EpartnerLAB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <style>
+    :root {
+      --forest: #183631;
+      --forest-deep: #102622;
+      --forest-mid: #234d46;
+      --amber: #d9932e;
+      --amber-light: #f3c16c;
+      --amber-soft: #fdf2dc;
+      --cream: #fdf8ee;
+      --sage: #f3f7f5;
+      --sage-border: #d7e3de;
+      --ink: #1a2b28;
+      --muted: #506561;
+      --ok: #1d6b52;
+      --ok-bg: #e7f5ef;
+      --warn: #a6521b;
+      --warn-bg: #fef0e6;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-xl: 0 24px 64px rgba(16, 38, 34, 0.34);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Fraunces', Georgia, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--forest-deep);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= VIEWPORT 360° ================= */
+    #viewer-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      background: radial-gradient(circle at 50% 35%, #2b5950 0%, #183631 55%, #0f2420 100%);
+    }
+    #viewer-stage.dragging { cursor: grabbing; }
+
+    #webgl-container, #fallback-2d-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #fallback-2d-canvas { display: none; }
+
+    #hotspots-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+
+    .hotspot-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      transition: transform 0.22s ease, opacity 0.25s ease;
+    }
+    .hotspot-node:hover { transform: translate(-50%, -50%) scale(1.08); z-index: 20; }
+    .hotspot-node:focus-visible { outline: 3px solid var(--amber-light); outline-offset: 6px; border-radius: 999px; }
+
+    .hotspot-orb {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #fff8e7 0%, #f3c16c 38%, #d9932e 78%, #a66916 100%);
+      color: var(--forest-deep);
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 0 6px rgba(243, 193, 108, 0.24), 0 0 28px rgba(217, 147, 46, 0.72), 0 8px 20px rgba(16, 38, 34, 0.35);
+      border: 2px solid rgba(255, 252, 240, 0.92);
+    }
+    .hotspot-orb::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 2px solid rgba(253, 248, 238, 0.65);
+      animation: pulseOrb 2.4s ease-out infinite;
+    }
+    .hotspot-node.completed .hotspot-orb {
+      background: radial-gradient(circle at 35% 32%, #e9fff6 0%, #4dc39a 45%, #1d6b52 90%);
+      color: #ffffff;
+      box-shadow: 0 0 0 6px rgba(77, 195, 154, 0.25), 0 0 24px rgba(29, 107, 82, 0.65);
+    }
+    .hotspot-node.active .hotspot-orb {
+      box-shadow: 0 0 0 8px rgba(253, 248, 238, 0.38), 0 0 36px rgba(243, 193, 108, 0.95);
+    }
+
+    @keyframes pulseOrb {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      75% { transform: scale(1.38); opacity: 0; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+
+    .hotspot-label {
+      background: rgba(24, 54, 49, 0.9);
+      color: var(--cream);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      border: 1px solid rgba(243, 193, 108, 0.45);
+      box-shadow: 0 6px 18px rgba(16, 38, 34, 0.32);
+      backdrop-filter: blur(8px);
+    }
+    .hotspot-badge {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 0.68rem;
+      color: var(--amber-light);
+      font-weight: 800;
+    }
+
+    /* ================= TOP BANNER ================= */
+    .top-banner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, rgba(16, 38, 34, 0.95) 0%, rgba(24, 54, 49, 0.93) 100%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(243, 193, 108, 0.28);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(10, 24, 21, 0.24);
+    }
+
+    .brand-cluster { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .me-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--amber) 0%, #b7741a 100%);
+      color: var(--forest-deep);
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(217, 147, 46, 0.35);
+      border: 1px solid rgba(253, 248, 238, 0.5);
+    }
+    .title-wrap { min-width: 0; }
+    .pill-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 2px; }
+    .pill-amber {
+      background: rgba(217, 147, 46, 0.22);
+      color: var(--amber-light);
+      border: 1px solid rgba(243, 193, 108, 0.4);
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .pill-glass {
+      background: rgba(253, 248, 238, 0.11);
+      color: #dcebe7;
+      border: 1px solid rgba(253, 248, 238, 0.18);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .banner-title {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .banner-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(253, 248, 238, 0.12);
+      color: var(--cream);
+      border: 1px solid rgba(243, 193, 108, 0.45);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+    .score-pill:hover { background: rgba(253, 248, 238, 0.2); transform: translateY(-1px); }
+    .score-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber-light);
+      box-shadow: 0 0 8px var(--amber-light);
+    }
+
+    .btn-banner-ghost {
+      background: rgba(253, 248, 238, 0.1);
+      color: var(--cream);
+      border: 1px solid rgba(253, 248, 238, 0.24);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s ease;
+    }
+    .btn-banner-ghost:hover { background: rgba(253, 248, 238, 0.19); }
+
+    .btn-banner-pdf {
+      background: linear-gradient(135deg, var(--amber) 0%, #c47e1d 100%);
+      color: var(--forest-deep);
+      border: 1px solid rgba(255, 245, 224, 0.55);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(217, 147, 46, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-banner-pdf:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .btn-banner-pdf:disabled { opacity: 0.65; cursor: wait; }
+
+    .top-progress-track {
+      position: fixed;
+      top: 63px;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(253, 248, 238, 0.12);
+      z-index: 41;
+    }
+    .top-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber) 0%, var(--amber-light) 100%);
+      transition: width 0.35s ease;
+    }
+
+    /* ================= FLECHAS LATERALES ================= */
+    .nav-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 32;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(24, 54, 49, 0.86);
+      color: var(--cream);
+      border: 1.5px solid rgba(243, 193, 108, 0.5);
+      font-size: 1.5rem;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(10, 24, 21, 0.34);
+      backdrop-filter: blur(8px);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .nav-arrow:hover { background: var(--amber); color: var(--forest-deep); transform: translateY(-50%) scale(1.08); }
+    .nav-arrow.left { left: 16px; }
+    .nav-arrow.right { right: 16px; }
+
+    .orbit-hint {
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      background: rgba(24, 54, 49, 0.84);
+      color: var(--cream);
+      border: 1px solid rgba(243, 193, 108, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .orbit-hint.hidden { opacity: 0; }
+
+    /* ================= BARRA INFERIOR DE PASOS ================= */
+    .bottom-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 38;
+      background: rgba(16, 38, 34, 0.92);
+      border: 1px solid rgba(243, 193, 108, 0.32);
+      border-radius: 999px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 12px 32px rgba(8, 20, 18, 0.42);
+      backdrop-filter: blur(12px);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .bottom-dock::-webkit-scrollbar { display: none; }
+
+    .dock-step {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #d6e6e2;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .dock-step:hover { background: rgba(253, 248, 238, 0.12); color: var(--cream); }
+    .dock-step.active { background: var(--amber); color: var(--forest-deep); box-shadow: 0 4px 12px rgba(217, 147, 46, 0.36); }
+    .dock-step.completed:not(.active) { border-color: rgba(77, 195, 154, 0.45); color: #9ae8cb; }
+    .dock-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(253, 248, 238, 0.15);
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+    .dock-step.active .dock-num { background: rgba(16, 38, 34, 0.18); }
+
+    /* ================= MODAL CENTRAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 67px 0 66px 0;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 74px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 1020px;
+      max-height: 100%;
+      background: var(--cream);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(24, 54, 49, 0.16);
+      box-shadow: var(--shadow-xl);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(10px) scale(0.985);
+      transition: transform 0.24s ease;
+    }
+    .modal-backdrop.open .modal-card { transform: translateY(0) scale(1); }
+
+    .modal-head {
+      background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
+      color: var(--cream);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .modal-head-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .step-badge {
+      background: var(--amber);
+      color: var(--forest-deep);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.16rem;
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.2;
+    }
+    .modal-pts {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--amber-light);
+      background: rgba(253, 248, 238, 0.12);
+      border: 1px solid rgba(243, 193, 108, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(253, 248, 238, 0.24);
+      background: rgba(253, 248, 238, 0.1);
+      color: var(--cream);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: rgba(253, 248, 238, 0.22); }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .modal-card.welcome-mode .modal-body { padding: 16px 22px 14px; }
+
+    .modal-foot {
+      background: var(--sage);
+      border-top: 1px solid var(--sage-border);
+      padding: 11px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .foot-note { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .foot-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* ================= BOTONES ================= */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 9px 15px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .btn-primary { background: var(--forest); color: var(--cream); }
+    .btn-primary:hover { background: var(--forest-mid); transform: translateY(-1px); }
+    .btn-amber {
+      background: linear-gradient(135deg, var(--amber) 0%, #c47e1d 100%);
+      color: var(--forest-deep);
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(217, 147, 46, 0.28);
+    }
+    .btn-amber:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn-outline { background: #ffffff; color: var(--forest); border-color: var(--sage-border); }
+    .btn-outline:hover { background: var(--sage); border-color: var(--forest); }
+    .btn-ghost-dark {
+      background: rgba(253, 248, 238, 0.12);
+      color: var(--cream);
+      border-color: rgba(253, 248, 238, 0.28);
+    }
+    .btn-ghost-dark:hover { background: rgba(253, 248, 238, 0.22); }
+    .btn-sm { padding: 6px 11px; font-size: 0.77rem; border-radius: 8px; }
+
+    /* ================= BIENVENIDA ================= */
+    .dual-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .dual-box {
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      border-left: 4px solid var(--forest);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+    }
+    .dual-box.amber { background: var(--amber-soft); border-color: #eed6aa; border-left-color: var(--amber); }
+    .dual-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--forest);
+      margin-bottom: 4px;
+    }
+    .dual-box.amber .dual-kicker { color: #8c560d; }
+    .dual-text { font-size: 0.85rem; line-height: 1.42; color: var(--ink); }
+
+    .welcome-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin: 12px 0; }
+    .welcome-step-card {
+      background: #ffffff;
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .welcome-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--forest);
+      color: var(--amber-light);
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+    }
+    .welcome-step-card h4 { font-size: 0.87rem; font-weight: 800; color: var(--forest); }
+    .welcome-step-card p { font-size: 0.8rem; line-height: 1.4; color: var(--muted); }
+
+    .welcome-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px dashed var(--sage-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .welcome-meta-bar strong { color: var(--forest); }
+
+    /* ================= PASO 1: MAPA TECNOLÓGICO (4 CUADRANTES + 3 PIEZAS) ================= */
+    .tech-map-shell {
+      background: linear-gradient(150deg, #102622 0%, #183631 62%, #1d423b 100%);
+      color: var(--cream);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      border: 1px solid rgba(243, 193, 108, 0.35);
+      margin-bottom: 12px;
+    }
+    .tech-map-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 11px;
+    }
+    .tech-map-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber-light);
+    }
+    .tech-map-sub { font-size: 0.8rem; color: #d6e6e2; }
+
+    .pieces-diagram {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-items: stretch;
+    }
+    .piece-node {
+      position: relative;
+      background: rgba(253, 248, 238, 0.07);
+      border: 1.5px solid rgba(253, 248, 238, 0.22);
+      border-radius: 12px;
+      padding: 11px 12px;
+      transition: all 0.22s ease;
+    }
+    .piece-node.dominant {
+      background: rgba(217, 147, 46, 0.22);
+      border-color: var(--amber-light);
+      box-shadow: 0 0 0 3px rgba(243, 193, 108, 0.24), 0 0 22px rgba(217, 147, 46, 0.35);
+      transform: translateY(-2px);
+    }
+    .piece-node.support {
+      background: rgba(77, 195, 154, 0.14);
+      border-color: rgba(154, 232, 203, 0.65);
+    }
+    .piece-node.locked {
+      background: rgba(254, 240, 230, 0.12);
+      border-color: #f0a875;
+    }
+    .piece-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .piece-code {
+      font-size: 0.69rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--amber-light);
+    }
+    .piece-role-pill {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(253, 248, 238, 0.14);
+      color: #dcebe7;
+    }
+    .piece-node.dominant .piece-role-pill { background: var(--amber); color: var(--forest-deep); }
+    .piece-node.support .piece-role-pill { background: #268265; color: #ffffff; }
+    .piece-node.locked .piece-role-pill { background: #b85c22; color: #ffffff; }
+    .piece-node h4 { font-family: var(--font-serif); font-size: 0.96rem; color: var(--cream); margin-bottom: 3px; }
+    .piece-node p { font-size: 0.76rem; line-height: 1.38; color: #dcebe7; }
+
+    .quad-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .quad-card {
+      background: #ffffff;
+      border: 1.5px solid var(--sage-border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .quad-card:hover { border-color: var(--forest); transform: translateY(-1px); }
+    .quad-card.selected {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(217, 147, 46, 0.22);
+    }
+    .quad-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .quad-tag {
+      font-size: 0.69rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--forest);
+    }
+    .quad-pts {
+      font-size: 0.71rem;
+      font-weight: 800;
+      background: var(--sage);
+      color: var(--forest);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .quad-card.selected .quad-pts { background: var(--forest); color: var(--amber-light); }
+    .quad-card h4 { font-family: var(--font-serif); font-size: 0.98rem; color: var(--forest); }
+    .quad-card p { font-size: 0.8rem; line-height: 1.4; color: var(--ink); }
+    .quad-meta {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #8c560d;
+      border-top: 1px dashed var(--sage-border);
+      padding-top: 5px;
+    }
+
+    .diag-box {
+      background: var(--amber-soft);
+      border: 1px solid #ecd19e;
+      border-left: 4px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+    }
+    .diag-box h4 { font-size: 0.83rem; font-weight: 800; color: var(--forest); margin-bottom: 4px; }
+    .diag-box p { font-size: 0.81rem; line-height: 1.42; color: var(--ink); }
+
+    /* ================= PASO 2: MAPA DE CAPAS APILABLES ================= */
+    .layers-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-size: 0.8rem;
+      color: var(--ink);
+    }
+    .layers-counter {
+      background: var(--forest);
+      color: var(--amber-light);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .layers-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .layer-plate {
+      background: #ffffff;
+      border: 1.5px solid var(--sage-border);
+      border-left: 5px solid var(--forest);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: all 0.18s ease;
+    }
+    .layer-plate.active {
+      border-color: var(--amber);
+      border-left-color: var(--amber);
+      box-shadow: 0 8px 22px rgba(24, 54, 49, 0.08);
+    }
+    .layer-head {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-sans);
+    }
+    .layer-head-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .layer-chip {
+      background: var(--forest);
+      color: var(--amber-light);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .layer-plate.active .layer-chip { background: var(--amber); color: var(--forest-deep); }
+    .layer-title { font-size: 0.9rem; font-weight: 800; color: var(--forest); }
+    .layer-state {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--sage);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .layer-plate.active .layer-state { background: var(--ok-bg); color: var(--ok); }
+    .layer-body {
+      display: none;
+      padding: 0 15px 13px 15px;
+      border-top: 1px dashed var(--sage-border);
+      background: #fcfdfb;
+    }
+    .layer-plate.active .layer-body { display: block; }
+    .layer-body p { font-size: 0.82rem; line-height: 1.46; color: var(--ink); margin-top: 9px; }
+    .layer-spec {
+      margin-top: 8px;
+      background: var(--amber-soft);
+      border-left: 3px solid var(--amber);
+      padding: 7px 10px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .key-question-box {
+      background: #ffffff;
+      border: 1.5px solid #e6c68b;
+      border-left: 5px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+    .key-q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .key-q-kicker { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #8c560d; }
+    .key-q-text { font-size: 0.85rem; font-weight: 800; color: var(--forest); margin-bottom: 9px; line-height: 1.38; }
+    .key-q-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .key-q-btn {
+      background: var(--sage);
+      border: 1.5px solid var(--sage-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.35;
+      transition: all 0.15s ease;
+    }
+    .key-q-btn:hover { border-color: var(--forest); background: #eaf2ef; }
+    .key-q-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .key-q-btn.wrong { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .key-q-fb { margin-top: 8px; font-size: 0.78rem; font-weight: 700; }
+    .key-q-fb.ok { color: var(--ok); }
+    .key-q-fb.bad { color: var(--warn); }
+    .breakdown-pts { font-weight: 800; color: var(--forest); background: var(--sage); padding: 3px 9px; border-radius: 999px; font-size: 0.77rem; }
+    .breakdown-pts.done { background: var(--ok-bg); color: var(--ok); }
+
+    /* ================= PASO 3: MICRO-RETO DRAG & DROP ================= */
+    .dnd-instructions {
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-size: 0.8rem;
+      color: var(--ink);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dnd-pool { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .case-card {
+      background: #ffffff;
+      border: 1.5px solid var(--sage-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: grab;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .case-card:hover { border-color: var(--amber); box-shadow: 0 4px 14px rgba(24, 54, 49, 0.08); }
+    .case-card.selected { border-color: var(--amber); background: var(--amber-soft); box-shadow: 0 0 0 3px rgba(217, 147, 46, 0.2); }
+    .case-card p { font-size: 0.8rem; line-height: 1.4; color: var(--ink); }
+    .case-quick-btns { display: flex; gap: 6px; }
+    .case-quick-btn {
+      flex: 1;
+      font-family: var(--font-sans);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 5px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--sage-border);
+      background: var(--sage);
+      color: var(--forest);
+      cursor: pointer;
+    }
+    .case-quick-btn:hover { background: var(--forest); color: var(--cream); }
+
+    .drop-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .drop-zone {
+      background: #ffffff;
+      border: 2px dashed var(--sage-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      min-height: 132px;
+    }
+    .drop-zone.warn-zone { border-color: #e4b593; background: #fffaf5; }
+    .drop-zone.ok-zone { border-color: #88ccb4; background: #f6fcf9; }
+    .drop-zone-head { font-size: 0.82rem; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .drop-zone.warn-zone .drop-zone-head { color: var(--warn); }
+    .drop-zone.ok-zone .drop-zone-head { color: var(--ok); }
+    .placed-list { display: flex; flex-direction: column; gap: 7px; }
+    .placed-item { border-radius: 9px; padding: 8px 10px; font-size: 0.76rem; line-height: 1.38; border: 1px solid transparent; }
+    .placed-item.is-correct { background: var(--ok-bg); border-color: #7ac9ae; color: var(--ink); }
+    .placed-item.is-wrong { background: var(--warn-bg); border-color: #e5a57d; color: var(--ink); }
+    .placed-fb { margin-top: 4px; font-weight: 700; font-size: 0.73rem; }
+    .placed-item.is-correct .placed-fb { color: var(--ok); }
+    .placed-item.is-wrong .placed-fb { color: var(--warn); }
+
+    /* ================= PASO 4: CONSTRUCTOR FICHA QUICK WIN ================= */
+    .builder-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 11px; flex-wrap: wrap; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 11px; }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 0.77rem; font-weight: 800; color: var(--forest); }
+    .form-field input, .form-field select, .form-field textarea {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1.5px solid var(--sage-border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      outline: none;
+    }
+    .form-field textarea { min-height: 62px; resize: vertical; }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--forest); }
+
+    .saved-socio-card {
+      margin-top: 12px;
+      background: linear-gradient(135deg, var(--forest-deep) 0%, var(--forest) 100%);
+      color: var(--cream);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1px solid rgba(243, 193, 108, 0.42);
+    }
+    .saved-socio-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .saved-socio-head h4 { font-family: var(--font-serif); font-size: 1.02rem; color: var(--amber-light); }
+    .prompt-reveal-box {
+      background: rgba(10, 24, 21, 0.58);
+      border: 1px solid rgba(243, 193, 108, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.79rem;
+      line-height: 1.46;
+      color: #f8f2e4;
+      white-space: pre-wrap;
+      margin-top: 9px;
+    }
+
+    /* ================= PASO 5: MI RÉCORD ================= */
+    .record-layout { display: grid; grid-template-columns: 230px 1fr; gap: 16px; align-items: start; }
+    .ring-panel {
+      background: linear-gradient(155deg, var(--forest-deep) 0%, var(--forest) 100%);
+      color: var(--cream);
+      border-radius: var(--radius-md);
+      padding: 18px 14px;
+      text-align: center;
+      border: 1px solid rgba(243, 193, 108, 0.35);
+    }
+    .ring-svg { width: 132px; height: 132px; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: rgba(253, 248, 238, 0.16); stroke-width: 11; }
+    .ring-progress {
+      fill: none;
+      stroke: var(--amber-light);
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-dasharray: 326.7;
+      stroke-dashoffset: 326.7;
+      transition: stroke-dashoffset 0.5s ease;
+    }
+    .ring-wrap { position: relative; width: 132px; height: 132px; margin: 0 auto 10px; }
+    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring-score { font-family: var(--font-serif); font-size: 1.9rem; font-weight: 700; color: var(--cream); line-height: 1; }
+    .ring-max { font-size: 0.72rem; color: var(--amber-light); font-weight: 700; margin-top: 2px; }
+    .record-rank { font-size: 0.82rem; font-weight: 700; color: var(--amber-light); }
+    .breakdown-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .breakdown-row {
+      background: #ffffff;
+      border: 1px solid var(--sage-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+    .breakdown-row strong { color: var(--forest); }
+    .id-save-box { background: var(--sage); border: 1px solid var(--sage-border); border-radius: var(--radius-md); padding: 12px 14px; }
+    .id-row { display: flex; gap: 8px; margin-top: 6px; }
+    .id-row input { flex: 1; font-family: var(--font-sans); font-size: 0.82rem; padding: 8px 11px; border-radius: 9px; border: 1.5px solid var(--sage-border); background: #ffffff; }
+
+    /* ================= PASO 6: REFERENCIAS APA 7 ================= */
+    .apa-list { display: flex; flex-direction: column; gap: 9px; background: #ffffff; border: 1px solid var(--sage-border); border-radius: var(--radius-md); padding: 16px 18px; }
+    .apa-item { padding-left: 2.2rem; text-indent: -2.2rem; font-size: 0.82rem; line-height: 1.52; color: var(--ink); overflow-wrap: anywhere; }
+    .apa-item a { color: var(--forest); font-weight: 600; text-decoration: underline; }
+    .credits-strip { margin-top: 12px; background: var(--sage); border: 1px solid var(--sage-border); border-radius: 10px; padding: 10px 14px; font-size: 0.76rem; color: var(--muted); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+    /* ================= ESTUDIO 4K ================= */
+    .studio-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(10, 24, 21, 0.76); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px; }
+    .studio-overlay.open { display: flex; }
+    .studio-card { width: 100%; max-width: 700px; background: var(--cream); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-xl); border: 1px solid rgba(243, 193, 108, 0.4); }
+    .studio-preview { width: 100%; aspect-ratio: 2 / 1; display: block; background: var(--forest-deep); border-bottom: 1px solid var(--sage-border); }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 70;
+      background: var(--forest-deep);
+      color: var(--cream);
+      border: 1px solid var(--amber);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(10, 24, 21, 0.36);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 860px) {
+      .modal-backdrop { padding: 8px 10px; inset: 66px 0 64px 0; }
+      .nav-arrow { width: 38px; height: 38px; font-size: 1.2rem; top: auto; bottom: 72px; transform: none; }
+      .nav-arrow:hover { transform: scale(1.06); }
+      .dual-strip, .welcome-grid-3, .pieces-diagram, .quad-grid-4, .key-q-opts, .dnd-pool, .drop-zones, .form-grid, .record-layout {
+        grid-template-columns: 1fr;
+      }
+      .btn-banner-ghost span.hide-sm { display: none; }
+      .banner-title { font-size: 0.92rem; }
+    }
+
+    @media (max-width: 640px) {
+      .hide-sm { display: none !important; }
+      .top-banner {
+        height: 54px;
+        padding: 8px 12px;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+      .brand-cluster {
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 8px;
+      }
+      .me-emblem {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        font-size: 0.85rem;
+      }
+      .pill-row { display: none; }
+      .banner-title {
+        font-size: 0.9rem;
+        line-height: 1.2;
+      }
+      .banner-actions { gap: 6px; }
+      #openStudioBtn { display: none; }
+      .score-pill {
+        padding: 5px 9px;
+        font-size: 0.72rem;
+        gap: 5px;
+        white-space: nowrap;
+      }
+      .btn-banner-pdf {
+        padding: 6px 10px;
+        font-size: 0.74rem;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .top-progress-track { top: 54px; }
+      .orbit-hint {
+        top: 64px;
+        font-size: 0.7rem;
+        padding: 5px 11px;
+        max-width: calc(100vw - 24px);
+        text-align: center;
+      }
+      body.modal-is-open .nav-arrow { display: none !important; }
+      .nav-arrow {
+        top: 50%;
+        bottom: auto;
+        transform: translateY(-50%);
+        width: 38px;
+        height: 38px;
+        font-size: 1.2rem;
+      }
+      .modal-backdrop {
+        inset: 58px 0 58px 0;
+        padding: 6px 8px;
+      }
+      .modal-card {
+        border-radius: 16px;
+        height: 100%;
+        max-height: 100%;
+      }
+      .modal-head {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .modal-head-left {
+        gap: 8px;
+        flex: 1;
+        min-width: 0;
+      }
+      .step-badge {
+        font-size: 0.68rem;
+        padding: 3px 8px;
+      }
+      .modal-title {
+        font-size: 0.96rem;
+        line-height: 1.24;
+      }
+      .modal-pts {
+        font-size: 0.68rem;
+        padding: 3px 7px;
+      }
+      .modal-close {
+        width: 30px;
+        height: 30px;
+        font-size: 1rem;
+      }
+      .modal-body, .modal-card.welcome-mode .modal-body {
+        padding: 12px 13px;
+      }
+      .modal-foot {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 7px;
+        padding: 9px 12px;
+      }
+      .foot-note {
+        font-size: 0.73rem;
+        text-align: center;
+      }
+      .foot-actions {
+        width: 100%;
+        display: flex;
+        gap: 8px;
+      }
+      .foot-actions .btn {
+        flex: 1;
+        padding: 9px 10px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+      }
+      .bottom-dock {
+        bottom: 6px;
+        padding: 5px 8px;
+        gap: 4px;
+        max-width: calc(100vw - 12px);
+      }
+      .dock-step {
+        padding: 6px 10px;
+        font-size: 0.72rem;
+      }
+      .tech-map-shell { padding: 12px; }
+      .quad-card { padding: 10px 11px; }
+      .layer-head { padding: 10px 12px; }
+      .toast {
+        bottom: 64px;
+        font-size: 0.74rem;
+        padding: 7px 13px;
+      }
+    }
+  </style>
+  <meta name="author" content="María Esther Espinoza Juárez" />
+  <meta name="copyright" content="© 2026 María Esther Espinoza Juárez · EpartnerLAB. Todos los derechos reservados." />
+  <meta name="robots" content="noarchive" />
+</head>
+<body>
+  <div id="viewer-stage" aria-label="Entorno panorámico interactivo 360 grados">
+    <div id="webgl-container"></div>
+    <canvas id="fallback-2d-canvas"></canvas>
+    <div id="hotspots-layer"></div>
+  </div>
+
+  <header class="top-banner">
+    <div class="brand-cluster">
+      <div class="me-emblem" aria-hidden="true">ME</div>
+      <div class="title-wrap">
+        <div class="pill-row">
+          <span class="pill-amber">Socio Digital · Administración</span>
+          <span class="pill-glass">P5 · Plantilla activa · 12 min</span>
+        </div>
+        <h1 class="banner-title">Mapa de Oportunidades (Quick Win)</h1>
+      </div>
+    </div>
+
+    <div class="banner-actions">
+      <button type="button" class="score-pill" id="bannerScoreBtn" title="Ver Mi Récord EpartnerLAB">
+        <span class="score-dot"></span>
+        <span id="bannerScoreText">0 / 100 pts</span>
+      </button>
+      <button type="button" class="btn-banner-ghost" id="openStudioBtn" title="Ver y descargar entorno 360° en 4K">
+        <span aria-hidden="true">🖼</span>
+        <span class="hide-sm">Imagen 360°</span>
+      </button>
+      <button type="button" class="btn-banner-pdf" id="downloadPdfBtn" title="Descargar Ficha Quick Win y referencias APA 7 en PDF">
+        <span aria-hidden="true">⬇</span>
+        <span><span class="hide-sm">Descargar </span>PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="top-progress-track" aria-hidden="true">
+    <div class="top-progress-fill" id="topProgressFill"></div>
+  </div>
+
+  <div class="orbit-hint hidden" id="orbitHint">Arrastra para explorar en 360° o toca un destello luminoso</div>
+
+  <button type="button" class="nav-arrow left" id="prevNodeBtn" aria-label="Ir al destello anterior">‹</button>
+  <button type="button" class="nav-arrow right" id="nextNodeBtn" aria-label="Ir al siguiente destello">›</button>
+
+  <main class="modal-backdrop open" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <section class="modal-card welcome-mode" id="modalCard">
+      <div class="modal-head">
+        <div class="modal-head-left">
+          <span class="step-badge" id="modalBadge">★</span>
+          <h2 class="modal-title" id="modalTitle">Bienvenida</h2>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="modal-pts" id="modalPts">Intro</span>
+          <button type="button" class="modal-close" id="closeModalBtn" title="Explorar entorno 360°" aria-label="Cerrar ventana y explorar en 360 grados">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="modalBody"></div>
+
+      <div class="modal-foot" id="modalFoot">
+        <span class="foot-note" id="footNote">¿Lista o listo para empezar?</span>
+        <div class="foot-actions" id="footActions"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-dock" id="bottomDock" aria-label="Pasos de la plantilla interactiva"></nav>
+
+  <div class="studio-overlay" id="studioOverlay" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
+    <div class="studio-card">
+      <div class="modal-head">
+        <div class="modal-head-left">
+          <span class="step-badge">4K</span>
+          <h3 class="modal-title" id="studioTitle">Entorno panorámico orgánico 360° (EpartnerLAB)</h3>
+        </div>
+        <button type="button" class="modal-close" id="closeStudioBtn" aria-label="Cerrar estudio 360">✕</button>
+      </div>
+      <canvas id="studioPreviewCanvas" class="studio-preview" width="1200" height="600"></canvas>
+      <div class="modal-foot">
+        <span class="foot-note">Imagen equirectangular 2:1 (4096 × 2048 px) en paleta oficial EpartnerLAB.</span>
+        <div class="foot-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="closeStudioBtn2">Cerrar</button>
+          <button type="button" class="btn btn-amber btn-sm" id="download4kBtn">⬇ Descargar PNG 4K</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'epartnerlab_p5_mapa_quick_win_360_v3';
+
+      var NODES = [
+        { id: 0, code: '★', short: 'Bienvenida', title: 'P5 · Mapa de Oportunidades (Quick Win)', maxPts: 0, yaw: 0, pitch: 2 },
+        { id: 1, code: '1', short: 'Mapa Tech', title: 'Mapa Tecnológico: 4 cuadrantes y 3 piezas', maxPts: 25, yaw: 52, pitch: 5 },
+        { id: 2, code: '2', short: 'Capas', title: 'Claves prácticas · Capas de criterio', maxPts: 20, yaw: 104, pitch: -2 },
+        { id: 3, code: '3', short: 'Micro-Reto', title: 'Micro-Reto: Clasifica procesos reales', maxPts: 20, yaw: 156, pitch: 4 },
+        { id: 4, code: '4', short: 'Ficha Quick Win', title: 'Constructor de Ficha Quick Win (Entregable)', maxPts: 35, yaw: 208, pitch: -3 },
+        { id: 5, code: '5', short: 'Mi Récord', title: 'Mi Récord EpartnerLAB', maxPts: 0, yaw: 260, pitch: 3 },
+        { id: 6, code: '6', short: 'Referencias', title: 'Referencias verificadas (APA 7.ª edición)', maxPts: 0, yaw: 312, pitch: -1 }
+      ];
+
+      var PIECES = [
+        { id: 'entrada', code: 'Pieza 1', title: 'Dato que entra', desc: 'Insumo estructurado, formato limpio y sin PII.' },
+        { id: 'transformacion', code: 'Pieza 2', title: 'Transformación asistida', desc: 'Instrucción o flujo acotado que genera el borrador.' },
+        { id: 'validacion', code: 'Pieza 3', title: 'Validación humana final', desc: 'Criterio, ética, tono y aprobación antes de publicar.' }
+      ];
+
+      var QUADRANTS = [
+        {
+          id: 'q1',
+          tag: 'Cuadrante 1',
+          title: 'Quick Win ideal',
+          pts: 25,
+          desc: 'Ocurre varias veces por semana, tiene reglas claras y bajo riesgo si un humano valida la salida.',
+          action: 'Prototipar primero con flujo de 3 piezas (Dato que entra → Transformación asistida → Validación humana final).',
+          pieceRoles: { entrada: 'support', transformacion: 'dominant', validacion: 'support' },
+          dominantLabel: 'Equilibrio 3 piezas (foco en Transformación asistida)'
+        },
+        {
+          id: 'q2',
+          tag: 'Cuadrante 2',
+          title: 'Ordenar E/S primero',
+          pts: 15,
+          desc: 'Tiene potencial de ahorro, pero hoy no tiene entradas y salidas claras; la IA solo aceleraría el caos.',
+          action: 'Estandarizar formato de entrada, salida esperada y plantilla antes de pedir automatización.',
+          pieceRoles: { entrada: 'dominant', transformacion: 'locked', validacion: 'support' },
+          dominantLabel: 'Domina: Dato que entra (Transformación en espera de orden)'
+        },
+        {
+          id: 'q3',
+          tag: 'Cuadrante 3',
+          title: 'Apoyo puntual',
+          pts: 15,
+          desc: 'Sucede con poca frecuencia o requiere un borrador aislado sin montar un sistema.',
+          action: 'Resolver con una instrucción guiada y revisión humana directa, sin invertir en flujos.',
+          pieceRoles: { entrada: 'support', transformacion: 'dominant', validacion: 'support' },
+          dominantLabel: 'Domina: Transformación asistida puntual'
+        },
+        {
+          id: 'q4',
+          tag: 'Cuadrante 4',
+          title: 'Revisión / Gobernanza',
+          pts: 10,
+          desc: 'Involucra datos sensibles, decisiones de alto impacto o exigencia normativa estricta.',
+          action: 'Mantener control humano directo; no delegar envío ni resolución final. Cero PII ni expedientes sensibles.',
+          pieceRoles: { entrada: 'locked', transformacion: 'support', validacion: 'dominant' },
+          dominantLabel: 'Domina: Validación humana final (control estricto y cero PII)'
+        }
+      ];
+
+      var LAYERS_3 = [
+        {
+          id: 'l1',
+          chip: 'Capa 1',
+          title: 'Base y orden sin caos',
+          desc: 'Evita automatizar el desorden: si un proceso no tiene entradas y salidas claras, la IA solo acelera el caos.',
+          spec: 'Aplicación: define en una línea qué archivo o texto entra y qué estructura exacta debe salir.'
+        },
+        {
+          id: 'l2',
+          chip: 'Capa 2',
+          title: 'Frecuencia, reglas y bajo riesgo',
+          desc: 'Un Quick Win ideal ocurre varias veces por semana, sigue reglas claras y tiene bajo riesgo si un humano valida la salida.',
+          spec: 'Aplicación: prioriza resúmenes, clasificación o borradores fáciles de revisar en menos de un minuto.'
+        },
+        {
+          id: 'l3',
+          chip: 'Capa 3',
+          title: 'Arquitectura de 3 piezas + validación',
+          desc: 'Define siempre tres piezas: Dato que entra → Transformación asistida → Validación humana final.',
+          spec: 'Aplicación: la validación humana protege criterios éticos, tono institucional y privacidad (cero PII).'
+        }
+      ];
+
+      var STEP2_KEY_Q = {
+        question: 'Pregunta clave (+5 pts): ¿Qué debes definir antes de conectar un flujo o instrucción recurrente?',
+        options: [
+          'Un envío automático sin plantilla ni revisión previa.',
+          'Entradas y salidas claras + validación humana final.',
+          'Un chat largo sin formato de salida.'
+        ],
+        correct: 1,
+        fbOk: '¡Exacto! Sin entradas/salidas claras y validación humana, la IA solo acelera el caos.',
+        fbBad: 'Revisa las capas 1 y 3: primero defines entradas, salidas y validación humana.'
+      };
+
+      var CASES = [
+        { id: 'c1', text: '1. Sintetizar notas crudas de reunión semanal en tabla de acuerdos para revisión de coordinación.', answer: 'socio', fbOk: 'Quick Win ideal: frecuencia clara y validación humana.', fbBad: 'Revisa: tiene entrada/salida clara y validación humana.' },
+        { id: 'c2', text: '2. Automatizar un trámite sin formato de entrada ni criterio de salida definido.', answer: 'pregunta', fbOk: 'Ordenar E/S primero: automatizar el desorden acelera el caos.', fbBad: 'Sin entradas ni salidas claras no conviene automatizar aún.' },
+        { id: 'c3', text: '3. Emitir sanciones o expedientes sensibles con datos personales sin revisión humana.', answer: 'pregunta', fbOk: 'Revisión / Gobernanza: requiere control humano y cero PII.', fbBad: 'Riesgo alto: nunca delegues expedientes o PII sin control humano.' },
+        { id: 'c4', text: '4. Clasificar consultas frecuentes anónimas en borradores de respuesta revisados por secretaría.', answer: 'socio', fbOk: 'Buen Quick Win: reglas claras, sin PII y validación humana.', fbBad: 'Es un candidato viable con revisión humana.' }
+      ];
+
+      var APA_REFERENCES = [
+        { segments: [{ text: 'AFOE Formación. (2025, 16 de octubre). ', italic: false }, { text: 'Impacto de la inteligencia artificial en el aula: Guía para educadores', italic: true }, { text: '. ', italic: false }], url: 'https://www.afoe.org/impacto-ia-en-el-aula/' },
+        { segments: [{ text: 'Anthropic. (2024). ', italic: false }, { text: 'Building effective agents', italic: true }, { text: '. Anthropic Engineering Documentation. ', italic: false }], url: 'https://www.anthropic.com/research/building-effective-agents' },
+        { segments: [{ text: 'Anthropic. (2024). ', italic: false }, { text: 'Model Context Protocol (MCP) specification & documentation', italic: true }, { text: '. ', italic: false }], url: 'https://modelcontextprotocol.io/' },
+        { segments: [{ text: 'Dow, G. T., & Antaramian, S. P. (2026, 27 de abril). ', italic: false }, { text: 'From technoshame to technoagency', italic: true }, { text: '. Virginia Education Association. ', italic: false }], url: 'https://www.veanea.org/from-technoshame-to-technoagency/' },
+        { segments: [{ text: 'Educación 3.0. (2025, 18 de noviembre). ', italic: false }, { text: '20 cosas que todo docente debe saber antes de usar la IA en el aula', italic: true }, { text: '. ', italic: false }], url: 'https://www.educaciontrespuntocero.com/tecnologia/usar-ia-en-el-aula/' },
+        { segments: [{ text: 'Gobierno de la Ciudad Autónoma de Buenos Aires. (2026). ', italic: false }, { text: 'IA en la escuela: Guía para un uso crítico', italic: true }, { text: ' (v2). ', italic: false }], url: 'https://buenosaires.gob.ar/sites/default/files/2026-11/IA%20en%20la%20escuela%20-%20Gu%C3%ADa%20para%20un%20uso%20cr%C3%ADtico%20v2.pdf' },
+        { segments: [{ text: 'Google. (2024). ', italic: false }, { text: 'Prompt engineering strategies and best practices', italic: true }, { text: '. Google AI for Developers. ', italic: false }], url: 'https://ai.google.dev/gemini-api/docs/prompting-strategies' },
+        { segments: [{ text: 'Ministerio de Educación / Ecuador Chequea. (2026, 4 de diciembre). ', italic: false }, { text: 'Cómo enseñar a usar la IA con criterio en el aula: guía gratuita', italic: true }, { text: '. ', italic: false }], url: 'https://ecuadorchequea.com/ensenar-inteligencia-artificial-criterio-guia-fichas-docentes/' },
+        { segments: [{ text: 'Muncey, N. (2025, 4 de agosto). ', italic: false }, { text: 'Simple ways teachers can start using AI in the classroom', italic: true }, { text: '. SchoolAI. ', italic: false }], url: 'https://schoolai.com/blog/getting-started-ai-in-classroom' },
+        { segments: [{ text: 'OpenAI. (2024). ', italic: false }, { text: 'Prompt engineering guide', italic: true }, { text: '. OpenAI Platform Documentation. ', italic: false }], url: 'https://platform.openai.com/docs/guides/prompt-engineering' },
+        { segments: [{ text: 'OpenAI. (2025). ', italic: false }, { text: 'A practical guide to building agents', italic: true }, { text: '. OpenAI Business Resources. ', italic: false }], url: 'https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf' },
+        { segments: [{ text: 'PROIFED-UNED. (2026, 15 de junio). ', italic: false }, { text: 'IA en el aula: empezar sin miedo y con criterio', italic: true }, { text: '. ', italic: false }], url: 'https://proifed.uned.ac.cr/2026/06/15/ia-en-el-aula-empezar-sin-miedo-y-con-criterio/' }
+      ];
+
+      function getDefaultState() {
+        return {
+          currentNode: 0,
+          modalOpen: true,
+          selectedQuad: '',
+          activeLayer: 'l1',
+          layersOpened: { l1: true, l2: false, l3: false },
+          keyPicked: -1,
+          keySolved: false,
+          placed: {},
+          selectedCase: '',
+          ficha: {
+            proceso: '',
+            frecuencia: '4',
+            riesgo: 'Bajo con validación humana',
+            entrada: '',
+            transformacion: '',
+            validacion: '',
+            saved: false,
+            copied: false,
+            previewVisible: false
+          },
+          userId: '',
+          resetArmed: false
+        };
+      }
+
+      function loadState() {
+        var base = getDefaultState();
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return base;
+          var p = JSON.parse(raw);
+          if (!p || typeof p !== 'object') return base;
+          base.selectedQuad = typeof p.selectedQuad === 'string' ? p.selectedQuad : '';
+          base.activeLayer = typeof p.activeLayer === 'string' ? p.activeLayer : 'l1';
+          if (p.layersOpened && typeof p.layersOpened === 'object') {
+            ['l1', 'l2', 'l3'].forEach(function (k) { base.layersOpened[k] = !!p.layersOpened[k]; });
+          }
+          base.keyPicked = typeof p.keyPicked === 'number' ? p.keyPicked : -1;
+          base.keySolved = !!p.keySolved;
+          if (p.placed && typeof p.placed === 'object') base.placed = p.placed;
+          if (p.ficha && typeof p.ficha === 'object') {
+            base.ficha.proceso = String(p.ficha.proceso || '');
+            base.ficha.frecuencia = String(p.ficha.frecuencia || '4');
+            base.ficha.riesgo = String(p.ficha.riesgo || 'Bajo con validación humana');
+            base.ficha.entrada = String(p.ficha.entrada || '');
+            base.ficha.transformacion = String(p.ficha.transformacion || '');
+            base.ficha.validacion = String(p.ficha.validacion || '');
+            base.ficha.saved = !!p.ficha.saved;
+            base.ficha.copied = !!p.ficha.copied;
+            base.ficha.previewVisible = !!p.ficha.previewVisible;
+          }
+          base.userId = typeof p.userId === 'string' ? p.userId : '';
+          return base;
+        } catch (e) { return base; }
+      }
+
+      var state = loadState();
+
+      function computeScores() {
+        var qObj = QUADRANTS.filter(function (q) { return q.id === state.selectedQuad; })[0];
+        var s1 = qObj ? qObj.pts : 0;
+        var openedCount = ['l1', 'l2', 'l3'].filter(function (k) { return state.layersOpened[k]; }).length;
+        var s2 = (openedCount * 5) + (state.keySolved ? 5 : 0);
+        var okCases = CASES.filter(function (c) { return state.placed[c.id] === c.answer; }).length;
+        var s3 = okCases * 5;
+        var s4 = (state.ficha.saved ? 25 : 0) + (state.ficha.copied ? 10 : 0);
+        var total = Math.min(100, s1 + s2 + s3 + s4);
+        return { s1: s1, s2: s2, openedCount: openedCount, s3: s3, okCases: okCases, s4: s4, total: total };
+      }
+
+      function saveStateAndSync() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            selectedQuad: state.selectedQuad,
+            activeLayer: state.activeLayer,
+            layersOpened: state.layersOpened,
+            keyPicked: state.keyPicked,
+            keySolved: state.keySolved,
+            placed: state.placed,
+            ficha: state.ficha,
+            userId: state.userId
+          }));
+        } catch (e) {}
+
+        var sc = computeScores();
+        updateHeaderAndDock(sc);
+
+        try {
+          if (window.parent && window.parent !== window) {
+            var qObj = QUADRANTS.filter(function (q) { return q.id === state.selectedQuad; })[0];
+            window.parent.postMessage({
+              type: 'EPARTNERLAB_SCORE',
+              payload: {
+                pieceId: 'p5_mapa_oportunidades_quick_win_360',
+                pieceTitle: 'Mapa de Oportunidades (Quick Win)',
+                userId: state.userId || null,
+                score: sc.total,
+                breakdown: { mapa: sc.s1, capas: sc.s2, microreto: sc.s3, ficha: sc.s4 },
+                quadrantTitle: qObj ? qObj.title : '',
+                ficha: state.ficha,
+                fichaText: state.ficha.saved ? buildFichaText() : '',
+                completed: sc.total >= 100,
+                updatedAt: new Date().toISOString()
+              }
+            }, '*');
+          }
+        } catch (e) {}
+      }
+
+      function buildFichaText() {
+        var f = state.ficha;
+        var qObj = QUADRANTS.filter(function (q) { return q.id === state.selectedQuad; })[0];
+        return [
+          'FICHA QUICK WIN (P5 · Socio Digital · Administración)',
+          'Cuadrante: ' + (qObj ? qObj.title + ' — ' + qObj.dominantLabel : '(Sin seleccionar)'),
+          'Proceso seleccionado: ' + (f.proceso.trim() || '(Pendiente)'),
+          'Frecuencia semanal (1-5): ' + f.frecuencia,
+          'Nivel de riesgo con validación humana: ' + f.riesgo,
+          '1. Dato que entra: ' + (f.entrada.trim() || '(Pendiente)'),
+          '2. Transformación asistida: ' + (f.transformacion.trim() || '(Pendiente)'),
+          '3. Validación humana final: ' + (f.validacion.trim() || '(Pendiente)')
+        ].join('\n');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3000);
+      }
+
+      function copyToClipboard(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { if (msg) showToast(msg); }).catch(function () { fallbackCopy(text, msg); });
+        } else { fallbackCopy(text, msg); }
+      }
+      function fallbackCopy(text, msg) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (msg) showToast(msg);
+        } catch (e) { showToast('Copia manualmente con Ctrl+C.'); }
+      }
+
+      /* ================= PANORAMA 360° ================= */
+      function drawOrganicPanorama(canvas, width, height) {
+        canvas.width = width; canvas.height = height;
+        var ctx = canvas.getContext('2d');
+        var sky = ctx.createLinearGradient(0, 0, 0, height);
+        sky.addColorStop(0.0, '#122c27'); sky.addColorStop(0.3, '#1e4841');
+        sky.addColorStop(0.52, '#f1e6cf'); sky.addColorStop(0.75, '#dcebe5'); sky.addColorStop(1.0, '#183631');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, width, height);
+        var glows = [
+          { x: 0.16, y: 0.44, r: 0.25, c: 'rgba(243,193,108,0.38)' },
+          { x: 0.52, y: 0.42, r: 0.28, c: 'rgba(217,147,46,0.30)' },
+          { x: 0.85, y: 0.46, r: 0.24, c: 'rgba(130,196,174,0.28)' }
+        ];
+        glows.forEach(function (g) {
+          var rad = ctx.createRadialGradient(g.x * width, g.y * height, 0, g.x * width, g.y * height, g.r * width);
+          rad.addColorStop(0, g.c); rad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rad; ctx.fillRect(0, 0, width, height);
+        });
+      }
+
+      var cam = { yaw: 0, pitch: 2, targetYaw: 0, targetPitch: 2, dragging: false, lastX: 0, lastY: 0, useWebGL: false };
+      var panoCanvas = document.createElement('canvas');
+      var threeScene = null, threeCamera = null, threeRenderer = null, fallbackCanvas = null, fallbackCtx = null;
+
+      function shortestAngleDelta(fromDeg, toDeg) { return ((toDeg - fromDeg + 540) % 360) - 180; }
+      function focusCameraOnNode(id) {
+        var n = NODES[id] || NODES[0];
+        cam.targetYaw = cam.yaw + shortestAngleDelta(cam.yaw, n.yaw);
+        cam.targetPitch = n.pitch;
+      }
+
+      function buildHotspotsDOM() {
+        var layer = document.getElementById('hotspots-layer');
+        layer.innerHTML = '';
+        NODES.forEach(function (node) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'hotspot-node';
+          btn.id = 'hotspot-' + node.id;
+          btn.innerHTML = '<span class="hotspot-orb">' + escapeHtml(node.code) + '</span><span class="hotspot-label">' + escapeHtml(node.short) + (node.maxPts > 0 ? '<span class="hotspot-badge">+' + node.maxPts + '</span>' : '') + '</span>';
+          btn.addEventListener('click', function (ev) { ev.stopPropagation(); openNode(node.id); });
+          layer.appendChild(btn);
+        });
+      }
+
+      function updateHotspotPositions() {
+        var w = window.innerWidth, h = window.innerHeight, fovH = 82, fovV = fovH * (h / Math.max(1, w));
+        NODES.forEach(function (node) {
+          var el = document.getElementById('hotspot-' + node.id);
+          if (!el) return;
+          var dyaw = shortestAngleDelta(cam.yaw, node.yaw);
+          var dpitch = node.pitch - cam.pitch;
+          if (Math.abs(dyaw) > 68) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; return; }
+          var x = (0.5 + (dyaw / fovH)) * w;
+          var y = (0.5 - (dpitch / Math.max(36, fovV))) * h;
+          el.style.left = x.toFixed(1) + 'px';
+          el.style.top = Math.max(92, Math.min(h - 92, y)).toFixed(1) + 'px';
+          el.style.opacity = state.modalOpen ? '0.32' : '1';
+          el.style.pointerEvents = state.modalOpen ? 'none' : 'auto';
+        });
+      }
+
+      function initViewer() {
+        drawOrganicPanorama(panoCanvas, 2048, 1024);
+        buildHotspotsDOM();
+        var container = document.getElementById('webgl-container');
+        fallbackCanvas = document.getElementById('fallback-2d-canvas');
+        fallbackCtx = fallbackCanvas.getContext('2d');
+        try {
+          if (typeof THREE !== 'undefined') {
+            threeScene = new THREE.Scene();
+            threeCamera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 1000);
+            threeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            threeRenderer.setSize(window.innerWidth, window.innerHeight);
+            container.innerHTML = '';
+            container.appendChild(threeRenderer.domElement);
+            var geom = new THREE.SphereGeometry(500, 48, 32);
+            geom.scale(-1, 1, 1);
+            var tex = new THREE.CanvasTexture(panoCanvas);
+            tex.minFilter = THREE.LinearFilter;
+            threeScene.add(new THREE.Mesh(geom, new THREE.MeshBasicMaterial({ map: tex })));
+            cam.useWebGL = true;
+          }
+        } catch (e) { cam.useWebGL = false; }
+        if (!cam.useWebGL) {
+          container.style.display = 'none';
+          fallbackCanvas.style.display = 'block';
+          fallbackCanvas.width = window.innerWidth;
+          fallbackCanvas.height = window.innerHeight;
+        }
+        var stage = document.getElementById('viewer-stage');
+        stage.addEventListener('pointerdown', function (e) {
+          if (e.target.closest('.hotspot-node')) return;
+          cam.dragging = true; cam.lastX = e.clientX; cam.lastY = e.clientY; stage.classList.add('dragging');
+        });
+        window.addEventListener('pointermove', function (e) {
+          if (!cam.dragging) return;
+          cam.targetYaw -= (e.clientX - cam.lastX) * 0.22;
+          cam.targetPitch = Math.max(-22, Math.min(22, cam.targetPitch + (e.clientY - cam.lastY) * 0.14));
+          cam.lastX = e.clientX; cam.lastY = e.clientY;
+        });
+        window.addEventListener('pointerup', function () { cam.dragging = false; stage.classList.remove('dragging'); });
+        window.addEventListener('resize', function () {
+          if (cam.useWebGL && threeRenderer && threeCamera) {
+            threeCamera.aspect = window.innerWidth / window.innerHeight;
+            threeCamera.updateProjectionMatrix();
+            threeRenderer.setSize(window.innerWidth, window.innerHeight);
+          } else if (fallbackCanvas) {
+            fallbackCanvas.width = window.innerWidth;
+            fallbackCanvas.height = window.innerHeight;
+          }
+        });
+        animateViewer();
+      }
+
+      function animateViewer() {
+        requestAnimationFrame(animateViewer);
+        cam.yaw += (cam.targetYaw - cam.yaw) * 0.09;
+        cam.pitch += (cam.targetPitch - cam.pitch) * 0.09;
+        if (!cam.dragging && !state.modalOpen) cam.targetYaw += 0.015;
+        if (cam.useWebGL && threeRenderer && threeCamera) {
+          var phi = THREE.MathUtils.degToRad(90 - cam.pitch);
+          var theta = THREE.MathUtils.degToRad(cam.yaw);
+          threeCamera.lookAt(500 * Math.sin(phi) * Math.cos(theta), 500 * Math.cos(phi), 500 * Math.sin(phi) * Math.sin(theta));
+          threeRenderer.render(threeScene, threeCamera);
+        } else if (fallbackCtx && fallbackCanvas) {
+          var cw = fallbackCanvas.width, ch = fallbackCanvas.height, pw = panoCanvas.width, ph = panoCanvas.height;
+          var srcX = ((((cam.yaw % 360) + 360) % 360) / 360) * pw, drawW = pw * 0.36;
+          fallbackCtx.clearRect(0, 0, cw, ch);
+          fallbackCtx.drawImage(panoCanvas, srcX, ph * 0.1, Math.min(drawW, pw - srcX), ph * 0.78, 0, 0, cw, ch);
+        }
+        updateHotspotPositions();
+      }
+
+      /* ================= NAVEGACIÓN Y VISTAS ================= */
+      function isNodeDone(id, sc) {
+        if (id === 1) return sc.s1 >= 25;
+        if (id === 2) return sc.s2 >= 20;
+        if (id === 3) return sc.s3 >= 20;
+        if (id === 4) return sc.s4 >= 35;
+        if (id === 5) return sc.total >= 100;
+        return false;
+      }
+
+      function updateHeaderAndDock(sc) {
+        document.getElementById('bannerScoreText').textContent = sc.total + ' / 100 pts';
+        document.getElementById('topProgressFill').style.width = sc.total + '%';
+        var dock = document.getElementById('bottomDock');
+        dock.innerHTML = '';
+        NODES.forEach(function (node) {
+          var done = isNodeDone(node.id, sc);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dock-step' + (state.currentNode === node.id && state.modalOpen ? ' active' : '') + (done ? ' completed' : '');
+          btn.innerHTML = '<span class="dock-num">' + (done ? '✓' : escapeHtml(node.code)) + '</span><span>' + escapeHtml(node.short) + '</span>';
+          btn.addEventListener('click', function () { openNode(node.id); });
+          dock.appendChild(btn);
+          var hs = document.getElementById('hotspot-' + node.id);
+          if (hs) {
+            hs.classList.toggle('completed', done);
+            hs.classList.toggle('active', state.currentNode === node.id);
+            var orb = hs.querySelector('.hotspot-orb');
+            if (orb) orb.textContent = done ? '✓' : node.code;
+          }
+        });
+      }
+
+      function openNode(id) {
+        state.currentNode = (id + NODES.length) % NODES.length;
+        state.modalOpen = true;
+        state.resetArmed = false;
+        document.body.classList.add('modal-is-open');
+        focusCameraOnNode(state.currentNode);
+        document.getElementById('modalBackdrop').classList.add('open');
+        document.getElementById('orbitHint').classList.add('hidden');
+        renderCurrentNode();
+        updateHeaderAndDock(computeScores());
+      }
+
+      function closeModal() {
+        state.modalOpen = false;
+        document.body.classList.remove('modal-is-open');
+        document.getElementById('modalBackdrop').classList.remove('open');
+        document.getElementById('orbitHint').classList.remove('hidden');
+        updateHeaderAndDock(computeScores());
+      }
+
+      function renderCurrentNode() {
+        var node = NODES[state.currentNode];
+        var sc = computeScores();
+        document.getElementById('modalCard').classList.toggle('welcome-mode', node.id === 0);
+        document.getElementById('modalBadge').textContent = node.code === '★' ? '★ Intro' : 'Paso ' + node.code;
+        document.getElementById('modalTitle').textContent = node.title;
+        var ptsMap = { 0: 'Plantilla', 1: sc.s1 + ' / 25 pts', 2: sc.s2 + ' / 20 pts', 3: sc.s3 + ' / 20 pts', 4: sc.s4 + ' / 35 pts', 5: sc.total + ' / 100 pts', 6: 'APA 7.ª ed.' };
+        document.getElementById('modalPts').textContent = ptsMap[node.id];
+
+        var body = document.getElementById('modalBody'), footNote = document.getElementById('footNote'), footActions = document.getElementById('footActions');
+        if (node.id === 0) renderWelcome(body, footNote, footActions);
+        else if (node.id === 1) renderStep1Map(body, footNote, footActions);
+        else if (node.id === 2) renderStep2Layers(body, footNote, footActions);
+        else if (node.id === 3) renderStep3Reto(body, footNote, footActions);
+        else if (node.id === 4) renderStep4Ficha(body, footNote, footActions);
+        else if (node.id === 5) renderStep5Record(body, footNote, footActions);
+        else renderStep6Refs(body, footNote, footActions);
+        body.scrollTop = 0;
+      }
+
+      function renderWelcome(body, footNote, footActions) {
+        body.innerHTML =
+          '<div class="dual-strip">' +
+            '<div class="dual-box"><div class="dual-kicker">Qué aprendes</div><div class="dual-text">Priorizar qué proceso conviene asistir primero con IA usando impacto real vs. esfuerzo de implementación.</div></div>' +
+            '<div class="dual-box amber"><div class="dual-kicker">Qué te llevas</div><div class="dual-text"><strong>Ficha Quick Win</strong> de tu proceso prioritario lista para prototipar y descargar en el PDF único.</div></div>' +
+          '</div>' +
+          '<div class="welcome-grid-3">' +
+            '<div class="welcome-step-card"><span class="welcome-num">1</span><h4>Mapa tecnológico</h4><p>4 cuadrantes que iluminan qué pieza domina: Dato que entra, Transformación o Validación humana.</p></div>' +
+            '<div class="welcome-step-card"><span class="welcome-num">2</span><h4>Claves en capas y Micro-Reto</h4><p>Capas de criterio + pregunta clave + clasificador de 4 casos reales (0–100 pts).</p></div>' +
+            '<div class="welcome-step-card"><span class="welcome-num">3</span><h4>Ficha y PDF único</h4><p>Completa tu Ficha Quick Win y descárgala junto con las 12 referencias APA 7 desde el banner.</p></div>' +
+          '</div>' +
+          '<div class="welcome-meta-bar"><span><strong>Socio Digital · Administración</strong> · P5 · Plantilla activa · 12 min</span><span><strong>© 2026 María Esther Espinoza Juárez · EpartnerLAB.</strong> Todos los derechos reservados.</span></div>';
+        footNote.textContent = '¿Lista o listo para empezar?';
+        footActions.innerHTML = '<button type="button" class="btn btn-outline btn-sm" id="explore360Btn">Ver entorno 360°</button><button type="button" class="btn btn-amber" id="startStep1Btn">✦ Empezar por el Mapa →</button>';
+        document.getElementById('explore360Btn').addEventListener('click', closeModal);
+        document.getElementById('startStep1Btn').addEventListener('click', function () { openNode(1); });
+      }
+
+      function renderStep1Map(body, footNote, footActions) {
+        var sel = QUADRANTS.filter(function (q) { return q.id === state.selectedQuad; })[0] || QUADRANTS[0];
+        var hasSelection = !!state.selectedQuad;
+        var roleLabels = {
+          dominant: 'Domina aquí',
+          support: 'Apoyo / enlace',
+          locked: 'Candado previo'
+        };
+
+        body.innerHTML =
+          '<div class="tech-map-shell">' +
+            '<div class="tech-map-header">' +
+              '<div><div class="tech-map-kicker">Mapa tecnológico · Vinculación en vivo</div><div class="tech-map-sub">' + escapeHtml(sel.dominantLabel) + '</div></div>' +
+              '<span class="pill-amber">' + escapeHtml(sel.title) + '</span>' +
+            '</div>' +
+            '<div class="pieces-diagram">' +
+              PIECES.map(function (p) {
+                var role = sel.pieceRoles[p.id] || 'support';
+                return '<div class="piece-node ' + role + '">' +
+                  '<div class="piece-top"><span class="piece-code">' + escapeHtml(p.code) + '</span><span class="piece-role-pill">' + escapeHtml(roleLabels[role]) + '</span></div>' +
+                  '<h4>' + escapeHtml(p.title) + '</h4>' +
+                  '<p>' + escapeHtml(p.desc) + '</p>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="quad-grid-4">' +
+            QUADRANTS.map(function (q) {
+              var active = state.selectedQuad === q.id;
+              return '<button type="button" class="quad-card ' + (active ? 'selected' : '') + '" data-quad="' + q.id + '">' +
+                '<div class="quad-top"><span class="quad-tag">' + escapeHtml(q.tag) + '</span><span class="quad-pts">+' + q.pts + ' pts</span></div>' +
+                '<h4>' + escapeHtml(q.title) + '</h4>' +
+                '<p>' + escapeHtml(q.desc) + '</p>' +
+                '<div class="quad-meta">' + escapeHtml(q.dominantLabel) + '</div>' +
+              '</button>';
+            }).join('') +
+          '</div>' +
+          '<div class="diag-box">' +
+            '<h4>Criterio de decisión (' + escapeHtml(sel.title) + ')</h4>' +
+            '<p>' + escapeHtml(sel.action) + (hasSelection ? '' : ' — Toca un cuadrante para fijar tu prioridad.') + '</p>' +
+          '</div>';
+
+        body.querySelectorAll('.quad-card').forEach(function (card) {
+          card.addEventListener('click', function () {
+            var qid = card.getAttribute('data-quad');
+            var first = !state.selectedQuad;
+            state.selectedQuad = qid;
+            saveStateAndSync();
+            renderCurrentNode();
+            if (first) showToast('Cuadrante vinculado al mapa tecnológico.');
+          });
+        });
+
+        footNote.textContent = 'Paso 1 de 4 puntuables · Elige un cuadrante para iluminar las 3 piezas.';
+        footActions.innerHTML = '<button type="button" class="btn btn-outline btn-sm" id="fPrev">← Bienvenida</button><button type="button" class="btn btn-primary btn-sm" id="fNext">Paso 2: Claves en capas →</button>';
+        document.getElementById('fPrev').addEventListener('click', function () { openNode(0); });
+        document.getElementById('fNext').addEventListener('click', function () { openNode(2); });
+      }
+
+      function renderStep2Layers(body, footNote, footActions) {
+        var sc = computeScores();
+        body.innerHTML =
+          '<div class="layers-topbar">' +
+            '<span><strong>Claves prácticas:</strong> activa cada capa para desplegar su criterio.</span>' +
+            '<span class="layers-counter" id="layersCounter">' + sc.openedCount + ' / 3 capas activas</span>' +
+          '</div>' +
+          '<div class="layers-stack">' +
+            LAYERS_3.map(function (l) {
+              var isOpen = state.activeLayer === l.id;
+              return '<div class="layer-plate ' + (isOpen ? 'active' : '') + '">' +
+                '<button type="button" class="layer-head" data-layer="' + l.id + '">' +
+                  '<div class="layer-head-left"><span class="layer-chip">' + escapeHtml(l.chip) + '</span><span class="layer-title">' + escapeHtml(l.title) + '</span></div>' +
+                  '<span class="layer-state">' + (isOpen ? 'Ocultar' : 'Ver criterio') + '</span>' +
+                '</button>' +
+                '<div class="layer-body"><p>' + escapeHtml(l.desc) + '</p><div class="layer-spec">' + escapeHtml(l.spec) + '</div></div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+          '<div class="key-question-box">' +
+            '<div class="key-q-head"><span class="key-q-kicker">Pregunta clave de cierre</span><span class="breakdown-pts ' + (state.keySolved ? 'done' : '') + '">' + (state.keySolved ? '✓ +5 / 5 pts' : '0 / 5 pts') + '</span></div>' +
+            '<div class="key-q-text">' + escapeHtml(STEP2_KEY_Q.question) + '</div>' +
+            '<div class="key-q-opts">' +
+              STEP2_KEY_Q.options.map(function (opt, idx) {
+                var cls = state.keyPicked === idx ? (idx === STEP2_KEY_Q.correct ? 'correct' : 'wrong') : (state.keySolved && idx === STEP2_KEY_Q.correct ? 'correct' : '');
+                return '<button type="button" class="key-q-btn ' + cls + '" data-kopt="' + idx + '">' + escapeHtml(opt) + '</button>';
+              }).join('') +
+            '</div>' +
+            (state.keyPicked !== -1 ? '<div class="key-q-fb ' + (state.keyPicked === STEP2_KEY_Q.correct ? 'ok' : 'bad') + '">' + escapeHtml(state.keyPicked === STEP2_KEY_Q.correct ? STEP2_KEY_Q.fbOk : STEP2_KEY_Q.fbBad) + '</div>' : '') +
+          '</div>';
+
+        body.querySelectorAll('.layer-head').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var lid = btn.getAttribute('data-layer');
+            var first = !state.layersOpened[lid];
+            state.layersOpened[lid] = true;
+            state.activeLayer = state.activeLayer === lid ? '' : lid;
+            saveStateAndSync();
+            renderCurrentNode();
+            if (first) showToast('+5 pts · Capa activada');
+          });
+        });
+
+        body.querySelectorAll('.key-q-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var idx = parseInt(btn.getAttribute('data-kopt'), 10);
+            state.keyPicked = idx;
+            if (idx === STEP2_KEY_Q.correct && !state.keySolved) {
+              state.keySolved = true;
+              showToast('+5 pts · Pregunta clave acertada');
+            }
+            saveStateAndSync();
+            renderCurrentNode();
+          });
+        });
+
+        footNote.textContent = 'Paso 2 de 4 puntuables · Activa las capas y responde la pregunta.';
+        footActions.innerHTML = '<button type="button" class="btn btn-outline btn-sm" id="fPrev">← Mapa Tech</button><button type="button" class="btn btn-primary btn-sm" id="fNext">Paso 3: Micro-Reto →</button>';
+        document.getElementById('fPrev').addEventListener('click', function () { openNode(1); });
+        document.getElementById('fNext').addEventListener('click', function () { openNode(3); });
+      }
+
+      function renderStep3Reto(body, footNote, footActions) {
+        var unplaced = CASES.filter(function (c) { return !state.placed[c.id]; });
+        var inSocio = CASES.filter(function (c) { return state.placed[c.id] === 'socio'; });
+        var inPregunta = CASES.filter(function (c) { return state.placed[c.id] === 'pregunta'; });
+        var hasWrong = CASES.some(function (c) { return state.placed[c.id] && state.placed[c.id] !== c.answer; });
+
+        var html = '<div class="dnd-instructions"><span><strong>Arrastra</strong> o usa los botones rápidos (+5 pts por acierto).</span>' + (hasWrong ? '<button type="button" class="btn btn-outline btn-sm" id="retryWrongBtn">↺ Reintentar fallos</button>' : '') + '</div>';
+        if (unplaced.length > 0) {
+          html += '<div class="dnd-pool">' + unplaced.map(function (c) {
+            return '<div class="case-card ' + (state.selectedCase === c.id ? 'selected' : '') + '" draggable="true" data-case="' + c.id + '">' +
+              '<p>' + escapeHtml(c.text) + '</p>' +
+              '<div class="case-quick-btns"><button type="button" class="case-quick-btn" data-place="' + c.id + '" data-zone="socio">→ ✅ Quick Win</button><button type="button" class="case-quick-btn" data-place="' + c.id + '" data-zone="pregunta">→ ⚠️ Ordenar / Riesgo</button></div>' +
+            '</div>';
+          }).join('') + '</div>';
+        }
+        function renderList(list) {
+          if (!list.length) return '<p style="font-size:0.76rem;color:var(--muted);font-style:italic;">Suelta aquí un caso.</p>';
+          return list.map(function (c) {
+            var ok = state.placed[c.id] === c.answer;
+            return '<div class="placed-item ' + (ok ? 'is-correct' : 'is-wrong') + '"><div>' + escapeHtml(c.text) + '</div><div class="placed-fb">' + (ok ? '✓ ' : '✕ ') + escapeHtml(ok ? c.fbOk : c.fbBad) + '</div></div>';
+          }).join('');
+        }
+        html += '<div class="drop-zones">' +
+          '<div class="drop-zone ok-zone" data-drop="socio"><div class="drop-zone-head"><span>✅ Quick Win viable</span><span>' + inSocio.length + '</span></div><div class="placed-list">' + renderList(inSocio) + '</div></div>' +
+          '<div class="drop-zone warn-zone" data-drop="pregunta"><div class="drop-zone-head"><span>⚠️ Ordenar E/S o Gobernanza</span><span>' + inPregunta.length + '</span></div><div class="placed-list">' + renderList(inPregunta) + '</div></div>' +
+        '</div>';
+        body.innerHTML = html;
+
+        function place(cid, zone) {
+          state.placed[cid] = zone; state.selectedCase = '';
+          saveStateAndSync(); renderCurrentNode();
+        }
+        body.querySelectorAll('.case-card').forEach(function (card) {
+          card.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', card.getAttribute('data-case')); });
+          card.addEventListener('click', function () { state.selectedCase = card.getAttribute('data-case'); renderCurrentNode(); });
+        });
+        body.querySelectorAll('.case-quick-btn').forEach(function (b) {
+          b.addEventListener('click', function (e) { e.stopPropagation(); place(b.getAttribute('data-place'), b.getAttribute('data-zone')); });
+        });
+        body.querySelectorAll('.drop-zone').forEach(function (z) {
+          z.addEventListener('dragover', function (e) { e.preventDefault(); });
+          z.addEventListener('drop', function (e) { e.preventDefault(); var cid = e.dataTransfer.getData('text/plain') || state.selectedCase; if (cid) place(cid, z.getAttribute('data-drop')); });
+          z.addEventListener('click', function () { if (state.selectedCase) place(state.selectedCase, z.getAttribute('data-drop')); });
+        });
+        var retry = document.getElementById('retryWrongBtn');
+        if (retry) retry.addEventListener('click', function () {
+          CASES.forEach(function (c) { if (state.placed[c.id] && state.placed[c.id] !== c.answer) delete state.placed[c.id]; });
+          saveStateAndSync(); renderCurrentNode();
+        });
+
+        footNote.textContent = 'Paso 3 de 4 puntuables · Clasifica los 4 procesos.';
+        footActions.innerHTML = '<button type="button" class="btn btn-outline btn-sm" id="fPrev">← Claves en capas</button><button type="button" class="btn btn-primary btn-sm" id="fNext">Paso 4: Ficha Quick Win →</button>';
+        document.getElementById('fPrev').addEventListener('click', function () { openNode(2); });
+        document.getElementById('fNext').addEventListener('click', function () { openNode(4); });
+      }
+
+      function renderStep4Ficha(body, footNote, footActions) {
+        var f = state.ficha;
+        body.innerHTML =
+          '<div class="builder-top">' +
+            '<p style="font-size:0.82rem;color:var(--muted);">Completa tu <strong>Ficha Quick Win (P5)</strong> para llevártela lista para prototipar en el PDF único.</p>' +
+            '<button type="button" class="btn btn-outline btn-sm" id="loadExBtn">✨ Cargar ejemplo</button>' +
+          '</div>' +
+          '<div class="form-grid">' +
+            '<div class="form-field"><label for="fProc">Proceso seleccionado</label><input id="fProc" type="text" value="' + escapeHtml(f.proceso) + '" placeholder="Ej.: Síntesis de acuerdos de coordinación" /></div>' +
+            '<div class="form-field"><label for="fFreq">Frecuencia semanal (1-5)</label><select id="fFreq"><option value="5" ' + (f.frecuencia === '5' ? 'selected' : '') + '>5 — Diaria</option><option value="4" ' + (f.frecuencia === '4' ? 'selected' : '') + '>4 — Varias veces/semana</option><option value="3" ' + (f.frecuencia === '3' ? 'selected' : '') + '>3 — Semanal</option><option value="2" ' + (f.frecuencia === '2' ? 'selected' : '') + '>2 — Quincenal</option><option value="1" ' + (f.frecuencia === '1' ? 'selected' : '') + '>1 — Mensual</option></select></div>' +
+            '<div class="form-field full"><label for="fRiesgo">Nivel de riesgo con validación humana</label><input id="fRiesgo" type="text" value="' + escapeHtml(f.riesgo) + '" /></div>' +
+            '<div class="form-field full"><label for="fEnt">1. Dato que entra (sin PII)</label><textarea id="fEnt" placeholder="Ej.: notas crudas de reunión y fechas clave.">' + escapeHtml(f.entrada) + '</textarea></div>' +
+            '<div class="form-field"><label for="fTrans">2. Transformación asistida</label><textarea id="fTrans" placeholder="Ej.: tabla de acuerdos, responsables y borrador de correo.">' + escapeHtml(f.transformacion) + '</textarea></div>' +
+            '<div class="form-field"><label for="fVal">3. Validación humana final</label><textarea id="fVal" placeholder="Ej.: coordinación revisa exactitud y tono antes de enviar.">' + escapeHtml(f.validacion) + '</textarea></div>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-amber" id="saveFichaBtn">' + (f.saved ? '✓ Actualizar Ficha (+25 pts)' : 'Guardar Ficha Quick Win (+25 pts)') + '</button>' +
+          '</div>' +
+          (f.saved ? '<div class="saved-socio-card"><div class="saved-socio-head"><h4>Ficha Quick Win guardada</h4><div style="display:flex;gap:7px;flex-wrap:wrap;"><button type="button" class="btn btn-ghost-dark btn-sm" id="copyFichaBtn">Copiar ficha (+10 pts)</button><button type="button" class="btn btn-ghost-dark btn-sm" id="togglePrevBtn">' + (f.previewVisible ? 'Ocultar vista' : 'Ver vista') + '</button></div></div>' + (f.previewVisible ? '<div class="prompt-reveal-box">' + escapeHtml(buildFichaText()) + '</div>' : '') + '</div>' : '');
+
+        function sync() {
+          state.ficha.proceso = document.getElementById('fProc').value;
+          state.ficha.frecuencia = document.getElementById('fFreq').value;
+          state.ficha.riesgo = document.getElementById('fRiesgo').value;
+          state.ficha.entrada = document.getElementById('fEnt').value;
+          state.ficha.transformacion = document.getElementById('fTrans').value;
+          state.ficha.validacion = document.getElementById('fVal').value;
+        }
+        ['fProc', 'fFreq', 'fRiesgo', 'fEnt', 'fTrans', 'fVal'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', sync);
+          document.getElementById(id).addEventListener('change', sync);
+        });
+        document.getElementById('loadExBtn').addEventListener('click', function () {
+          state.ficha.proceso = 'Síntesis de acuerdos de reunión semanal';
+          state.ficha.frecuencia = '4';
+          state.ficha.riesgo = 'Bajo con validación humana final';
+          state.ficha.entrada = 'Notas crudas de reunión y fechas clave (sin datos personales).';
+          state.ficha.transformacion = 'Tabla de acuerdos, responsables, plazos y borrador de correo.';
+          state.ficha.validacion = 'Coordinación valida fechas, responsables y tono antes de enviar.';
+          saveStateAndSync(); renderCurrentNode(); showToast('Ejemplo cargado.');
+        });
+        document.getElementById('saveFichaBtn').addEventListener('click', function () {
+          sync();
+          if (!state.ficha.proceso.trim() || !state.ficha.entrada.trim()) { showToast('Completa al menos el proceso y el dato que entra.'); return; }
+          var first = !state.ficha.saved;
+          state.ficha.saved = true;
+          saveStateAndSync(); renderCurrentNode();
+          showToast(first ? '+25 pts · Ficha guardada.' : 'Ficha actualizada.');
+        });
+        var copyBtn = document.getElementById('copyFichaBtn');
+        if (copyBtn) copyBtn.addEventListener('click', function () {
+          var first = !state.ficha.copied;
+          state.ficha.copied = true;
+          saveStateAndSync(); renderCurrentNode();
+          copyToClipboard(buildFichaText(), first ? '+10 pts · Ficha copiada.' : 'Ficha copiada.');
+        });
+        var prevBtn = document.getElementById('togglePrevBtn');
+        if (prevBtn) prevBtn.addEventListener('click', function () {
+          state.ficha.previewVisible = !state.ficha.previewVisible;
+          saveStateAndSync(); renderCurrentNode();
+        });
+
+        footNote.textContent = 'Paso 4 de 4 puntuables · Descarga el PDF único desde el banner superior.';
+        footActions.innerHTML = '<button type="button" class="btn btn-outline btn-sm" id="fPrev">← Micro-Reto</button><button type="button" class="btn btn-primary btn-sm" id="fNext">Ver Mi Récord →</button>';
+        document.getElementById('fPrev').addEventListener('click', function () { openNode(3); });
+        document.getElementById('fNext').addEventListener('click', function () { openNode(5); });
+      }
+
+      function renderStep5Record(body, footNote, footActions) {
+        var sc = computeScores();
+        var dashOffset = 326.7 * (1 - sc.total / 100);
+        body.innerHTML =
+          '<div class="record-layout">' +
+            '<div class="ring-panel"><div class="ring-wrap"><svg class="ring-svg" viewBox="0 0 120 120"><circle class="ring-track" cx="60" cy="60" r="52"></circle><circle class="ring-progress" cx="60" cy="60" r="52" style="stroke-dashoffset:' + dashOffset.toFixed(1) + ';"></circle></svg><div class="ring-center"><span class="ring-score">' + sc.total + '</span><span class="ring-max">de 100 pts</span></div></div><div class="record-rank">' + (sc.total >= 100 ? 'Quick Win Validado' : 'En progreso') + '</div></div>' +
+            '<div><div class="breakdown-list">' +
+              '<div class="breakdown-row"><span><strong>1.</strong> Mapa Tecnológico (4 cuadrantes)</span><span class="breakdown-pts ' + (sc.s1 >= 25 ? 'done' : '') + '">' + sc.s1 + ' / 25 pts</span></div>' +
+              '<div class="breakdown-row"><span><strong>2.</strong> Claves en capas + Pregunta clave</span><span class="breakdown-pts ' + (sc.s2 >= 20 ? 'done' : '') + '">' + sc.s2 + ' / 20 pts</span></div>' +
+              '<div class="breakdown-row"><span><strong>3.</strong> Micro-Reto (4 casos)</span><span class="breakdown-pts ' + (sc.s3 >= 20 ? 'done' : '') + '">' + sc.s3 + ' / 20 pts</span></div>' +
+              '<div class="breakdown-row"><span><strong>4.</strong> Ficha Quick Win (guardar + copiar)</span><span class="breakdown-pts ' + (sc.s4 >= 35 ? 'done' : '') + '">' + sc.s4 + ' / 35 pts</span></div>' +
+            '</div><div class="id-save-box"><label for="userIdInput" style="font-size:0.78rem;font-weight:800;color:var(--forest);">ID o correo (opcional para PDF)</label><div class="id-row"><input id="userIdInput" type="text" value="' + escapeHtml(state.userId) + '" placeholder="Ej.: coordinacion@institucion.edu" /><button type="button" class="btn btn-primary btn-sm" id="saveIdBtn">Guardar</button></div><div style="margin-top:10px;text-align:right;"><button type="button" class="btn btn-outline btn-sm" id="resetBtn">' + (state.resetArmed ? '¿Confirmar reinicio?' : 'Reiniciar') + '</button></div></div></div>' +
+          '</div>';
+        document.getElementById('saveIdBtn').addEventListener('click', function () { state.userId = document.getElementById('userIdInput').value.trim(); saveStateAndSync(); showToast('ID guardado.'); });
+        document.getElementById('resetBtn').addEventListener('click', function () {
+          if (!state.resetArmed) { state.resetArmed = true; renderCurrentNode(); return; }
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          state = getDefaultState(); state.currentNode = 5; saveStateAndSync(); renderCurrentNode(); showToast('Reiniciado.');
+        });
+        footNote.textContent = 'Puntaje sincronizado con EPARTNERLAB_SCORE.';
+        footActions.innerHTML = '<button type="button" class="btn btn-outline btn-sm" id="fPrev">← Ficha Quick Win</button><button type="button" class="btn btn-primary btn-sm" id="fNext">Ver Referencias APA 7 →</button>';
+        document.getElementById('fPrev').addEventListener('click', function () { openNode(4); });
+        document.getElementById('fNext').addEventListener('click', function () { openNode(6); });
+      }
+
+      function renderStep6Refs(body, footNote, footActions) {
+        body.innerHTML = '<div class="apa-list">' + APA_REFERENCES.map(function (ref) {
+          return '<p class="apa-item">' + ref.segments.map(function (s) { return s.italic ? '<em>' + escapeHtml(s.text) + '</em>' : escapeHtml(s.text); }).join('') + '<a href="' + escapeHtml(ref.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(ref.url) + '</a></p>';
+        }).join('') + '</div><div class="credits-strip"><span><strong>EpartnerLAB</strong> · P5 · Mapa de Oportunidades (Quick Win)</span><span>© 2026 María Esther Espinoza Juárez · EpartnerLAB. Todos los derechos reservados. Prohibida su copia o reproducción sin autorización escrita.</span></div>';
+        footNote.textContent = '12 referencias verificadas en APA 7.ª edición.';
+        footActions.innerHTML = '<button type="button" class="btn btn-outline btn-sm" id="fPrev">← Mi Récord</button><button type="button" class="btn btn-amber btn-sm" id="fStart">★ Volver al inicio</button>';
+        document.getElementById('fPrev').addEventListener('click', function () { openNode(5); });
+        document.getElementById('fStart').addEventListener('click', function () { openNode(0); });
+      }
+
+      /* ================= PDF ÚNICO ================= */
+      async function generateUnifiedPDF() {
+        var btn = document.getElementById('downloadPdfBtn');
+        btn.disabled = true;
+        try {
+          if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
+          var doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          var margin = 18, usableW = 210 - margin * 2, y = 20, sc = computeScores();
+          doc.setFillColor(24, 54, 49); doc.rect(0, 0, 210, 34, 'F');
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(253, 248, 238);
+          doc.text('P5 - Mapa de Oportunidades (Quick Win)', margin, 17);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(243, 193, 108);
+          doc.text('Socio Digital - Administracion  |  Puntaje: ' + sc.total + '/100 pts', margin, 26);
+          y = 44;
+          var lines = doc.splitTextToSize(buildFichaText(), usableW);
+          doc.setFontSize(9.5); doc.setTextColor(26, 43, 40); doc.text(lines, margin, y);
+          y += lines.length * 5.2 + 10;
+          doc.setFont('helvetica', 'bold'); doc.setTextColor(24, 54, 49); doc.text('Referencias verificadas (APA 7.a edicion)', margin, y); y += 6;
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(8.2);
+          APA_REFERENCES.forEach(function (ref, i) {
+            if (y > 276) { doc.addPage(); y = 20; }
+            var txt = (i + 1) + '. ' + ref.segments.map(function (s) { return s.text; }).join('') + ref.url;
+            var rLines = doc.splitTextToSize(txt, usableW);
+            doc.text(rLines, margin, y); y += rLines.length * 4.2 + 1.8;
+          });
+          var totalPages = doc.internal.getNumberOfPages();
+          for (var pg = 1; pg <= totalPages; pg++) {
+            doc.setPage(pg);
+            doc.setDrawColor(215, 227, 222);
+            doc.line(margin, 283, 210 - margin, 283);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.8);
+            doc.setTextColor(80, 101, 97);
+            doc.text('© 2026 Maria Esther Espinoza Juarez | EpartnerLAB | Todos los derechos reservados (P5).', margin, 288);
+            doc.text('Pagina ' + pg + ' de ' + totalPages, 210 - margin, 288, { align: 'right' });
+          }
+          doc.save('P5_Mapa_Quick_Win_EpartnerLAB.pdf');
+          showToast('PDF descargado.');
+        } catch (e) { window.print(); } finally { btn.disabled = false; }
+      }
+
+      /* ================= EVENTOS ================= */
+      document.getElementById('bannerScoreBtn').addEventListener('click', function () { openNode(5); });
+      document.getElementById('downloadPdfBtn').addEventListener('click', generateUnifiedPDF);
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('prevNodeBtn').addEventListener('click', function () { openNode(state.currentNode - 1); });
+      document.getElementById('nextNodeBtn').addEventListener('click', function () { openNode(state.currentNode + 1); });
+      var studioOverlay = document.getElementById('studioOverlay');
+      document.getElementById('openStudioBtn').addEventListener('click', function () {
+        drawOrganicPanorama(document.getElementById('studioPreviewCanvas'), 1200, 600);
+        studioOverlay.classList.add('open');
+      });
+      document.getElementById('closeStudioBtn').addEventListener('click', function () { studioOverlay.classList.remove('open'); });
+      document.getElementById('closeStudioBtn2').addEventListener('click', function () { studioOverlay.classList.remove('open'); });
+      document.getElementById('download4kBtn').addEventListener('click', function () {
+        var hi = document.createElement('canvas'); drawOrganicPanorama(hi, 4096, 2048);
+        var a = document.createElement('a'); a.download = 'EpartnerLAB_P5_Quick_Win_360_4K.png'; a.href = hi.toDataURL('image/png'); a.click();
+        showToast('Imagen 4K descargada.');
+      });
+      window.addEventListener('keydown', function (e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+        if (e.key === 'ArrowRight') openNode(state.currentNode + 1);
+        else if (e.key === 'ArrowLeft') openNode(state.currentNode - 1);
+        else if (e.key === 'Escape') { studioOverlay.classList.remove('open'); closeModal(); }
+      });
+
+      initViewer();
+      openNode(0);
+      saveStateAndSync();
+
+      window.addEventListener('message', function (e) {
+        if (!e.data || e.data.type !== 'EPARTNERLAB_INIT' || !e.data.payload) return;
+        var p = e.data.payload;
+        if (!state.userId && (p.email || p.name)) {
+          state.userId = String(p.email || p.name).trim();
+          saveStateAndSync();
+          if (state.modalOpen && state.currentNode === 5) renderCurrentNode();
+        }
+      });
+    })();
+  </script>
+  <script src="../assets/content-guard.js"></script>
+</body>
+</html>
