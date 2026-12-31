@@ -2008,8 +2008,9 @@
         format: 'Checklist ético',
         duration: '8 min',
         title: 'Límites Éticos y Candados de IA',
+        interactiveUrl: 'epartnerlab-piezas/p6-limites-eticos-candados.html',
         learns: 'Instalar reglas simples de privacidad y detección de errores (Human-in-the-Loop) en tu operación diaria.',
-        takesAway: 'Protocolo básico de seguridad y candados para tu equipo.',
+        takesAway: 'Protocolo básico de seguridad y candados para tu equipo, checklist operativo, PDF APA 7 y tu puntaje guardado en Mis Laboratorios.',
         contentPoints: [
           'Candado 1 · Datos sensibles: nunca subir documentos de identidad, datos bancarios, contraseñas o historias clínicas a chats públicos.',
           'Candado 2 · Verificación de fuentes: toda cifra, norma legal o cita generada por IA debe contrastarse antes de enviarse.',
@@ -2967,6 +2968,23 @@
         const qLine = quadrant ? `Cuadrante: ${quadrant}\n` : '';
         const metaLine = (frecuencia || riesgo) ? `Frecuencia semanal (1-5): ${frecuencia || '-'} | Riesgo: ${riesgo || '-'}\n` : '';
         richContent = `${qLine}Proceso: ${proceso}\n${metaLine}1. Dato que entra: ${entrada}\n2. Transformación asistida: ${transformacion || '-'}\n3. Validación humana final: ${validacion || '-'}\n(Puntaje P5: ${payload.score}/100 pts)`;
+      } else if (payload.pieceId === 'p6_limites_eticos_candados_360') {
+        const p = payload.protocol || {};
+        const equipo = String(p.equipo || '').trim();
+        const responsable = String(p.responsable || '').trim();
+        const herramientas = String(p.herramientas || '').trim();
+        const dato1 = String(p.dato1 || '').trim();
+        const dato2 = String(p.dato2 || '').trim();
+        const anonimizacion = String(p.anonimizacion || '').trim();
+        const revision = String(p.revision || '').trim();
+        const firma = String(p.firma || '').trim();
+        const reflexion = String(p.reflexion || '').trim();
+        const checksCount = Number(payload.checksCount || 0);
+        if (!p.saved || !equipo || !responsable || !dato1 || !dato2 || !anonimizacion || !revision || !firma || !reflexion) return;
+        pieceId = 'adm-3';
+        sig = `${payload.score}|${checksCount}|${equipo}|${responsable}|${dato1}|${dato2}|${anonimizacion}|${revision}|${firma}|${reflexion}`;
+        const herrLine = herramientas ? `Herramientas autorizadas: ${herramientas}\n` : '';
+        richContent = `Equipo / Área: ${equipo}\nResponsable (firma): ${responsable}\n${herrLine}Checklist ético previo: ${checksCount}/4 controles\nDatos prohibidos (PII): ${dato1}; ${dato2}\nAnonimización: ${anonimizacion}\nRevisión de fuentes: ${revision}\nFirma humana: ${firma}\nReflexión semanal: ${reflexion}\n(Puntaje P6: ${payload.score}/100 pts)`;
       } else {
         return;
       }
